@@ -27,9 +27,9 @@ export function Login() {
   return (
     <div className="login">
       <section className="login-art">
-        <div className="brand" style={{ padding: 0 }}>
-          <img src="/icon.svg" className="brand-logo" alt="" />
-          <div><b>ClubGraf</b><small style={{ color: '#c9d4ff' }}>CRM da gráfica</small></div>
+        <div className="login-logo">
+          <img src="/logo-clubgraf.png" alt="Logo ClubGraf" />
+          <div><b>ClubGraf</b><small>Soluções gráficas · CRM</small></div>
         </div>
         <div>
           <h1>Clientes, pedidos e caixa num lugar só.</h1>
@@ -40,6 +40,7 @@ export function Login() {
       <section className="login-form">
         <form className="login-box form" onSubmit={submit}>
           <div>
+            <img src="/logo-clubgraf.png" className="form-logo" alt="Logo ClubGraf" />
             <h2>Entrar</h2>
             <p className="sub">Use o e-mail e a senha que o administrador criou para você.</p>
           </div>

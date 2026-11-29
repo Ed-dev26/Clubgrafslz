@@ -25,7 +25,7 @@ export function Layout() {
     <div className="shell">
       <aside className="sidebar">
         <div className="brand">
-          <img src="/icon.svg" className="brand-logo" alt="" />
+          <img src="/logo-clubgraf.png" className="brand-logo" alt="Logo ClubGraf" />
           <div>
             <b>ClubGraf</b>
             <small>CRM da gráfica</small>
