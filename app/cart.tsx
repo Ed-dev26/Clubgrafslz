@@ -1,0 +1,96 @@
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { products, STORE } from '../src/data';
+import { Button, ProductImage, ScreenHeader } from '../src/ui';
+import { colors, money, radius, shadow } from '../src/theme';
+import { itemPrice, openWhatsApp, orderMessage, useStore } from '../src/store';
+
+export default function Cart() {
+  const insets = useSafeAreaInsets();
+  const { items, total, setPacks, user } = useStore();
+  const [delivery, setDelivery] = useState<'retirada' | 'entrega'>('retirada');
+
+  if (items.length === 0) {
+    return (
+      <View style={{ flex: 1 }}>
+        <ScreenHeader back title="Carrinho" />
+        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 30, gap: 12 }}>
+          <View style={s.emptyIcon}><Ionicons name="bag-handle-outline" size={44} color={colors.primary} /></View>
+          <Text style={{ fontSize: 20, fontWeight: '900', color: colors.text }}>Seu carrinho está vazio</Text>
+          <Text style={{ color: colors.muted, textAlign: 'center' }}>Explore nossos produtos e comece a personalizar.</Text>
+          <Button title="Ver produtos" icon="grid-outline" onPress={() => router.replace('/categorias')} style={{ marginTop: 8, alignSelf: 'stretch' }} />
+        </View>
+      </View>
+    );
+  }
+
+  const label = delivery === 'retirada' ? `Retirada na loja (${STORE.address})` : 'Entrega (combinar endereço e frete)';
+
+  return (
+    <View style={{ flex: 1 }}>
+      <ScreenHeader back title="Carrinho" subtitle={`${items.length} ${items.length === 1 ? 'item' : 'itens'}`} />
+      <ScrollView contentContainerStyle={{ padding: 20, paddingTop: 4, gap: 12, paddingBottom: 200 }}>
+        {items.map((i) => {
+          const p = products.find((x) => x.id === i.productId)!;
+          const o = p.options[i.optionIndex];
+          return (
+            <View key={i.key} style={s.item}>
+              <View style={s.thumb}><ProductImage product={p} iconSize={26} /></View>
+              <View style={{ flex: 1, gap: 3 }}>
+                <Text numberOfLines={2} style={s.name}>{p.name}</Text>
+                <Text style={s.sub}>{o.qty} {p.unitLabel}{i.variant ? ` · ${i.variant}` : ''}</Text>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 4 }}>
+                  <Text style={s.price}>{money(itemPrice(i))}</Text>
+                  <View style={s.stepper}>
+                    <Pressable onPress={() => setPacks(i.key, i.packs - 1)} hitSlop={8}>
+                      <Ionicons name={i.packs === 1 ? 'trash-outline' : 'remove'} size={16} color={i.packs === 1 ? colors.danger : colors.text} />
+                    </Pressable>
+                    <Text style={{ fontWeight: '800' }}>{i.packs}</Text>
+                    <Pressable onPress={() => setPacks(i.key, i.packs + 1)} hitSlop={8}><Ionicons name="add" size={16} color={colors.text} /></Pressable>
+                  </View>
+                </View>
+              </View>
+            </View>
+          );
+        })}
+
+        <Text style={s.label}>Como quer receber?</Text>
+        {([['retirada', 'storefront-outline', 'Retirar na loja', STORE.address + ' · grátis'], ['entrega', 'bicycle-outline', 'Receber em casa', 'Frete combinado no WhatsApp']] as const).map(([k, icon, t, sub]) => (
+          <Pressable key={k} onPress={() => setDelivery(k)} style={[s.opt, delivery === k && s.optOn]}>
+            <Ionicons name={icon} size={22} color={delivery === k ? colors.primary : colors.muted} />
+            <View style={{ flex: 1 }}>
+              <Text style={s.name}>{t}</Text>
+              <Text style={s.sub}>{sub}</Text>
+            </View>
+            <Ionicons name={delivery === k ? 'radio-button-on' : 'radio-button-off'} size={22} color={delivery === k ? colors.primary : colors.border} />
+          </Pressable>
+        ))}
+      </ScrollView>
+
+      <View style={[s.footer, { paddingBottom: Math.max(insets.bottom, 16) }]}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 12 }}>
+          <Text style={{ color: colors.muted, fontSize: 15 }}>Total</Text>
+          <Text style={{ fontSize: 22, fontWeight: '900', color: colors.text }}>{money(total)}</Text>
+        </View>
+        <Button title="Finalizar pedido no WhatsApp" icon="logo-whatsapp" variant="whatsapp" onPress={() => openWhatsApp(orderMessage(items, total, label, user?.name))} />
+      </View>
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  emptyIcon: { width: 96, height: 96, borderRadius: 48, backgroundColor: '#E5EBFF', alignItems: 'center', justifyContent: 'center' },
+  item: { flexDirection: 'row', gap: 12, backgroundColor: '#fff', borderRadius: radius.lg, padding: 12, ...shadow },
+  thumb: { width: 84, height: 84, borderRadius: radius.md, overflow: 'hidden', backgroundColor: '#EEF1F8' },
+  name: { fontWeight: '800', color: colors.text, fontSize: 14 },
+  sub: { color: colors.muted, fontSize: 12 },
+  price: { fontWeight: '900', color: colors.primary, fontSize: 16 },
+  stepper: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.bg, borderRadius: 16, paddingHorizontal: 10, paddingVertical: 6 },
+  label: { fontSize: 16, fontWeight: '800', color: colors.text, marginTop: 14 },
+  opt: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', borderRadius: radius.md, padding: 14, borderWidth: 1.5, borderColor: 'transparent' },
+  optOn: { borderColor: colors.primary, backgroundColor: '#F0F4FF' },
+  footer: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: '#fff', padding: 20, borderTopLeftRadius: 26, borderTopRightRadius: 26, ...shadow, shadowOpacity: 0.12 },
+});
