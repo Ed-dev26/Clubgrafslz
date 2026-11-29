@@ -1,0 +1,9 @@
+{
+  "name": "CRM ClubGraf",
+  "short_name": "CRM ClubGraf",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F3F5FA",
+  "theme_color": "#0B1433",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

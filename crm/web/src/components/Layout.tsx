@@ -1,0 +1,63 @@
+import { NavLink, Outlet } from 'react-router-dom';
+import { BarChart3, ClipboardList, LogOut, Moon, ScrollText, Settings, Sun, Users, UserCog, Wallet } from 'lucide-react';
+import { useAuth } from '../lib/auth';
+import { useTheme } from '../lib/theme';
+
+const NAV = [
+  { to: '/', label: 'Dashboard', icon: BarChart3, perm: 'dashboard:ver' },
+  { to: '/clientes', label: 'Clientes', icon: Users, perm: 'clientes:ver' },
+  { to: '/pedidos', label: 'Pedidos', icon: ClipboardList, perm: 'pedidos:ver' },
+  { to: '/financeiro', label: 'Financeiro', icon: Wallet, perm: 'financeiro:ver' },
+];
+const ADMIN_NAV = [
+  { to: '/usuarios', label: 'Usuários', icon: UserCog, perm: 'usuarios:gerenciar' },
+  { to: '/auditoria', label: 'Auditoria', icon: ScrollText, perm: 'auditoria:ver' },
+  { to: '/configuracoes', label: 'Backup e LGPD', icon: Settings, perm: 'sistema:backup' },
+];
+
+export function Layout() {
+  const { me, logout, can } = useAuth();
+  const { theme, toggle } = useTheme();
+  const admin = ADMIN_NAV.filter((n) => can(n.perm));
+  const initials = (me?.name ?? '').split(' ').filter((p) => /^[A-Za-zÀ-ÿ]/.test(p)).map((p) => p[0]).slice(0, 2).join('').toUpperCase();
+
+  return (
+    <div className="shell">
+      <aside className="sidebar">
+        <div className="brand">
+          <img src="/icon.svg" className="brand-logo" alt="" />
+          <div>
+            <b>ClubGraf</b>
+            <small>CRM da gráfica</small>
+          </div>
+        </div>
+        <div className="cmyk" aria-hidden><i style={{ background: '#00B8F0' }} /><i style={{ background: '#EC1C8C' }} /><i style={{ background: '#FFE100' }} /><i style={{ background: '#fff' }} /></div>
+        {NAV.filter((n) => can(n.perm)).map((n) => (
+          <NavLink key={n.to} to={n.to} end={n.to === '/'} className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}>
+            <n.icon size={19} /> {n.label}
+          </NavLink>
+        ))}
+        {admin.length > 0 && <div className="nav-section">Administração</div>}
+        {admin.map((n) => (
+          <NavLink key={n.to} to={n.to} className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}>
+            <n.icon size={19} /> {n.label}
+          </NavLink>
+        ))}
+        <div className="sidebar-foot">
+          <div className="avatar">{initials}</div>
+          <div className="who">
+            <b>{me?.name}</b>
+            <small>{me?.roleLabel}</small>
+          </div>
+          <button className="icon-btn" onClick={toggle} title={theme === 'dark' ? 'Tema claro' : 'Tema escuro'}>
+            {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
+          </button>
+          <button className="icon-btn" onClick={logout} title="Sair"><LogOut size={17} /></button>
+        </div>
+      </aside>
+      <main className="main">
+        <Outlet />
+      </main>
+    </div>
+  );
+}

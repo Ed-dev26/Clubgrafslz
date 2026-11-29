@@ -1,0 +1,27 @@
+export class ApiError extends Error {
+  constructor(public status: number, message: string, public code?: string, public details?: unknown) {
+    super(message);
+  }
+}
+
+/** Chamada à API do CRM. Envia o cabeçalho anti-CSRF e transforma erros em mensagens claras. */
+export async function api<T = unknown>(path: string, opts: { method?: string; body?: unknown } = {}): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(path, {
+      method: opts.method ?? 'GET',
+      credentials: 'same-origin',
+      headers: { 'x-crm': '1', ...(opts.body !== undefined ? { 'content-type': 'application/json' } : {}) },
+      body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+    });
+  } catch {
+    throw new ApiError(0, 'Sem conexão com o servidor do CRM. Verifique se o PC servidor está ligado e na rede.');
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    if (res.status === 401 && !path.startsWith('/api/auth/')) window.dispatchEvent(new Event('crm:logout'));
+    const msg = data.codigo ? `${data.erro} ${data.codigo}` : data.erro ?? 'Erro inesperado.';
+    throw new ApiError(res.status, msg, data.codigo, data.detalhes);
+  }
+  return data as T;
+}

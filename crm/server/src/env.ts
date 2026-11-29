@@ -1,0 +1,29 @@
+import 'dotenv/config';
+import { z } from 'zod';
+
+const schema = z.object({
+  DATABASE_URL: z.string().min(1),
+  DIRECT_DATABASE_URL: z.string().min(1),
+  PG_BIN: z.string().optional().default(''),
+  DATA_KEY: z
+    .string()
+    .refine((v) => Buffer.from(v, 'base64').length === 32, 'DATA_KEY precisa ter 32 bytes em base64'),
+  BACKUP_PASSWORD: z.string().min(8, 'BACKUP_PASSWORD precisa ter 8+ caracteres'),
+  BACKUP_DIR: z.string().default('./backups'),
+  BACKUP_COPY_DIR: z.string().optional().default(''),
+  PORT: z.coerce.number().int().default(3000),
+  HOST: z.string().default('0.0.0.0'),
+  NODE_ENV: z.enum(['development', 'production', 'test']).default('production'),
+  LOG_DIR: z.string().default('./logs'),
+});
+
+const parsed = schema.safeParse(process.env);
+if (!parsed.success) {
+  console.error('\nConfiguração inválida no arquivo .env:');
+  for (const issue of parsed.error.issues) console.error(`  - ${issue.path.join('.')}: ${issue.message}`);
+  console.error('Veja o modelo em server/.env.example\n');
+  process.exit(1);
+}
+
+export const env = parsed.data;
+export const isProd = env.NODE_ENV === 'production';
