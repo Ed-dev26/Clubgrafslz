@@ -1,4 +1,4 @@
-import { Tabs } from 'expo-router/tabs';
+import { Tabs, type BottomTabBarProps } from 'expo-router/tabs';
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,7 +13,7 @@ const TABS: Record<string, { label: string; icon: any; iconActive: any }> = {
   mais: { label: 'Mais', icon: 'menu-outline', iconActive: 'menu' },
 };
 
-function TabBar({ state, navigation }: any) {
+function TabBar({ state, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   return (
     <View style={{ position: 'absolute', left: 14, right: 14, bottom: Math.max(insets.bottom, 12) }}>
@@ -25,7 +25,7 @@ function TabBar({ state, navigation }: any) {
           return (
             <Pressable
               key={route.key}
-              onPress={() => !focused && navigation.navigate(route.name)}
+              onPress={() => !focused && navigateToTab(route.key)}
               style={{ flex: 1, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: focused ? colors.primary : 'transparent' }}
             >
               <View>
