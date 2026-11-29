@@ -18,7 +18,7 @@ jobs:
           POSTGRES_DB: clubgraf_crm
         ports: ['5432:5432']
         options: >-
-          --health-cmd "pg_isready -U clubgraf_owner" --health-interval 5s --health-timeout 5s --health-retries 10
+          --health-cmd "pg_isready -U clubgraf_owner -d clubgraf_crm" --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       DATABASE_URL: postgresql://clubgraf_app:senha-app-ci@localhost:5432/clubgraf_crm
       DIRECT_DATABASE_URL: postgresql://clubgraf_owner:senha-ci@localhost:5432/clubgraf_crm
