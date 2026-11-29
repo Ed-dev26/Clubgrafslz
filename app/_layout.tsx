@@ -1,10 +1,27 @@
+import { useEffect, useState } from 'react';
 import { Stack } from 'expo-router';
+import { AppErrorBoundary } from '../src/ErrorBoundary';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StoreProvider } from '../src/store';
 import { colors } from '../src/theme';
 
+export { AppErrorBoundary as ErrorBoundary } from '../src/ErrorBoundary';
+
 export default function RootLayout() {
+  const [fatal, setFatal] = useState<Error | null>(null);
+  useEffect(() => {
+    // Erros fora da renderização (ex.: ao tocar num botão) também aparecem na tela em vez de fechar o app.
+    const EU = (globalThis as any).ErrorUtils;
+    if (!EU?.setGlobalHandler) return;
+    const prev = EU.getGlobalHandler?.();
+    EU.setGlobalHandler((e: Error, isFatal?: boolean) => {
+      setFatal(e);
+      if (!isFatal && prev) prev(e, isFatal);
+    });
+    return () => prev && EU.setGlobalHandler(prev);
+  }, []);
+  if (fatal) return <AppErrorBoundary error={fatal} retry={async () => setFatal(null)} />;
   return (
     <SafeAreaProvider>
       <StoreProvider>

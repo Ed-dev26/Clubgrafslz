@@ -45,9 +45,15 @@ function TabBar({ state, navigateToTab }: BottomTabBarProps) {
   );
 }
 
+export { AppErrorBoundary as ErrorBoundary } from '../../src/ErrorBoundary';
+
 export default function TabsLayout() {
   return (
-    <Tabs tabBar={(p) => <TabBar {...p} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.bg } }}>
+    <Tabs
+      tabBar={(p) => <TabBar {...p} />}
+      detachInactiveScreens={false}
+      screenOptions={{ headerShown: false, animation: 'none', lazy: true, sceneStyle: { backgroundColor: colors.bg } }}
+    >
       <Tabs.Screen name="index" />
       <Tabs.Screen name="categorias" />
       <Tabs.Screen name="pedidos" />
