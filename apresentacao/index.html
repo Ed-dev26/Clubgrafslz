@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ClubGraf · Conheça nossos sistemas com o Grafito</title>
+<meta name="description" content="App, cardápio web e CRM da ClubGraf explicados passo a passo pelo Grafito.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="ClubGraf · Soluções Gráficas">
+<meta property="og:title" content="Conheça os sistemas da ClubGraf com o Grafito">
+<meta property="og:description" content="App, cardápio web e CRM, passo a passo. Toque e ligue o som!">
+<meta property="og:url" content="https://ed-dev26.github.io/clubgrafslz/apresentacao/">
+<meta property="og:image" content="https://ed-dev26.github.io/clubgrafslz/apresentacao/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0B1433">
+<link rel="icon" href="img/logo.png">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html,body{margin:0}body{font-size:14px}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Palco escuro de gráfica: retícula de meio-tom ao fundo, aparelho à direita, Grafito voando até cada detalhe */
+:root {
+  color-scheme: dark;
+  --navy: #0B1433;
+  --navy-2: #121D45;
+  --ink: #1F4BFF;
+  --ink-deep: #0A2A8F;
+  --sun: #FFC21A;
+  --cyan: #00B8F0;
+  --magenta: #EC1C8C;
+  --paper: #FFFFFF;
+  --fg: #EEF1FB;
+  --fg-soft: #AEB8DC;
+  --line: rgba(174,184,220,.18);
+  --bubble-fg: #0B1433;
+  --bubble-muted: #5B6488;
+  --f-display: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+html, body { height: 100%; }
+body {
+  background: var(--navy);
+  color: var(--fg);
+  font-family: var(--f-body);
+  font-size: 15px;
+  overflow: hidden;
+}
+.app {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 12px;
+  gap: 10px;
+  box-sizing: border-box;
+  position: relative;
+  isolation: isolate;
+}
+.app::before {
+  content: "";
+  position: absolute; inset: 0; z-index: -1;
+  background:
+    radial-gradient(circle at 1px 1px, rgba(174,184,220,.13) 1.2px, transparent 1.6px) 0 0 / 16px 16px,
+    radial-gradient(60% 50% at 75% 45%, rgba(31,75,255,.35), transparent 70%),
+    radial-gradient(40% 40% at 10% 90%, rgba(236,28,140,.16), transparent 70%);
+  pointer-events: none;
+}
+
+/* Cabeçalho */
+header { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; min-width: 0; }
+.brand { display: flex; align-items: center; gap: 10px; margin-right: auto; }
+.brand img { width: 40px; height: 40px; border-radius: 50%; }
+.brand b { font-family: var(--f-display); font-weight: 800; font-size: 18px; display: block; line-height: 1.1; }
+.brand span { color: var(--fg-soft); font-size: 12.5px; }
+nav.chapters { display: flex; gap: 6px; flex-wrap: wrap; }
+nav.chapters button {
+  font: 600 13px var(--f-body); color: var(--fg-soft);
+  background: rgba(255,255,255,.05); border: 1px solid var(--line);
+  padding: 7px 14px; border-radius: 999px; cursor: pointer;
+}
+nav.chapters button[aria-current="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+nav.chapters button:hover { color: var(--paper); }
+
+/* Palco */
+.stage { position: relative; min-height: 0; }
+.device {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  background: #050A1E; border: 1px solid rgba(174,184,220,.25);
+  box-shadow: 0 30px 60px rgba(0,0,0,.45), 0 0 0 6px rgba(255,255,255,.03);
+  transition: width .6s ease, height .6s ease, right .6s ease, border-radius .6s ease;
+}
+.device.phone { height: 96%; aspect-ratio: var(--ar); right: 20%; border-radius: 34px; padding: 9px; }
+.device.wide { width: min(60%, 860px); aspect-ratio: 16 / 10.4; right: 2%; border-radius: 16px; padding: 22px 8px 8px; }
+.device.wide::before { content: ""; position: absolute; top: 8px; left: 12px; width: 34px; height: 7px;
+  background: radial-gradient(circle, #FF5F57 3px, transparent 3.5px) 0 0/12px 7px repeat-x; }
+.screen { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 26px; background: #0d1430; }
+.device.wide .screen { border-radius: 8px; }
+.screen img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; transition: opacity .35s ease; }
+.screen img.out { opacity: 0; }
+.hot {
+  position: absolute; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%;
+  border: 3px solid var(--sun); box-shadow: 0 0 0 4px rgba(255,194,26,.25);
+  transition: left .6s ease, top .6s ease, opacity .3s; pointer-events: none;
+}
+.hot::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 3px solid var(--sun); animation: ping 1.6s ease-out infinite; }
+@keyframes ping { from { transform: scale(1); opacity: .9 } to { transform: scale(2.1); opacity: 0 } }
+
+/* Grafito + balão */
+.guide {
+  position: absolute; left: 0; top: 0; width: 150px; z-index: 3;
+  transition: transform .9s cubic-bezier(.45,0,.2,1);
+}
+.pg-wrap { animation: bob 3.2s ease-in-out infinite; }
+.pg { width: 100%; height: auto; display: block; overflow: visible; filter: drop-shadow(0 14px 18px rgba(0,0,0,.35)); }
+.pg-shadow { width: 56%; height: 12px; margin: -6px auto 0; border-radius: 50%; background: rgba(0,0,0,.45); filter: blur(4px); animation: shadow 3.2s ease-in-out infinite; }
+@keyframes bob { 0%,100% { transform: translateY(0) rotate(-2deg) } 50% { transform: translateY(-14px) rotate(2deg) } }
+@keyframes shadow { 0%,100% { transform: scaleX(1); opacity: .9 } 50% { transform: scaleX(.75); opacity: .5 } }
+.pg-eyes { transform-box: fill-box; transform-origin: center; animation: blink 4.5s infinite; }
+@keyframes blink { 0%,94%,100% { transform: scaleY(1) } 96% { transform: scaleY(.1) } }
+.pg-arm-r { transform-box: view-box; transform-origin: 170px 168px; }
+.guide.wave .pg-arm-r { animation: wave 1s ease-in-out infinite; }
+@keyframes wave { 0%,100% { transform: rotate(0) } 50% { transform: rotate(-22deg) } }
+.guide.flying .pg-wrap { animation-duration: .9s; }
+.pg-mouth-o { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.guide.talking .pg-mouth-c { opacity: 0; }
+.guide.talking .pg-mouth-o { opacity: 1; animation: talk .22s ease-in-out infinite alternate; }
+.guide.lipsync .pg-mouth-o { animation: none; transform: scaleY(var(--m, .3)); transition: transform .06s linear; }
+@keyframes talk { from { transform: scaleY(.35) } to { transform: scaleY(1) } }
+
+.bubble {
+  position: absolute; left: 0; top: 0; width: 340px; z-index: 4;
+  background: var(--paper); color: var(--bubble-fg);
+  border-radius: 22px; padding: 18px 20px 16px;
+  box-shadow: 0 20px 50px rgba(0,0,0,.35);
+  transition: transform .9s cubic-bezier(.45,0,.2,1), width .6s;
+}
+.bubble::after { /* rabinho apontando para o Grafito */
+  content: ""; position: absolute; right: -10px; top: var(--tail, 50%); width: 22px; height: 22px;
+  background: var(--paper); transform: translateY(-50%) rotate(45deg); border-radius: 4px;
+}
+.eyebrow { font: 700 11.5px var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink); display: flex; gap: 8px; align-items: center; }
+.eyebrow .n { color: var(--bubble-muted); font-variant-numeric: tabular-nums; }
+.bubble h2 { font: 800 21px/1.2 var(--f-display); margin: 6px 0 6px; text-wrap: balance; }
+.bubble p { margin: 0; line-height: 1.55; font-size: 15px; color: #2A3358; min-height: 4.6em; }
+.bubble p .caret { display: inline-block; width: 2px; height: 1em; background: var(--ink); vertical-align: -2px; margin-left: 1px; animation: caret .8s steps(1) infinite; }
+@keyframes caret { 50% { opacity: 0 } }
+
+/* Controles */
+.controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.btn {
+  font: 600 14px var(--f-body); color: var(--fg); background: rgba(255,255,255,.07);
+  border: 1px solid var(--line); border-radius: 999px; padding: 10px 16px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.btn:hover { background: rgba(255,255,255,.12); }
+.btn.primary { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.btn.primary:hover { background: #3A62FF; }
+.btn[aria-pressed="true"] { background: var(--sun); border-color: var(--sun); color: var(--navy); }
+.btn svg { width: 16px; height: 16px; }
+button:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+.progress { flex: 1; display: flex; gap: 2px; min-width: 140px; }
+.progress button { flex: 1; height: 6px; border: 0; border-radius: 3px; background: rgba(255,255,255,.14); cursor: pointer; padding: 0; }
+.progress button.done { background: rgba(31,75,255,.7); }
+.progress button.now { background: var(--sun); }
+.note { color: var(--fg-soft); font-size: 12px; }
+
+/* Celular: aparelho em cima, Grafito e balão embaixo */
+.app.narrow { overflow-y: auto; }
+.app.narrow .stage { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.app.narrow .device { position: relative; top: auto; right: auto; transform: none; flex: none; }
+.app.narrow .device.phone { height: 46vh; border-radius: 26px; padding: 7px; }
+.app.narrow .device.phone .screen { border-radius: 20px; }
+.app.narrow .device.wide { width: 100%; }
+.app.narrow .talk-row { display: flex; align-items: flex-end; gap: 8px; width: 100%; }
+.app.narrow .guide, .app.narrow .bubble { position: relative; transform: none !important; }
+.app.narrow .guide { width: 88px; flex: none; order: 0; }
+.app.narrow .bubble { width: auto !important; flex: 1; min-width: 0; padding: 14px 16px; order: 1; }
+.app.narrow .bubble::after { left: -8px; right: auto; top: auto; bottom: 26px; transform: rotate(45deg); }
+.app.narrow .bubble h2 { font-size: 18px; }
+.app.narrow .bubble p { font-size: 14px; min-height: 0; }
+.app.narrow nav.chapters button { padding: 6px 11px; font-size: 12px; }
+.talk-row { display: contents; }
+.app.narrow .progress { order: -1; flex-basis: 100%; }
+.app.narrow #auto span, .app.narrow #voice span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.app.narrow #next { margin-left: auto; }
+
+.start { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; padding: 24px; background: rgba(11,20,51,.6); backdrop-filter: blur(3px); }
+.start-card { text-align: center; display: grid; gap: 14px; justify-items: center; max-width: 360px; }
+.start-card p { margin: 0; color: var(--fg); font-size: 15px; line-height: 1.5; }
+.start-btn { font: 800 19px var(--f-display); color: var(--navy); background: var(--sun); border: 0; border-radius: 999px; padding: 16px 28px; cursor: pointer; display: inline-flex; gap: 10px; align-items: center; box-shadow: 0 12px 30px rgba(255,194,26,.35); }
+.start-btn svg { width: 20px; height: 20px; }
+.start-alt { background: none; border: 0; color: var(--fg-soft); font: 600 14px var(--f-body); text-decoration: underline; cursor: pointer; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+
+<div class="app" id="app">
+  <header>
+    <div class="brand">
+      <img src="img/logo.png" alt="Logo ClubGraf">
+      <div><b>ClubGraf</b><span>Tour pelos projetos com o Grafito</span></div>
+    </div>
+    <nav class="chapters" id="chapters" aria-label="Capítulos"></nav>
+  </header>
+
+  <main class="stage" id="stage">
+    <div class="device phone" id="device" style="--ar: 780/1688">
+      <div class="screen"><img id="shot" src="img/app-01-inicio.jpg" alt="Tela do projeto"><span class="hot" id="hot"></span></div>
+    </div>
+    <div class="talk-row">
+      <div class="guide wave" id="guide">
+        <div class="pg-wrap"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 260" class="pg" role="img" aria-label="Grafito, o mascote da ClubGraf">
+  <defs>
+    <radialGradient id="pgBodyG" cx="38%" cy="40%" r="72%">
+      <stop offset="0" stop-color="#5A84FF"/>
+      <stop offset="0.55" stop-color="#1F4BFF"/>
+      <stop offset="1" stop-color="#0A2A8F"/>
+    </radialGradient>
+  </defs>
+  <g class="pg-arm-l">
+    <path d="M50 176 Q30 184 26 204" stroke="#1638C9" stroke-width="12" stroke-linecap="round" fill="none"/>
+    <circle cx="26" cy="207" r="10" fill="#FFC21A"/>
+  </g>
+  <g class="pg-arm-r">
+    <path d="M170 168 Q194 158 202 136" stroke="#1638C9" stroke-width="12" stroke-linecap="round" fill="none"/>
+    <circle cx="203" cy="132" r="10" fill="#FFC21A"/>
+  </g>
+  <path d="M110 18 C110 18 40 104 40 166 A70 70 0 0 0 180 166 C180 104 110 18 110 18 Z" fill="url(#pgBodyG)"/>
+  <ellipse cx="80" cy="118" rx="11" ry="22" fill="#FFFFFF" opacity="0.35" transform="rotate(28 80 118)"/>
+  <path d="M156 26 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 l10 -4 z" fill="#FFC21A"/>
+  <g class="pg-eyes">
+    <ellipse cx="88" cy="152" rx="15" ry="18" fill="#FFFFFF"/>
+    <ellipse cx="132" cy="152" rx="15" ry="18" fill="#FFFFFF"/>
+    <circle cx="92" cy="156" r="8" fill="#0B1433"/>
+    <circle cx="136" cy="156" r="8" fill="#0B1433"/>
+    <circle cx="95" cy="152" r="3" fill="#FFFFFF"/>
+    <circle cx="139" cy="152" r="3" fill="#FFFFFF"/>
+  </g>
+  <ellipse cx="68" cy="180" rx="9" ry="5" fill="#FF6FBF" opacity="0.8"/>
+  <ellipse cx="152" cy="180" rx="9" ry="5" fill="#FF6FBF" opacity="0.8"/>
+  <path class="pg-mouth-c" d="M98 182 Q110 195 122 182" stroke="#0B1433" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <ellipse class="pg-mouth-o" cx="110" cy="188" rx="9" ry="8" fill="#0B1433"/>
+  <g stroke="#FFFFFF" stroke-width="2">
+    <circle cx="89" cy="214" r="5.5" fill="#00B8F0"/>
+    <circle cx="103" cy="214" r="5.5" fill="#EC1C8C"/>
+    <circle cx="117" cy="214" r="5.5" fill="#FFE100"/>
+    <circle cx="131" cy="214" r="5.5" fill="#0B1433"/>
+  </g>
+</svg>
+</div>
+        <div class="pg-shadow"></div>
+      </div>
+      <section class="bubble" id="bubble" aria-live="polite">
+        <div class="eyebrow"><span id="bchap">Olá</span><span class="n" id="bnum">1 de 19</span></div>
+        <h2 id="btitle">E aí! Eu sou o Grafito</h2>
+        <p id="btext"></p>
+      </section>
+    </div>
+  </main>
+
+  <div class="start" id="start">
+    <div class="start-card">
+      <button class="start-btn" id="startPlay" type="button"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Começar apresentação</button>
+      <p>Ligue o som. O Grafito explica tudo sozinho, e você pode pausar ou voltar quando quiser.</p>
+      <button class="start-alt" id="startManual" type="button">Prefiro avançar no meu ritmo</button>
+    </div>
+  </div>
+
+  <footer class="controls">
+    <button class="btn" id="prev" type="button" aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Voltar</button>
+    <div class="progress" id="progress" aria-label="Etapas"></div>
+    <button class="btn" id="auto" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span>Apresentar sozinho</span></button>
+    <button class="btn" id="voice" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M19 5a10 10 0 010 14"/></svg><span>Som ligado</span></button>
+    <button class="btn primary" id="next" type="button">Avançar<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+  </footer>
+</div>
+
+<script>
+const APP = "780/1688", WEB = "1082/2202";
+const STEPS = [
+  { c: "Olá", img: "app-01-inicio", k: "phone", ar: APP, t: "E aí! Eu sou o Grafito", x: "A gotinha de tinta da ClubGraf. Vou te mostrar, passo a passo, como funcionam os três sistemas que a gente criou pra gráfica: o app, o cardápio web e o CRM. Bora?", wave: true },
+  { c: "Olá", img: "app-01-inicio", k: "phone", ar: APP, t: "O roteiro da visita", x: "Primeiro, o lado do cliente: o app e o cardápio. Depois, os bastidores: o CRM, que a equipe usa no dia a dia. Pode pular pra qualquer parte no menu lá em cima." },
+  { c: "App", img: "app-01-inicio", k: "phone", ar: APP, h: [50, 22], t: "Busca rápida", x: "Esse é o app. O cliente abre e já cai aqui. Na busca ele digita o que precisa, tipo cartão ou camisa, e os produtos aparecem na hora." },
+  { c: "App", img: "app-01-inicio", k: "phone", ar: APP, h: [50, 38], t: "Banner de destaque", x: "Esse banner é a vitrine da loja. Serve pra promoção do mês, volta às aulas, o que a gráfica quiser destacar." },
+  { c: "App", img: "app-01-inicio", k: "phone", ar: APP, h: [40, 64], t: "Categorias", x: "Logo abaixo ficam as categorias. Um toque em Cartão de Visita, por exemplo, e aparecem só esses produtos." },
+  { c: "App", img: "app-01-inicio", k: "phone", ar: APP, h: [50, 95], t: "Menu de baixo", x: "Esse menu leva pra tudo: início, produtos, pedidos, avisos e o Mais. Cada aba abre com um toque só." },
+  { c: "App", img: "app-02-inicio-rolagem", k: "phone", ar: APP, h: [50, 57], t: "Não achou? Pede orçamento", x: "Rolando a tela, tem os produtos do Pronto rapidinho e esse atalho: se o cliente não achou o que queria, pede um orçamento personalizado direto no WhatsApp." },
+  { c: "App", img: "app-03-produtos", k: "phone", ar: APP, h: [27, 26], t: "O catálogo completo", x: "Na aba Produtos fica o catálogo inteiro, separado por categoria, com quantos itens tem em cada uma." },
+  { c: "App", img: "app-04-produto", k: "phone", ar: APP, h: [45, 52], t: "A página do produto", x: "Escolheu? Abre a página do produto, com foto, descrição e até o selo de mais vendido." },
+  { c: "App", img: "app-04-produto", k: "phone", ar: APP, h: [50, 68], t: "Prazo, retirada e arte", x: "Aqui o cliente vê o prazo de produção, que a retirada na loja é grátis e que a gente manda a prova de arte antes de imprimir. Isso passa confiança." },
+  { c: "App", img: "app-04-produto", k: "phone", ar: APP, h: [42, 79], t: "Tamanho e quantidade", x: "Ele escolhe o tamanho e a quantidade, e o preço se atualiza sozinho." },
+  { c: "App", img: "app-04-produto", k: "phone", ar: APP, h: [72, 96], t: "Adicionar ao carrinho", x: "Aí é só tocar em Adicionar. O produto vai pro carrinho, e ele pode continuar comprando." },
+  { c: "App", img: "app-05-carrinho", k: "phone", ar: APP, h: [60, 17], t: "O carrinho", x: "No carrinho dá pra conferir os itens, mudar a quantidade ou tirar algum produto." },
+  { c: "App", img: "app-05-carrinho", k: "phone", ar: APP, h: [50, 33], t: "Retirar ou receber", x: "Depois ele escolhe: retirar aqui na loja, sem custo, ou receber em casa, com o frete combinado pelo WhatsApp." },
+  { c: "App", img: "app-05-carrinho", k: "phone", ar: APP, h: [50, 95], t: "Finalizar no WhatsApp", x: "Por fim, Finalizar pedido no WhatsApp. A mensagem chega pra gráfica já montada, com produto, quantidade e entrega. A equipe só confirma a arte e o valor." },
+  { c: "App", img: "app-06-avisos", k: "phone", ar: APP, h: [50, 13], t: "Avisos", x: "Na aba Avisos o cliente acompanha o pedido, tipo: seu pedido entrou em produção. E a gráfica também usa pra divulgar novidades." },
+  { c: "App", img: "app-07-mais", k: "phone", ar: APP, h: [40, 27], t: "A aba Mais", x: "Na aba Mais ficam os pedidos, o carrinho e os atalhos da loja: WhatsApp, Instagram, avaliação na Play Store e central de ajuda." },
+  { c: "App", img: "app-08-login", k: "phone", ar: APP, h: [50, 61], t: "Conta do cliente", x: "Tem também a tela de entrada, onde o cliente vai poder acompanhar os pedidos com WhatsApp, e-mail ou conta Google." },
+  { c: "App", img: "app-09-loja", k: "phone", ar: APP, h: [50, 74], t: "Nossa loja", x: "E a tela da loja mostra endereço, horário e dois botões: um traça a rota até a gráfica, o outro chama no WhatsApp." },
+  { c: "Cardápio", img: "web-desktop", k: "wide", h: [22, 34], t: "Cardápio web", x: "Agora o cardápio web. Ele tem os mesmos produtos do app, mas abre num link, seja no computador..." },
+  { c: "Cardápio", img: "web-01-inicio", k: "phone", ar: WEB, h: [45, 35], t: "No celular, sem instalar", x: "...seja no celular, sem instalar nada. É perfeito pra bio do Instagram, pro status do WhatsApp e pra um QR Code no balcão." },
+  { c: "Cardápio", img: "web-01-inicio", k: "phone", ar: WEB, h: [40, 53], t: "Atalhos de categoria", x: "Esses botões no topo levam direto pra cada categoria. E o aviso lá em cima mostra se a loja está aberta ou fechada naquele momento." },
+  { c: "Cardápio", img: "web-03-busca", k: "phone", ar: WEB, h: [40, 35], t: "Busca enquanto digita", x: "A busca filtra enquanto o cliente digita. Escreveu troféu, apareceram os troféus." },
+  { c: "Cardápio", img: "web-02-categoria", k: "phone", ar: WEB, h: [87, 30], t: "Produtos da categoria", x: "Cada produto mostra o preço inicial e o prazo. O botão de mais abre os detalhes." },
+  { c: "Cardápio", img: "web-04-produto", k: "phone", ar: WEB, h: [50, 49], t: "Pacotes com desconto", x: "No produto, o cliente escolhe o pacote. Quanto mais unidades, menor o preço de cada uma." },
+  { c: "Cardápio", img: "web-04-produto", k: "phone", ar: WEB, h: [50, 71], t: "Arte e observação", x: "Ele diz se já tem a arte ou se quer que a gente crie, e deixa uma observação, tipo o nome que vai nas costas da camisa." },
+  { c: "Cardápio", img: "web-06-pedido", k: "phone", ar: WEB, h: [80, 22], t: "Revisar o pedido", x: "No resumo, ele confere tudo e ainda ajusta a quantidade de cada item." },
+  { c: "Cardápio", img: "web-06-pedido", k: "phone", ar: WEB, h: [50, 60], t: "Entrega e nome", x: "Depois escolhe entre retirar ou receber em casa e coloca o nome dele." },
+  { c: "Cardápio", img: "web-07-pedido-final", k: "phone", ar: WEB, h: [60, 95], t: "Enviar no WhatsApp", x: "E toca em Enviar no WhatsApp. A mensagem sai com os itens, a observação e o total estimado. O valor final a equipe confirma depois de ver a arte." },
+  { c: "Cardápio", img: "web-09-escuro", k: "phone", ar: WEB, t: "Modo escuro automático", x: "Ah, e se o celular do cliente estiver no modo escuro, o cardápio acompanha sozinho." },
+  { c: "CRM", img: "crm-01-login", k: "wide", h: [76, 27], t: "Entrar no CRM", x: "Agora, os bastidores. Esse é o CRM, o sistema da equipe. Cada pessoa entra com o próprio e-mail e senha. Errou a senha cinco vezes? O acesso trava por quinze minutos." },
+  { c: "CRM", img: "crm-02-dashboard", k: "wide", h: [33, 19], t: "O painel do dia", x: "Ao entrar, o painel mostra o resumo: faturamento do mês, resultado e pedidos em aberto. Os números daqui são de exemplo, tá?" },
+  { c: "CRM", img: "crm-02-dashboard", k: "wide", h: [45, 68], t: "Receitas e despesas", x: "O gráfico compara receitas e despesas dos últimos seis meses. Dá pra ver rapidinho se o mês está indo bem." },
+  { c: "CRM", img: "crm-02-dashboard", k: "wide", h: [84, 64], t: "Etapas e pagamentos", x: "Do lado, quantos pedidos estão em cada etapa e quanto entrou por Pix, dinheiro, débito e crédito." },
+  { c: "CRM", img: "crm-02-dashboard", k: "wide", h: [90, 5], t: "Backup em dia", x: "E esse selo verde avisa que o backup do dia foi feito. Se aparecer verde, pode ficar tranquilo." },
+  { c: "CRM", img: "crm-03-clientes", k: "wide", h: [94, 6], t: "Cadastrar cliente", x: "Em Clientes fica o cadastro de todo mundo. Pra cadastrar, clique em Novo cliente e preencha nome, WhatsApp, documento e cidade." },
+  { c: "CRM", img: "crm-03-clientes", k: "wide", h: [96, 13], t: "Busca e marketing", x: "A busca acha qualquer cliente pelo nome, e-mail ou documento. E a coluna Marketing mostra quem autorizou receber promoções." },
+  { c: "CRM", img: "crm-09-cliente-lgpd", k: "wide", h: [40, 67], t: "Ficha do cliente e LGPD", x: "Clicando no cliente, abre a ficha com os últimos pedidos. E embaixo ficam os botões da LGPD: exportar os dados ou anonimizar, quando o cliente pedir." },
+  { c: "CRM", img: "crm-04-pedidos", k: "wide", h: [93, 6], t: "Criar um pedido", x: "Em Pedidos, o botão Novo pedido abre o formulário: escolhe o cliente, os produtos e a quantidade. O preço vem da tabela, e o pedido começa como orçamento." },
+  { c: "CRM", img: "crm-04-pedidos", k: "wide", h: [29, 33], t: "Avançar a etapa", x: "Cada coluna é uma etapa: orçamento, arte, aprovação, produção, pronto e entregue. Pra mover o pedido, é só clicar na setinha do cartão." },
+  { c: "CRM", img: "crm-04-pedidos", k: "wide", h: [25, 36], t: "Prazo à vista", x: "Cada cartão mostra cliente, itens, valor e prazo. Se o prazo passar, ele aparece marcado como atrasado." },
+  { c: "CRM", img: "crm-05-financeiro", k: "wide", h: [92, 6], t: "Novo lançamento", x: "No Financeiro, o botão Novo lançamento registra uma receita ou uma despesa, com categoria, valor e vencimento." },
+  { c: "CRM", img: "crm-05-financeiro", k: "wide", h: [30, 13], t: "Filtros do caixa", x: "Esses filtros separam receitas e despesas, e também o que está pendente, pago ou cancelado." },
+  { c: "CRM", img: "crm-05-financeiro", k: "wide", h: [91, 25], t: "Dar baixa", x: "Quando o cliente paga, clique em Baixa e escolha a forma: Pix, dinheiro, débito ou crédito. Pronto, entrou no caixa." },
+  { c: "CRM", img: "crm-05-financeiro", k: "wide", h: [95, 31], t: "Estorno com motivo", x: "E se lançou errado? Nada é apagado. Use o estorno, que pede o motivo. Assim o caixa fica sempre transparente." },
+  { c: "CRM", img: "crm-06-usuarios", k: "wide", h: [55, 16], t: "Usuários e perfis", x: "Em Usuários, o administrador cria o acesso de cada pessoa. São quatro perfis: administrador, financeiro, atendimento e produção." },
+  { c: "CRM", img: "crm-11-perfil-producao", k: "wide", h: [40, 59], t: "Cada um vê o seu", x: "Olha a tela da Rita, da produção: ela vê os pedidos e as etapas, mas não vê valores nem dados pessoais dos clientes." },
+  { c: "CRM", img: "crm-06-usuarios", k: "wide", h: [93, 38], t: "Nova senha e desativar", x: "Se alguém esquecer a senha, o administrador gera uma nova. E se a pessoa sair da empresa, é só desativar o acesso." },
+  { c: "CRM", img: "crm-07-auditoria", k: "wide", h: [40, 25], t: "Auditoria", x: "A auditoria registra tudo: quem entrou, quem mudou um pedido, quem mexeu no caixa. E ninguém consegue apagar esse histórico." },
+  { c: "CRM", img: "crm-08-backup-lgpd", k: "wide", h: [38, 19], t: "Backup automático", x: "Todo dia, às 22h, o sistema faz um backup criptografado: uma cópia no HD externo e outra no Google Drive." },
+  { c: "CRM", img: "crm-08-backup-lgpd", k: "wide", h: [78, 30], t: "Proteções ativas", x: "Essa lista mostra as proteções ligadas: senhas protegidas, sessão que expira sozinha e dados dos clientes criptografados." },
+  { c: "CRM", img: "crm-10-dashboard-escuro", k: "wide", t: "Modo escuro", x: "E pra quem fica até mais tarde na loja, o CRM também tem modo escuro." },
+  { c: "Fim", img: "crm-04-pedidos", k: "wide", t: "Resumindo", x: "Resumindo: o cliente pede pelo app ou pelo cardápio, o pedido chega no WhatsApp, e a equipe organiza tudo no CRM, do orçamento até o caixa." },
+  { c: "Fim", img: "app-01-inicio", k: "phone", ar: APP, t: "Valeu!", x: "Obrigado pela atenção! Ficou alguma dúvida? Pode perguntar que a gente explica.", wave: true },
+];
+const CHAPS = ["Olá", "App", "Cardápio", "CRM", "Fim"];
+const LABEL = { "Olá": "Boas-vindas", "App": "App Android", "Cardápio": "Cardápio web", "CRM": "CRM da gráfica", "Fim": "Encerramento" };
+
+const $ = (id) => document.getElementById(id);
+const app = $("app"), stage = $("stage"), device = $("device"), shot = $("shot"), hot = $("hot");
+const guide = $("guide"), bubble = $("bubble"), btext = $("btext");
+let i = 0, typing = null, autoTimer = null, auto = false, voiceOn = true, speaking = false, typed = true;
+
+// Pré-carrega as telas
+STEPS.forEach(s => { const im = new Image(); im.src = "img/" + s.img + ".jpg"; });
+
+// Capítulos e barra de progresso
+CHAPS.forEach(c => {
+  const b = document.createElement("button"); b.type = "button"; b.textContent = c === "Olá" ? "Início" : c;
+  b.dataset.c = c; b.onclick = () => go(STEPS.findIndex(s => s.c === c));
+  $("chapters").appendChild(b);
+});
+STEPS.forEach((s, n) => {
+  const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", "Etapa " + (n + 1) + ": " + s.t);
+  b.onclick = () => go(n); $("progress").appendChild(b);
+});
+
+function isNarrow() { return stage.clientWidth < 820 || stage.clientHeight < 380; }
+
+function place() {
+  const narrow = isNarrow();
+  app.classList.toggle("narrow", narrow);
+  if (narrow) { guide.style.transform = ""; bubble.style.transform = ""; return; }
+  const S = stage.getBoundingClientRect(), D = device.getBoundingClientRect();
+  const s = STEPS[i];
+  const gw = Math.max(110, Math.min(160, S.height * 0.26));
+  guide.style.width = gw + "px";
+  const gh = gw * 260 / 220 + 8;
+  const scr = device.querySelector(".screen").getBoundingClientRect();
+  let targetY = s.h ? (scr.top - S.top) + scr.height * s.h[1] / 100 : S.height * 0.42;
+  const gx = (D.left - S.left) - gw * 0.55;
+  const gy = Math.max(0, Math.min(S.height - gh, targetY - gh * 0.45));
+  guide.style.transform = `translate(${gx}px, ${gy}px)`;
+  const bw = Math.max(240, Math.min(360, gx + 6));
+  bubble.style.width = bw + "px";
+  const bh = bubble.offsetHeight;
+  const bx = Math.max(0, gx + 8 - bw);
+  const by = Math.max(0, Math.min(S.height - bh, gy + gh * 0.4 - bh / 2));
+  bubble.style.transform = `translate(${bx}px, ${by}px)`;
+  const tail = Math.max(24, Math.min(bh - 24, gy + gh * 0.4 - by));
+  bubble.style.setProperty("--tail", tail + "px");
+}
+
+function setTalking(on) { guide.classList.toggle("talking", on); }
+
+const voiceEl = new Audio(); voiceEl.preload = "auto";
+// Abertura da boca: volume de cada fala, 25 quadros por segundo (a = fechada, z = aberta)
+const MOUTH = ["bstnpjhgnqmccsvtmgrrhaaiojaapqhgseadhinpsighbcgkphfkjkabmqgnicolpkebaaaaaaaaaadzwbfkmvmcaajotqgdaavmcbnfahuohbbdfbbmmmdaipgdjsmookcaahopeadgbaamqlnofaaloihoogedabgmrtnbfnhekmojcacaaecaaaaaaixlahodcpiacffjmqgfklecjliequgafokhrttlegmojcbhpromkjmnmjgfcbaaaaaaaaabilifbbaaaaaaaa", "cjtmpqszommkmnrrldgeibbfjmolkibddbbdlkaciebkjabeefhlfdjmlccjifchnkdaabbaaaaaaaaabksbaissvtgbgjdblsebadhfdmpogdcaaaaecafrnpqoihlllmljkhcaaomiaadicaejlnkekllgcdgkmnjdbdeijkgcaaaaaaaadtneheadnnusgbclbermbblfbaajohcbbcdjmmlklmmllkhgggbaabdcbbaaaaaaa", "esdacuutziafkebnlabedjmhbbbbaaaahfadlpwrnmbfensopoefnpifoqgabfmlklgaaaedbaaaaaaaaafnngisscakrmkehmhgjriailcafbehibaajlohemiaaeephafbcnfbabtompppgbdljknqrrgetjbaaaafprcaajvgfrocafemobgpmkplcadjjkjjhgfedbbaaaaaaa", "bgbgjfkzqprrrtslrqiembafkonpjhtommonliddcbaaaaaaaaaacwwkebemaiolplcbonmilkooomnebbcksneallicjqrsnkmldbbadeakqfdmmqkcabahiaaikdjojfcedaaheabcecbbaaaaaaa", "cuwqeuzmfoqmnggfkcaaaphaconmjbaflbgneitpimkifcaaaaaaaaabkrfaivwoabpmmdiqfaatqskjkeokeepqdaldakmkmgcoqpnfaglfaaahwrbeurnuodainnhbfqrjbefbaakmfggdaaaabbaaaaaa", "bebjnvrtyxtztesjajqdaboqneigcaafmpsvumbcflfacppffrqfacdbaatmedfiquhdkhcrofclqtjfkhfoommmkgecbaaaaaaaaadtlclmmkdmkhimegkdblolhaitiaabbbbfecaaaaaaa", "cutxusjwgacvrplnkaavoopncaagskejqlbbgdclcaiqohbfddohaekeddfkpommnllmfaflfaalpmgeccaaaaaaaaabqkadlzupocghinpopupggflxqhaaaafqjinlqqfbaaaaaapttgfhqqqrjdbhqkmnoniaecairebemlolmkefrpjehfcfoshpmibaekmlgiifbaaaabaaaaaaa", "dqttqdqeakxhgtkacfdeadqhacrgcmfalxqroenqneaauvsrlcecaaabrfarpkqttfjdaimdakkalkgtrhqmsujbaaaaabstgbuztcfmgelmhabpnnhbaaronmlnnmmiacgnmdfedcbbaaaaaaa", "addaqxnuzwypcadqsfjuoaaqroigjpofjcahoidgrpgabcbaafmibaaowrcabdbbchcbbeicaapnkicackshaiomgbbfsolmegnnpllmhcclnkkicddedbaaaaaaaaa", "eiabnvcbisxrqidenfpxqcalqtsjeieheaipfggbbjunidbaaaapqlpjbgmpnqpkerlonmlrwxqglshdkmqnhaaddffcaaaaafcbwtkhtrokcfnjrsqjumaalzvenmeglqqofcaefiejrnbdgjfbhqqjafmnonkfcaaaaaaaaaaaephbgkaawthaciafnibahliedbaabaaaaaaa", "fmnufbcamzujonbbqplnqppomnpoeaimjbdhejspmgdbdfcaaaabiveaanrtlbbdfbbnmaagqqkjlmehjbbkkebffdbbaaaaaaaa", "crvmvthabqvdakqbbkwsinllnidfidbfpmlkkhebaaaaaaabiceqvghrkagiezshahcbojeclppnolicaaeovnqdanvldfgabnmfceimpppldabnjdahigecbbaaaaaaa", "fxbdvvjgowuwtgysbgqcbrndasppymnoeeplcackgfecaaaaaaclspgztlpcarshfgjfirqrnfdgkeepmbdhktisrpotjelqkbermdegdaaaaaaaaaaa", "dmbalszkfsillccablqpkfcbaaaaaailaggpjqnhkbajikkihkorniehfbagiheaachiecaaffaemlgjneaglejqnkjifabhjkjdbedbaajkeabiofaddabkkgjiijjjeecaijgifegfcaaaabaaaaaaa", "duhbavqrfajuptppnepvqgaapkfdfntfjnqsljsqkaaaadcaaaaaaaakqpwtqebnxsjgpqmhhgsufrkbnpeltocabbskhtnoojcaoqqpeghcaahqiahrhdotnabfabtrhffjejurtqgehlspondajospicfgbaaaaaaajukabimbcebkzcbspdafwumrrmnnqumdbaeemphcpokihecbaaaaaaaa", "anrtuldqlgcgpomeihfkbbgkopmkcfncbkniabvonmmeaknecdfkopddeabfejhaabcaaaaaaafwkafwmedfiokdrqokbbizwunmgaeqgegcbbklgdbaaaaaaajwoefopokbacaepcarongqvnmmnrpdqhaenhdkhdkldgrmhhmickfdlkgebabbaaaaaaaaaa", "drvmivhjnlodcbatgahrphbahsgddgopkehichgbgkgdhqqpoppmundqkaaprlmhbntnnrsrlfdccaaaaaaaaacjwzpbaaahohaaabmkcaahusofjnqkdjkfskjpldafrnnpjabjrpnecaamrukkgbbomkddhnmlefokhcdgedbbbaaaaaaa", "ctspcmsojotnmkojaansonqfflomiadgqpmiccdbaaaaaablwzjgrfachqtnnidfhcurgadpjeqxlqbbmnffpmllogicaapidcejoedfccaglljiotmaaaaheaaaaaajppooqroonlmkcadllfaifceiebbcbaaaaaaaa", "buxjaatsqzkmtopuwvinqoppqibacjpopiqphtspdcdhdgnolqrpjirqgdutviccokabnkfdcabaaaaaaaaakrfanqxncborgcjyvfakoeakqjemlqnfaceaemdaalnqvvnbbekfggitpppnoniijfbaaabbaaaaaaa", "cgfxzsrlafrifhumablmltqkfbaaaaaaaahqntdamtpptodiswqehoibaanqfismbbhfbmxgaejcblhadggjooddfdacgpoggstggilrponoplgabaaaafsskhkljahmgafbfmhcggecbaaaaaaa", "aaaqzyiooqjbitmqopsplfcbaajljlnhbahqlmpkghmkjihcbcbaaaaaaaackarpeabuvhaedahujegosnenomdbaaonpjeijieacgddadrmfacebjlghnrnaaaaigaadhbdkmldbakpopokebabgppkecfimgjkhbabdbbaaaaaa", "cfbgjfdrrabprtshdpkbaextcachcabhnupdmpoemtipmlcacdaejgabeljclbbjbcmekqhiigfcbaaaaaaaaaagszqffomfkruqmmogabknpplllpsibaacgeabkojmrskfheafmkecmoldaajhcaahodaklggfnogglhidacnijkmnkkifecbbaaaaaaaaa", "ephlxrdbrlbacnowiagqrnndbutnbmfaepwtrocfiffnpihlqjaafdbaaaaaakgbbnzkivtwcaiuscaawqpoqudavmnlcanvloomdaagshadmhecbaaaaaaaaaa", "aqockfaiwieqoebjkqorvocabjpcajqwkccnppjbbdponoqppkablpnnmfbedbaaaaaaesjsydarzvthptstpnmqldinpmggnjbgncahhfdbbaaaaaaaaaa", "fvdeszlepxqiaenkbbhlsssoidgldcbbnxynmpeallbacksibaddcbaaaaaaawwggkosroqiisrsieuspngdfhgbdopnoqtlqdahktocbedfhabfopeffedcbbaaaaaaa", "horlffinokbaiohlypcaivnmmpnmurfcabdddbclmcbkfabqumdaltnfmpohbeeabhkpkfcaaaaaaaadnfgztvggkqkorqgebatmhfthaaaorljdademhacnoprrsnnndagjewpllmebbadqqeaafgbjfbgiigfdbabaaaaaaa", "bqsknrkedpzwmklgghibbknfaaqrhjeaabjjmeeldaaaabjomlnjkrmiddknfbajlbakmhcegdinmhcdfcefabdlhdjhhfdaaaaaaaaaaaaa", "dmbaktzjeidcabmttljkkjicbfeejcbffifnnmibaaaajmfhpfabnedmpofihiibabkjliceihbaenjinncabihjkjikjebeecbaaaaaaaaa", "beabuwnabnpkjlmmfhonligklihllfaaaacbaaaaaaaakklnnkbammjegllfbafnlmjbaflllfbfkhbadhgffbaeikfdcalngcmgaaajojkjhnfajjaammlicbcejikihgebccaaaaaaaggnrjszgbainknjjmopkbaahfaefafnibaeokhmkeljaaeoomfbeichplhigeecbaabcbaaaaaaa", "drphfigbcogblznsrtxrjejbbhnqqoedikcaelldpqkipopptlgkeccablpqljbaaaaafiagrigdeuqiaamueakqkcetmmkdbgnicdgdcbaaaaaaaa", "bffxzwkuoicfvhcadjhdqsrgcbaaaaaiocbonjcbjrorokinnooolnjidbcfbaholmihlicaajhaacaaaaaabppdpcarjbcmssvnngchcdomcajwtaahromomnnnohbbbkjigecbaaaaaaeokhsuqsfaiomngacmibghdjsppgdgfbaaaaablndahulbdfadjvsemfagjcabdnqkejmonjidaaaaaaaaaaaaa", "furqohahmwvphniahslknoqqmllqtncaafoinpgcgppkhebaaaaajrbbolumpqmbceinlnpqqmcbcbineikdahtqnemiairfddgmpefjdlmklhcnoicaaabaaaaaaaafqidqyzrpwsnrfarlabemebgnnhhtngcnqnjdacdcaadgdcbaaaaaa", "afdwuwseafdahgaiulcauumrjjngaamwoiaaljebhgdjdbbaktvlfnkcdmiclroebffjmlcbbnnmfclpopibbbbaaaaaaaaaarybhrtepzrgfqbalfeeglpnnndceompppqtjfhcagljkmhkfcgiecbbaaaaaaa", "duvtzvxwmemeanwmbecacxkfflvjgkfkibapppnnmdchpjjunbaotqfahqhacqqhepohbhusdajodaaarqdaccbaaaaacjqqsrqrtqrimkgedcstqgkgabmhabilkhcbcbaaaaaaaaaa", "bpzhbfgbanroqngdssmgepqhcjopiemgaboidlwmacjbeehkfcdglooeaenkcaaknlgaaacbaaaaaaaaakodapqhogadsqjfdqrrlfcdfeaanqgcgeaehabnmdbadiihbafifdcbbaaaaaa", "cphbgozrpkcejdcbcsebogcnmeptoeaacfdheaetnelmnljfdbbaaaaaaaagrbjndrjbaafkttmebaaaahtpbbqnorrvmeicadknqqomfcfkhagmmnkghnkmoqrmkmidacelrwmaaabnjaadconbbkkollkeagdbehdihedbabbaaaaaaa", "enfjsncakxsghjiarsdboiaadkrolcdaarokkmoqsslmjeaaalqqqqsruoeinmfoqbacjmmkiecabbaaaaaaaaewmafxrwsrwmnzxfaagbdglonnquncabfkbbgsoklplbcrimjdjtrkjmfaklfrofacnjlkdbcefdbbaaaaaaaaaa", "cntbctxqnnujackorronicfefbadtseitobabkjhgniabkqpoeirpfafeimlcaajpfdcejkhbbbbabaaaaaaabixpokhvliefibahobblpqgchtfadqnoqhbpspqpmnjfirkaamphdjmjdaaaaabgbabqfbapznljebcqsqqgdhgdpsprmnnnpnplecorngcbaaahppjleabiomjfdcaanhcbddecaaaaaaaaa", "cqhawnfefinokdhjcilfnqbasqpqrrxwheicapmedfktggnsusffmkbakmimlnnnprohccbaaaaabbcacuznnpeacilmrnmmddfcdecbabkpfcnqiabfdiqiacnkcfhegpnifbacbaaaaaaaaabjbaotucblkeoynokmpcalnehqrnkleaaahudatjeeirldkacskmmmleaahbahkllkdcagihgeccaaaaaaaaa", "dohcibagqopsqnnllmkjbahnjdabcbaaaaaciecbjlilmmkicaefbclogcaaddhieaemkdmgaaajnkkeagmdeebbgnjjfaahqmldahlljjhabglkidbbbaaaaaaaaagollsnenzqqcaphddeikleeiggfabipfabfkcadlkfeihbahdacediijhdeacfbaacdbbaaaaaaa", "etjglbmjeakzuqruvkbackgabinpqspphchegbaaimgabnmomeddoqnpvxntgahkplljcccbaaaaaaaaadtmaiqspjgjbkrfaakpnniilmwqdaprksqgbdkogbabmnlfhcbmmmjcchlicefdcbabaaaaaa", "eobdxovuibbswvwpgjedgeqpaawooopwwfeprrqdbrnknnmfahglqifioibadkknijhbabnmkdacpeclpkmpfdeccaasrkdbcbaaaaaaabltkbjqbaplelzokpkqsnhdbqtkkprvodcjegokkbbbijhedbaaaaaaaaaa", "fucfmedaemwpbdikdcmqbawwlponoocabxspdapjgiegcbafturfegebaaaaaaaclcoyqoqzwqqsnbdoeaktdagtppqjotsongbfgfaaorongejpoqjadpnfbmokigedbbbaaaaaaa", "aqtlqkaclrondegbasrphemfaafolbanlmjeqvrnhffikjebbahrnlphaaanqohhjgdaaaaatobabbaacgkmmnoqogmgdkrqfihabjnnfacjlrogdbdcaabaaaaaaabmzqmdbillmgaeltnlkhacfhfdbddbbaaaaaaa", "ckbbunxtoccrtyriefprpidlkcaekoqujlqsobdsjeiqomgcecaaaaaabmshimrfdaapuzploiafdabtspfeloonjabeemrmcdfcaaaaaahfaajosqccroihkhaalnbboiabqmgcgeaemldaaolghfdbacdbaaaaaa", "bmpukelousqpfjkgcelqgdjpookbadnnelspdaabihjsqpshaaipjbcdcfabmndkbakdbbfhedcaaaaaaaaalpharzhadfamrfbaamjfbaaaaaacleeooomdaafohdkssrgcaajmmjjeaamopoiijdchcammnmegmjnlllkdaieaemfdebbbdcbaaaaaaa", "gytuxobabvtpxmjthcblniaamgjmbbmoeiebbeujgdbaaaaaacpvvuhevssdaarnfdflrsffmhfunemiaaqqjaahhcaaaaafpqieqrsjtzerumuwtmrgerroopneqpneeecabsibdkqonnngafecabhnnjfebccaaaaaaaaaa", "abzxnfmvpnqjbahmcarpljbaaknnmmjgcafmuffgnqnreaagrhfprmjffqnimlmolnnoondaccaaaaaaaaaabjdbsoahnccspugabrlnqqggqnlhabjpqqidijcaabjcberkfhghreafjgcprpgijeaacecbaabaaaaaaa", "exvmfgldaqyiqztmqoggnlcachhaaimnedfbaaaaanomnoofaflwxvqjabmopppkeqvsqlcisgddejnrfdjbbmnopmgggpnmnhaciqljeeeccbaaaaaaaairvvrjmwommeclqjbbtqfjteaqrefuuilfabhecaahlhebbaaaaaaaaa", "fztfnidgilmlwwplmhbgtpfbqnlortsiacgdbaaabhbdhcactmlqkagshhrpifwnabhafeabfnbaarejnhaankiebbbaaaaaaaelvoaaexyhahtlpphgqmemlhbaafpplihmldckmoqslbbgjnhdmgiqlechhfdbbaaaaaaaaa", "gqcdxrprpiaawopotzncaclrfbahpcioecioqnfjqiduvsoedfdaaaaaaaaaaacxrpuocaaorblxqggmopegkfbaaaaaaguibnrofbkocbaamwjxkbcrrheosppomkmgdqvrpgekiccmfcabkqpoicdhcbabimaagqfknfablhfcbbaaaaaaaaa", "bhanzjacwtpskbabqjabnmihaiwnotoogbaarunidhjqonmptuofefcaaaaabiebbrsutuqlkqstppriaiuqmjwrmmkbanomopopldigddaaffebbbaaaaaa", "esgrtqvxvqiiidcdaclrqqffheaoridgibcrnrtgaejdbmjabefgmqgejknreapqmmbcogfcnrpfaadeccdbfpfcelsfgjeffqqgmronkhptvcaaaefaaaaaaaaaaagvvnbbflcbzvhfvorvqfpkaafmiemmpebblrnsqpkjonoolnkgbaaabksldbhrlmmllhaiiagmibceiecbddbaaaaaaaa", "apvpmuvuwmmmfkngdqqoehdanpmojacmllfbaeokifcaaekabktzvrheqmpogcnrldiecfcaaaaaagupeheasnegokbjqnfbahmjfimkhcefcbaaefbaaabaaaaaa"];
+let raf = 0;
+function lipsync() {
+  const e = MOUTH[i] || "", f = Math.floor(voiceEl.currentTime * 25);
+  const v = f < e.length ? (e.charCodeAt(f) - 97) / 25 : 0;
+  guide.style.setProperty("--m", (0.12 + v * 0.95).toFixed(2));
+  raf = requestAnimationFrame(lipsync);
+}
+function stopVoice() {
+  voiceEl.pause(); cancelAnimationFrame(raf);
+  speaking = false; guide.classList.remove("lipsync"); setTalking(false);
+}
+function speak(n) {
+  stopVoice();
+  if (!voiceOn) return false;
+  voiceEl.src = "audio/fala-" + String(n).padStart(2, "0") + ".mp3";
+  played = true; speaking = true; setTalking(true); guide.classList.add("lipsync");
+  voiceEl.play().then(() => { lipsync(); }).catch(() => { stopVoice(); maybeAdvance(); });
+  return true;
+}
+voiceEl.addEventListener("ended", () => { stopVoice(); maybeAdvance(); });
+voiceEl.addEventListener("loadedmetadata", () => { if (speaking && voiceEl.duration) typeRate = STEPS[i].x.length / (voiceEl.duration * 0.92 * 1000 / 28); });
+let typeRate = 2, played = false;
+
+function typeText(text, instant) {
+  clearInterval(typing);
+  if (instant) { btext.textContent = text; typed = true; return; }
+  typed = false; let n = 0; typeRate = 2;
+  btext.innerHTML = '<span></span><span class="caret"></span>';
+  const span = btext.firstChild;
+  if (!speaking) setTalking(true);
+  typing = setInterval(() => {
+    n += typeRate; span.textContent = text.slice(0, Math.floor(n));
+    if (n >= text.length) {
+      clearInterval(typing); btext.textContent = text; typed = true;
+      if (!speaking) setTalking(false);
+      maybeAdvance();
+    }
+  }, 28);
+}
+
+function maybeAdvance() {
+  clearTimeout(autoTimer);
+  if (!auto || !typed || speaking) return;
+  if (i >= STEPS.length - 1) { setAuto(false); return; }
+  autoTimer = setTimeout(() => go(i + 1), 2200);
+}
+
+function go(n, instant) {
+  if (n < 0 || n >= STEPS.length) return;
+  clearTimeout(autoTimer);
+  const prev = STEPS[i], s = STEPS[n]; i = n;
+  // tela
+  if (instant || prev.img !== s.img) {
+    shot.classList.add("out");
+    setTimeout(() => { shot.src = "img/" + s.img + ".jpg"; shot.alt = "Tela: " + s.t; }, instant ? 0 : 200);
+  }
+  device.className = "device " + s.k;
+  if (s.ar) device.style.setProperty("--ar", s.ar);
+  hot.style.opacity = s.h ? 1 : 0;
+  if (s.h) { hot.style.left = s.h[0] + "%"; hot.style.top = s.h[1] + "%"; }
+  // textos
+  $("bchap").textContent = LABEL[s.c];
+  $("bnum").textContent = (n + 1) + " de " + STEPS.length;
+  $("btitle").textContent = s.t;
+  guide.classList.toggle("wave", !!s.wave);
+  guide.classList.add("flying"); setTimeout(() => guide.classList.remove("flying"), 900);
+  document.querySelectorAll("#chapters button").forEach(b => b.setAttribute("aria-current", b.dataset.c === s.c));
+  [...$("progress").children].forEach((b, k) => b.className = k < n ? "done" : k === n ? "now" : "");
+  $("prev").disabled = n === 0;
+  if (instant) stopVoice(); else speak(n);
+  typeText(s.x, instant);
+  requestAnimationFrame(() => requestAnimationFrame(place));
+  setTimeout(place, 650);
+}
+shot.addEventListener("load", () => { shot.classList.remove("out"); place(); });
+
+function setAuto(on) {
+  auto = on; const b = $("auto");
+  b.setAttribute("aria-pressed", on); b.querySelector("span").textContent = on ? "Pausar" : "Apresentar sozinho";
+  b.querySelector("svg").innerHTML = on ? '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>' : '<path d="M8 5v14l11-7z"/>';
+  if (on) { if (typed && !speaking) autoTimer = setTimeout(() => go(i + 1), 900); } else clearTimeout(autoTimer);
+}
+$("auto").onclick = () => setAuto(!auto);
+$("voice").onclick = () => {
+  if (voiceOn && !speaking && !played) { speak(i); return; }
+  voiceOn = !voiceOn; $("voice").setAttribute("aria-pressed", voiceOn);
+  $("voice").querySelector("span").textContent = voiceOn ? "Som ligado" : "Som desligado";
+  if (voiceOn) speak(i); else stopVoice();
+};
+$("prev").onclick = () => go(i - 1);
+$("next").onclick = () => go(i + 1);
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); go(i + 1); }
+  if (e.key === "ArrowLeft") go(i - 1);
+});
+window.addEventListener("resize", place);
+new ResizeObserver(place).observe(stage);
+go(0, true);
+$("startPlay").onclick = () => { $("start").hidden = true; speak(0); setAuto(true); };
+$("startManual").onclick = () => { $("start").hidden = true; speak(0); };
+</script>
+
+</body>
+</html>
