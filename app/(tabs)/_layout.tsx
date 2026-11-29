@@ -1,6 +1,7 @@
 import { Tabs, type BottomTabBarProps } from 'expo-router/tabs';
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, Text, View } from 'react-native';
+import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, shadow } from '../../src/theme';
 import { notifications } from '../../src/data';
@@ -13,7 +14,7 @@ const TABS: Record<string, { label: string; icon: any; iconActive: any }> = {
   mais: { label: 'Mais', icon: 'menu-outline', iconActive: 'menu' },
 };
 
-function TabBar({ state, navigateToTab }: BottomTabBarProps) {
+function TabBar({ state }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   return (
     <View style={{ position: 'absolute', left: 14, right: 14, bottom: Math.max(insets.bottom, 12) }}>
@@ -25,7 +26,8 @@ function TabBar({ state, navigateToTab }: BottomTabBarProps) {
           return (
             <Pressable
               key={route.key}
-              onPress={() => !focused && navigateToTab(route.key)}
+              // Navega pelo endereço da aba: funciona mesmo para abas ainda não abertas no Android
+              onPress={() => !focused && router.navigate((route.name === 'index' ? '/' : `/${route.name}`) as any)}
               style={{ flex: 1, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: focused ? colors.primary : 'transparent' }}
             >
               <View>
