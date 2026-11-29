@@ -17,7 +17,8 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.clubgraf.app"
+      "package": "com.clubgraf.app",
+      "versionCode": 1
     },
     "web": {
       "favicon": "./assets/favicon.png",
@@ -32,6 +33,11 @@
     "experiments": {
       "typedRoutes": false
     },
-    "owner": "edivandevs-team"
+    "owner": "edivandevs-team",
+    "extra": {
+      "eas": {
+        "projectId": "29bb39b2-8b69-4b10-94fa-f03e685c1068"
+      }
+    }
   }
 }
