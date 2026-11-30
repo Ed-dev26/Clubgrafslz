@@ -10,7 +10,8 @@
       },
       "distribution": "internal",
       "env": {
-        "SENTRY_DISABLE_AUTO_UPLOAD": "true"
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true",
+        "EXPO_PUBLIC_SENTRY_DSN": "https://b2ef112ab57711cf004cdc1ccdaa47cf@o4512523086004225.ingest.de.sentry.io/4512523160256592"
       }
     },
     "production": {
@@ -19,7 +20,8 @@
       },
       "autoIncrement": true,
       "env": {
-        "SENTRY_DISABLE_AUTO_UPLOAD": "true"
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true",
+        "EXPO_PUBLIC_SENTRY_DSN": "https://b2ef112ab57711cf004cdc1ccdaa47cf@o4512523086004225.ingest.de.sentry.io/4512523160256592"
       }
     }
   },

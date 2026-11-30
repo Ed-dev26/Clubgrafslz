@@ -13,9 +13,8 @@ Sem DSN, tudo continua funcionando e nada é enviado.
 4. Em Settings → Security & Privacy da organização: ligue **Prevent Storing of IP Addresses** e **Data Scrubber**.
 
 ## 2. App
-No expo.dev → projeto edsev → Environment variables → Add:
-- Nome `EXPO_PUBLIC_SENTRY_DSN`, valor = DSN do `clubgraf-app`, ambientes **preview** e **production**, visibilidade **Plain text**.
-Depois faça um build novo (o DSN entra no build).
+O DSN do `clubgraf-app` já está no `eas.json` (`EXPO_PUBLIC_SENTRY_DSN`, perfis preview e production). O DSN não é segredo: ele só permite enviar erros.
+Para trocar, edite o `eas.json` e faça um build novo (o DSN entra no build).
 
 O envio dos "source maps" está desligado (`SENTRY_DISABLE_AUTO_UPLOAD` no `eas.json`) para o build nunca falhar por falta de token. Os erros chegam igual, só que com o código minificado.
 
