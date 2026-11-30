@@ -4,3 +4,4 @@ dist/
 backups/
 logs/
 *.log
+dist-mock/

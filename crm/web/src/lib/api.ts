@@ -6,6 +6,16 @@ export class ApiError extends Error {
 
 /** Chamada à API do CRM. Envia o cabeçalho anti-CSRF e transforma erros em mensagens claras. */
 export async function api<T = unknown>(path: string, opts: { method?: string; body?: unknown } = {}): Promise<T> {
+  // Protótipo: responde com dados falsos, sem servidor (some da versão de produção).
+  if (import.meta.env.VITE_MOCK === '1') {
+    const { mockApi } = await import('../mock/api');
+    try {
+      return await mockApi<T>(path, opts);
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 401 && !path.startsWith('/api/auth/')) window.dispatchEvent(new Event('crm:logout'));
+      throw e;
+    }
+  }
   let res: Response;
   try {
     res = await fetch(path, {

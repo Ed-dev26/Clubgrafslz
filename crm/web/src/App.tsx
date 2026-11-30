@@ -1,4 +1,7 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, HashRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { IS_MOCK } from './mock/config';
+import { MockBar } from './mock/MockBar';
+import { NextPhase } from './mock/NextPhase';
 import { AuthProvider, useAuth } from './lib/auth';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Layout } from './components/Layout';
@@ -13,9 +16,13 @@ import { Audit } from './pages/Audit';
 import { SettingsPage } from './pages/Settings';
 import type { ReactElement } from 'react';
 
+// O protótipo usa # no endereço para funcionar como arquivo único.
+const Router = IS_MOCK ? HashRouter : BrowserRouter;
+
 function Guard({ perm, children }: { perm: string; children: ReactElement }) {
   const { can } = useAuth();
-  return can(perm) ? children : <Navigate to="/" replace />;
+  if (!can(perm)) return <Navigate to="/" replace />;
+  return IS_MOCK ? <NextPhase>{children}</NextPhase> : children;
 }
 
 function Routed() {
@@ -43,9 +50,10 @@ export default function App() {
   return (
     <ErrorBoundary>
       <AuthProvider>
-        <BrowserRouter>
+        <Router>
+          {IS_MOCK && <MockBar />}
           <Routed />
-        </BrowserRouter>
+        </Router>
       </AuthProvider>
     </ErrorBoundary>
   );

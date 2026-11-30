@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Lock, ShieldCheck } from 'lucide-react';
 import { api } from '../lib/api';
 import { useAuth } from '../lib/auth';
+import { IS_MOCK } from '../mock/config';
 
 export function Login() {
   const { refresh } = useAuth();
@@ -28,7 +29,7 @@ export function Login() {
     <div className="login">
       <section className="login-art">
         <div className="login-logo">
-          <img src="/logo-clubgraf.png" alt="Logo ClubGraf" />
+          <img src={`${import.meta.env.BASE_URL}logo-clubgraf.png`} alt="Logo ClubGraf" />
           <div><b>ClubGraf</b><small>Soluções gráficas · CRM</small></div>
         </div>
         <div>
@@ -40,7 +41,7 @@ export function Login() {
       <section className="login-form">
         <form className="login-box form" onSubmit={submit}>
           <div>
-            <img src="/logo-clubgraf.png" className="form-logo" alt="Logo ClubGraf" />
+            <img src={`${import.meta.env.BASE_URL}logo-clubgraf.png`} className="form-logo" alt="Logo ClubGraf" />
             <h2>Entrar</h2>
             <p className="sub">Use o e-mail e a senha que o administrador criou para você.</p>
           </div>
@@ -55,6 +56,14 @@ export function Login() {
           {error && <div className="alert error">{error}</div>}
           <button className="btn primary" style={{ height: 46 }} disabled={busy}><Lock size={16} /> {busy ? 'Entrando...' : 'Entrar'}</button>
           <div className="lock-note"><ShieldCheck size={16} /> Conexão protegida. Após 5 tentativas erradas o acesso é bloqueado por 15 min.</div>
+          {IS_MOCK && (
+            <div className="demo-users">
+              <b>Protótipo: entre como</b> <span className="muted">(senha Demo2026clubgraf)</span>
+              {[['admin@clubgraf.local', 'Administrador'], ['financeiro@clubgraf.local', 'Financeiro'], ['atendimento@clubgraf.local', 'Atendimento'], ['producao@clubgraf.local', 'Produção'], ['novo@clubgraf.local', 'Funcionário novo (1º acesso)']].map(([e, l]) => (
+                <button type="button" key={e} onClick={() => { setEmail(e!); setPassword('Demo2026clubgraf'); }}>{l}</button>
+              ))}
+            </div>
+          )}
         </form>
       </section>
     </div>
@@ -88,6 +97,7 @@ export function ChangePassword({ forced }: { forced?: boolean }) {
     <div className="login-form" style={{ minHeight: '100%' }}>
       <form className="login-box form card" onSubmit={submit}>
         <div>
+          <img src={`${import.meta.env.BASE_URL}logo-clubgraf.png`} alt="ClubGraf" width={56} height={56} style={{ borderRadius: '50%', marginBottom: 10 }} />
           <h2>Crie sua senha</h2>
           <p className="sub">{forced ? 'No primeiro acesso, troque a senha provisória por uma só sua.' : 'Troque sua senha.'}</p>
         </div>

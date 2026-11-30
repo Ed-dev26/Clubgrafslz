@@ -2,6 +2,12 @@ import { NavLink, Outlet } from 'react-router-dom';
 import { BarChart3, ClipboardList, LogOut, Moon, ScrollText, Settings, Sun, Users, UserCog, Wallet } from 'lucide-react';
 import { useAuth } from '../lib/auth';
 import { useTheme } from '../lib/theme';
+import { CURRENT_PHASE, IS_MOCK, ROUTE_PHASE } from '../mock/config';
+
+const phaseTag = (to: string) => {
+  const ph = ROUTE_PHASE[to] ?? 1;
+  return IS_MOCK && ph > CURRENT_PHASE ? <span className="phase-tag">Fase {ph}</span> : null;
+};
 
 const NAV = [
   { to: '/', label: 'Dashboard', icon: BarChart3, perm: 'dashboard:ver' },
@@ -25,7 +31,7 @@ export function Layout() {
     <div className="shell">
       <aside className="sidebar">
         <div className="brand">
-          <img src="/logo-clubgraf.png" className="brand-logo" alt="Logo ClubGraf" />
+          <img src={`${import.meta.env.BASE_URL}logo-clubgraf.png`} className="brand-logo" alt="Logo ClubGraf" />
           <div>
             <b>ClubGraf</b>
             <small>CRM da gráfica</small>
@@ -34,13 +40,13 @@ export function Layout() {
         <div className="cmyk" aria-hidden><i style={{ background: '#00B8F0' }} /><i style={{ background: '#EC1C8C' }} /><i style={{ background: '#FFE100' }} /><i style={{ background: '#fff' }} /></div>
         {NAV.filter((n) => can(n.perm)).map((n) => (
           <NavLink key={n.to} to={n.to} end={n.to === '/'} className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}>
-            <n.icon size={19} /> {n.label}
+            <n.icon size={19} /> {n.label}{phaseTag(n.to)}
           </NavLink>
         ))}
         {admin.length > 0 && <div className="nav-section">Administração</div>}
         {admin.map((n) => (
           <NavLink key={n.to} to={n.to} className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}>
-            <n.icon size={19} /> {n.label}
+            <n.icon size={19} /> {n.label}{phaseTag(n.to)}
           </NavLink>
         ))}
         <div className="sidebar-foot">

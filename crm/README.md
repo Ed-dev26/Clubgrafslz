@@ -50,3 +50,14 @@ Usuários de exemplo (senha `Demo2026clubgraf`): `admin@`, `financeiro@`, `atend
 - [Restaurar um backup](docs/RESTAURAR-BACKUP.md)
 - [LGPD: aviso de privacidade e roteiro de incidente](docs/LGPD.md)
 - [Segurança](docs/SEGURANCA.md)
+
+## Protótipo (modo de teste com dados falsos)
+
+Cada fase do CRM é mostrada primeiro como protótipo, sem banco de dados, para aprovação.
+
+```bash
+cd web && npm run mock        # abre o protótipo em http://localhost:5173
+npm run build:mock            # gera a versão estática em web/dist-mock
+```
+
+O botão amarelo "Protótipo" no canto troca o cenário (backup atrasado, mês no prejuízo, sistema novo, servidor desligado, rede lenta). Esse código não entra na versão real. Erros encontrados em cada fase: [docs/ERROS-ENCONTRADOS.md](docs/ERROS-ENCONTRADOS.md).

@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b --noEmit",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "mock": "vite --mode mock",
+    "build:mock": "vite build --mode mock --base ./ --outDir dist-mock"
   },
   "devDependencies": {
     "@types/react": "^19.3.3",

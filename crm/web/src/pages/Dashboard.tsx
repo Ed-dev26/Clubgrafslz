@@ -61,11 +61,19 @@ export function Dashboard() {
         {data.backup !== undefined && fin && (
           backupAge !== null && backupAge < 30 && data.backup?.ok ? (
             <Badge tone="good"><CheckCircle2 size={14} /> Backup ok · {dateTime(data.backup!.at)}</Badge>
-          ) : (
-            <Badge tone="bad"><AlertCircle size={14} /> Backup atrasado, verifique</Badge>
-          )
+          ) : null
         )}
       </PageHead>
+
+      {fin && data.backup !== undefined && !(backupAge !== null && backupAge < 30 && data.backup?.ok) && (
+        <div className="alert error backup-alert" role="alert">
+          <AlertCircle size={20} />
+          <div>
+            <b>{backupAge === null ? 'Nenhum backup foi feito ainda.' : `O último backup foi há ${Math.max(1, Math.floor(backupAge / 24))} dia(s).`}</b>{' '}
+            Se o PC servidor der defeito, os dados desde então podem ser perdidos. Confira se o HD externo está ligado e se o PC servidor fica ligado às 22h.
+          </div>
+        </div>
+      )}
 
       {fin ? (
         <div className="grid g-hero" style={{ marginBottom: 18 }}>
@@ -82,7 +90,8 @@ export function Dashboard() {
               <span>vs. mês passado ({brlShort(data.prevRevenue!)})</span>
             </div>
           </div>
-          <Stat label="Resultado do mês" value={brl(data.balance!)} icon={<PiggyBank size={19} />} color="#12B76A"
+          <Stat label="Resultado do mês" value={<span style={data.balance! < 0 ? { color: 'var(--danger)' } : undefined}>{brl(data.balance!)}</span>}
+            icon={data.balance! < 0 ? <TrendingDown size={19} /> : <PiggyBank size={19} />} color={data.balance! < 0 ? '#F04438' : '#12B76A'}
             hint={`Receitas ${brlShort(data.revenue!)} − despesas ${brlShort(data.expenses!)}`} />
           <Stat label="Pedidos em aberto" value={openOrders} icon={<ClipboardList size={19} />} color="#1F4BFF"
             hint={data.lateOrders ? <span style={{ color: 'var(--danger)' }}>{data.lateOrders} com prazo vencido</span> : 'Nenhum com prazo vencido'} />
@@ -111,6 +120,9 @@ export function Dashboard() {
               <div><h3>Receitas e despesas</h3><small>Últimos 6 meses, valores pagos</small></div>
               <div className="legend"><span><i style={{ background: 'var(--series-revenue)' }} />Receitas</span><span><i style={{ background: 'var(--series-expense)' }} />Despesas</span></div>
             </div>
+            {months.every((m) => !m.revenue && !m.expenses) ? (
+              <div className="empty" style={{ height: 280, display: 'grid', placeContent: 'center' }}>Ainda não há receitas nem despesas pagas.<br />O gráfico aparece assim que o primeiro pagamento for registrado.</div>
+            ) : (
             <div style={{ height: 280 }}>
               <ResponsiveContainer>
                 <AreaChart data={months} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
@@ -127,6 +139,7 @@ export function Dashboard() {
                 </AreaChart>
               </ResponsiveContainer>
             </div>
+            )}
           </div>
         ) : null}
         <div className="card" style={fin ? undefined : { gridColumn: '1 / -1' }}>
@@ -141,6 +154,7 @@ export function Dashboard() {
           {fin && (
             <>
               <div className="card-head" style={{ marginTop: 18 }}><div><h3>Recebido por forma</h3><small>Neste mês</small></div></div>
+              {!(data.byMethod ?? []).length && <div className="muted" style={{ fontSize: 13.5, padding: '6px 0' }}>Nenhum pagamento recebido neste mês.</div>}
               {(data.byMethod ?? []).sort((a, b) => b.amountCents - a.amountCents).map((m) => (
                 <div className="bar-row" key={m.method} title={`${METHOD_LABEL[m.method]}: ${brl(m.amountCents)}`}>
                   <span className="lbl">{METHOD_LABEL[m.method] ?? m.method}</span>
@@ -157,6 +171,7 @@ export function Dashboard() {
         <div className="grid g-2">
           <div className="card">
             <div className="card-head"><div><h3>Melhores clientes</h3><small>Últimos 6 meses</small></div></div>
+            {!data.topCustomers?.length && <div className="empty">Ainda sem clientes com pedidos pagos.</div>}
             {(data.topCustomers ?? []).map((c, i) => (
               <div className="list-row" key={c.name}>
                 <span className="rank">{i + 1}</span>
