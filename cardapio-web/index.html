@@ -381,7 +381,7 @@ var SENTRY_DSN = '';
     window.Sentry.init({
       dsn: SENTRY_DSN,
       environment: 'producao',
-      sendDefaultPii: false,
+      dataCollection: { userInfo: false, cookies: false, httpHeaders: false, httpBodies: [], urlQueryParams: false, stackFrameVariables: false },
       tracesSampleRate: 0,
       beforeBreadcrumb: function (b) {
         if (b.category === 'console') return null;
