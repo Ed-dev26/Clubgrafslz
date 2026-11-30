@@ -27,7 +27,8 @@
     },
     "plugins": [
       "expo-router",
-      "expo-image"
+      "expo-image",
+      "@sentry/react-native"
     ],
     "scheme": "clubgraf",
     "experiments": {

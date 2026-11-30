@@ -11,3 +11,7 @@ No `src/cardapio.html`, procure `var P = [`. Cada produto tem `opts: [[quantidad
 
 ## Publicar grátis no GitHub Pages
 Settings → Pages → Branch `main`, pasta `/ (root)` → Save. O cardápio fica em `https://ed-dev26.github.io/clubgrafslz/cardapio-web/`.
+
+## Monitoramento de erros (Sentry)
+No `src/cardapio.html`, procure `var SENTRY_DSN = '';`, cole o DSN do projeto do cardápio entre as aspas e rode `python3 cardapio-web/build.py`.
+Vazio = desligado. O arquivo `sentry.min.js` só é baixado quando o DSN está preenchido. Nenhum dado pessoal é enviado (sem IP, e-mail, telefone ou CPF).

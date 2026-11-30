@@ -346,6 +346,55 @@ details summary { cursor: pointer; font-weight: 600; font-size: 13.5px; color: v
 </div>
 
 <script>
+// ====== Monitoramento de erros (Sentry) ======
+// Cole o DSN do projeto do cardápio entre as aspas. Vazio = desligado (nada é carregado nem enviado).
+var SENTRY_DSN = '';
+(function () {
+  if (!/^https:\/\//.test(SENTRY_DSN)) return;
+  // LGPD: apaga e-mail, CPF/CNPJ e telefone das mensagens e nunca envia IP, cookies ou textos digitados.
+  var limpar = function (t) {
+    return typeof t !== 'string' ? t : t
+      .replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, '[email]')
+      .replace(/\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/g, '[cpf]')
+      .replace(/\b\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}\b/g, '[cnpj]')
+      .replace(/(\+?55\s?)?\(?\d{2}\)?\s?9?\d{4}[-\s]?\d{4}\b/g, '[telefone]');
+  };
+  var semQuery = function (u) { return typeof u === 'string' ? u.split('?')[0].split('#')[0] : u; };
+  var fila = [];
+  var guardar = function (e) { fila.push(e.error || e.reason || e.message); };
+  window.addEventListener('error', guardar);
+  window.addEventListener('unhandledrejection', guardar);
+  var s = document.createElement('script');
+  s.src = 'sentry.min.js';
+  s.async = true;
+  s.onload = function () {
+    window.removeEventListener('error', guardar);
+    window.removeEventListener('unhandledrejection', guardar);
+    window.Sentry.init({
+      dsn: SENTRY_DSN,
+      environment: 'producao',
+      sendDefaultPii: false,
+      tracesSampleRate: 0,
+      beforeBreadcrumb: function (b) {
+        if (b.category === 'console') return null;
+        if (b.data) ['url', 'from', 'to'].forEach(function (k) { if (b.data[k]) b.data[k] = semQuery(b.data[k]); });
+        b.message = limpar(b.message);
+        return b;
+      },
+      beforeSend: function (ev) {
+        delete ev.user;
+        if (ev.request) { ev.request.url = semQuery(ev.request.url); delete ev.request.query_string; delete ev.request.cookies; delete ev.request.headers; delete ev.request.data; }
+        ev.message = limpar(ev.message);
+        if (ev.exception && ev.exception.values) ev.exception.values.forEach(function (v) { v.value = limpar(v.value); });
+        return ev;
+      }
+    });
+    fila.forEach(function (e) { window.Sentry.captureException(e); });
+  };
+  document.head.appendChild(s);
+})();
+</script>
+<script>
 (function () {
   'use strict';
   // ====== Dados (mesmos do app). Preços e prazos são de exemplo: troque pelos reais. ======

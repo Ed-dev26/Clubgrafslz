@@ -1,10 +1,13 @@
+import { useEffect } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import type { ErrorBoundaryProps } from 'expo-router';
 import { Button } from './ui';
 import { colors } from './theme';
+import { registrarErro } from './sentry';
 
 // Em vez de fechar o app, mostra o erro na tela (ajuda a corrigir problemas).
 export function AppErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  useEffect(() => registrarErro(error), [error]);
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg, padding: 24, paddingTop: 80, gap: 14 }}>
       <Text style={{ fontSize: 22, fontWeight: '900', color: colors.text }}>Ops, algo deu errado</Text>
