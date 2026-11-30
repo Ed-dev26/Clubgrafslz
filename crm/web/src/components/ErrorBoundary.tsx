@@ -1,4 +1,5 @@
 import { Component, type ReactNode } from 'react';
+import { registrarErro } from '../lib/sentry';
 
 /** Se uma tela quebrar, mostra uma mensagem em vez de deixar o sistema em branco. */
 export class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
@@ -10,6 +11,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { error: E
 
   componentDidCatch(error: Error) {
     console.error('[CRM] erro de tela', error);
+    registrarErro(error);
   }
 
   render() {

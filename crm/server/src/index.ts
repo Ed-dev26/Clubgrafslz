@@ -3,6 +3,9 @@ import { join } from 'node:path';
 import { env, isProd } from './env.js';
 import { buildApp } from './app.js';
 import { prisma } from './lib/db.js';
+import { iniciarSentry, encerrarSentry } from './lib/sentry.js';
+
+iniciarSentry();
 
 mkdirSync(env.LOG_DIR, { recursive: true });
 
@@ -18,6 +21,7 @@ const app = await buildApp({
 const shutdown = async () => {
   await app.close();
   await prisma.$disconnect();
+  await encerrarSentry();
   process.exit(0);
 };
 process.on('SIGINT', shutdown);

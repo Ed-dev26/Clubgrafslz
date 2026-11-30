@@ -15,6 +15,9 @@ const schema = z.object({
   HOST: z.string().default('0.0.0.0'),
   NODE_ENV: z.enum(['development', 'production', 'test']).default('production'),
   LOG_DIR: z.string().default('./logs'),
+  // Sentry (sentry.io): vazio = desligado. Só funciona se o PC servidor tiver internet.
+  SENTRY_DSN: z.string().optional().default(''),
+  SENTRY_DSN_WEB: z.string().optional().default(''),
 });
 
 const parsed = schema.safeParse(process.env);

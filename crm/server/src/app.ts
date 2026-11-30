@@ -19,6 +19,8 @@ import { financeRoutes } from './routes/finance.js';
 import { dashboardRoutes } from './routes/dashboard.js';
 import { userRoutes } from './routes/users.js';
 import { auditRoutes } from './routes/audit.js';
+import { sentryRoutes } from './routes/sentry.js';
+import { registrarErro } from './lib/sentry.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -33,7 +35,7 @@ export async function buildApp(opts: FastifyServerOptions = {}) {
         styleSrc: ["'self'", "'unsafe-inline'"],
         fontSrc: ["'self'", 'data:'],
         scriptSrc: ["'self'"],
-        connectSrc: ["'self'"],
+        connectSrc: ["'self'"], // o Sentry das telas passa pelo próprio servidor (/api/monitoramento)
         frameAncestors: ["'none'"],
         // Sem HTTPS (só em desenvolvimento) não forçamos https nos arquivos.
         upgradeInsecureRequests: isProd ? [] : null,
@@ -60,6 +62,7 @@ export async function buildApp(opts: FastifyServerOptions = {}) {
     if (status && status < 500) return reply.status(status).send({ erro: 'Requisição inválida.' });
     const code = 'E-' + randomBytes(3).toString('hex').toUpperCase();
     req.log.error({ err, code }, 'erro inesperado');
+    registrarErro(err, code);
     return reply.status(500).send({ erro: 'Algo deu errado. Nada foi perdido. Informe este código ao suporte:', codigo: code });
   });
 
@@ -70,6 +73,7 @@ export async function buildApp(opts: FastifyServerOptions = {}) {
   await app.register(dashboardRoutes);
   await app.register(userRoutes);
   await app.register(auditRoutes);
+  await app.register(sentryRoutes);
 
   app.get('/api/health', async () => ({ ok: true }));
 
