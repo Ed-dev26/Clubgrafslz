@@ -31,6 +31,11 @@ Encontrados ao testar o protótipo nos 6 cenários, e já corrigidos:
 | 16 | Tela de primeiro acesso (criar senha) não tinha a logo da gráfica. | Logo adicionada. |
 | 17 | No celular, a pílula amarela do protótipo cobria o aviso "Conexão protegida..." no fim do login (achado pelo Edvan). | Pílula menor no celular ("Teste · cenário") e espaço livre no fim da página para nada ficar escondido. |
 
+| 18 | No celular ou em janela estreita, o menu lateral sumia: não dava para trocar de tela, mudar o tema nem sair do sistema. Achado pelos testes automáticos. | Barra no topo com botão de menu, que abre o menu lateral por cima da tela. |
+| 19 | Na tela "Crie sua senha", os nomes dos campos não estavam ligados aos campos (leitor de tela e testes não sabiam qual era qual). Achado pelos testes automáticos. | Cada nome agora aponta para o seu campo. |
+
+Testes automáticos de telas (Playwright) criados: 13 testes, rodando no computador e no celular a cada envio para o GitHub.
+
 Verificado: o código do protótipo e os usuários de demonstração não entram na versão real (build de produção conferido).
 
 _Aguardando aprovação do protótipo._

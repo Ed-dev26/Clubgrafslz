@@ -101,9 +101,9 @@ export function ChangePassword({ forced }: { forced?: boolean }) {
           <h2>Crie sua senha</h2>
           <p className="sub">{forced ? 'No primeiro acesso, troque a senha provisória por uma só sua.' : 'Troque sua senha.'}</p>
         </div>
-        <div className="field"><label>Senha atual</label><input className="input" type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} required /></div>
-        <div className="field"><label>Nova senha</label><input className="input" type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} required /></div>
-        <div className="field"><label>Repita a nova senha</label><input className="input" type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required /></div>
+        <div className="field"><label htmlFor="senha-atual">Senha atual</label><input id="senha-atual" className="input" type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} required /></div>
+        <div className="field"><label htmlFor="nova-senha">Nova senha</label><input id="nova-senha" className="input" type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} required /></div>
+        <div className="field"><label htmlFor="repita-senha">Repita a nova senha</label><input id="repita-senha" className="input" type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required /></div>
         <p className="muted" style={{ margin: 0, fontSize: 12.5 }}>Mínimo de 10 caracteres, com letras e números. Não use seu nome nem datas.</p>
         {error && <div className="alert error">{error}</div>}
         <button className="btn primary" disabled={busy}>{busy ? 'Salvando...' : 'Salvar senha'}</button>

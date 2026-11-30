@@ -61,3 +61,10 @@ npm run build:mock            # gera a versão estática em web/dist-mock
 ```
 
 O botão amarelo "Protótipo" no canto troca o cenário (backup atrasado, mês no prejuízo, sistema novo, servidor desligado, rede lenta). Esse código não entra na versão real. Erros encontrados em cada fase: [docs/ERROS-ENCONTRADOS.md](docs/ERROS-ENCONTRADOS.md).
+
+## Testes automáticos
+
+- `npm test`: testes do servidor e do banco (precisa do PostgreSQL).
+- `npm run test:telas`: abre o CRM num navegador (computador e celular) e testa as telas como um funcionário. Usa o protótipo, então não precisa de banco.
+
+Os dois rodam sozinhos no GitHub a cada envio de código (aba **Actions**, "CRM - testes"). Se algum falhar, o relatório das telas fica para baixar em "relatorio-telas".

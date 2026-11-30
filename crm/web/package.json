@@ -9,9 +9,11 @@
     "typecheck": "tsc -b --noEmit",
     "preview": "vite preview",
     "mock": "vite --mode mock",
-    "build:mock": "vite build --mode mock --base ./ --outDir dist-mock"
+    "build:mock": "vite build --mode mock --base ./ --outDir dist-mock",
+    "test:telas": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.63.0",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",

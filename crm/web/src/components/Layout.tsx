@@ -1,5 +1,6 @@
-import { NavLink, Outlet } from 'react-router-dom';
-import { BarChart3, ClipboardList, LogOut, Moon, ScrollText, Settings, Sun, Users, UserCog, Wallet } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { BarChart3, ClipboardList, LogOut, Menu, Moon, X, ScrollText, Settings, Sun, Users, UserCog, Wallet } from 'lucide-react';
 import { useAuth } from '../lib/auth';
 import { useTheme } from '../lib/theme';
 import { CURRENT_PHASE, IS_MOCK, ROUTE_PHASE } from '../mock/config';
@@ -25,11 +26,23 @@ export function Layout() {
   const { me, logout, can } = useAuth();
   const { theme, toggle } = useTheme();
   const admin = ADMIN_NAV.filter((n) => can(n.perm));
+  const [menuOpen, setMenuOpen] = useState(false);
+  const { pathname } = useLocation();
+  useEffect(() => setMenuOpen(false), [pathname]);
   const initials = (me?.name ?? '').split(' ').filter((p) => /^[A-Za-zÀ-ÿ]/.test(p)).map((p) => p[0]).slice(0, 2).join('').toUpperCase();
 
   return (
-    <div className="shell">
-      <aside className="sidebar">
+    <div className={`shell${menuOpen ? ' menu-open' : ''}`}>
+      {/* Barra de cima: só aparece em telas pequenas (celular, tablet, janela estreita). */}
+      <header className="mobile-bar">
+        <img src={`${import.meta.env.BASE_URL}logo-clubgraf.png`} className="brand-logo" alt="" />
+        <b>ClubGraf</b>
+        <button className="icon-btn" onClick={() => setMenuOpen((o) => !o)} aria-expanded={menuOpen} aria-controls="menu-lateral" title={menuOpen ? 'Fechar menu' : 'Abrir menu'}>
+          {menuOpen ? <X size={20} /> : <Menu size={20} />}
+        </button>
+      </header>
+      {menuOpen && <div className="menu-backdrop" onClick={() => setMenuOpen(false)} aria-hidden />}
+      <aside className="sidebar" id="menu-lateral">
         <div className="brand">
           <img src={`${import.meta.env.BASE_URL}logo-clubgraf.png`} className="brand-logo" alt="Logo ClubGraf" />
           <div>

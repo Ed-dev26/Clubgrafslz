@@ -5,3 +5,5 @@ backups/
 logs/
 *.log
 dist-mock/
+web/e2e-relatorio/
+web/test-results/

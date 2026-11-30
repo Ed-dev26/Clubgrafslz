@@ -57,3 +57,29 @@ jobs:
         run: npm run backup
       - name: Build
         run: npm run build
+
+  telas:
+    # Abre o CRM num navegador de verdade (computador e celular) e testa as telas como um funcionário.
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: crm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: crm/package-lock.json
+      - run: npm ci
+      - name: Navegador para os testes
+        run: npx -w web playwright install --with-deps chromium
+      - name: Testes das telas (Playwright)
+        run: npm run test:telas
+      - name: Relatório dos testes das telas
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-telas
+          path: crm/web/e2e-relatorio
+          retention-days: 14
