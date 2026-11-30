@@ -29,6 +29,7 @@ Encontrados ao testar o protótipo nos 6 cenários, e já corrigidos:
 | 14 | Sistema novo (sem dados) mostrava um gráfico vazio com eixo "R$ 0,01 … R$ 0,04". | Mensagem explicando que o gráfico aparece no primeiro pagamento. Listas vazias também ganharam aviso. |
 | 15 | Logo usava caminho fixo `/logo-clubgraf.png`; sumiria se o CRM rodasse fora da raiz do endereço. | Caminho relativo (`BASE_URL`) no login, menu e troca de senha. |
 | 16 | Tela de primeiro acesso (criar senha) não tinha a logo da gráfica. | Logo adicionada. |
+| 17 | No celular, a pílula amarela do protótipo cobria o aviso "Conexão protegida..." no fim do login (achado pelo Edvan). | Pílula menor no celular ("Teste · cenário") e espaço livre no fim da página para nada ficar escondido. |
 
 Verificado: o código do protótipo e os usuários de demonstração não entram na versão real (build de produção conferido).
 
