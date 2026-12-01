@@ -85,3 +85,27 @@ Protótipo aprovado pelo Edvan em 01/12/2026.
 | 37 | Um teste antigo do login comparava duas mensagens que vinham vazias, então passava sem testar nada. | Teste corrigido para ler o campo certo da mensagem de erro. |
 
 Testes novos no servidor (`test/fase2.test.ts`): 11 testes de busca, CPF repetido, edição, campos mantidos e auditoria. Conferido também com o CRM real rodando no navegador.
+
+## Fase 3: pedidos (protótipo)
+
+Achados ao revisar a tela antiga de pedidos. Já corrigidos no protótipo:
+
+| # | O que estava errado | Como foi corrigido |
+|---|---|---|
+| 38 | O formulário de pedido não tinha campo de prazo. Por isso o aviso "Atrasado" nunca aparecia. | Campo "Prazo de entrega", já sugerido pelo produto que demora mais. Não aceita data passada. |
+| 39 | Não dava para abrir um pedido e ver itens, observações e quem mexeu nele. | Tela do pedido com itens, valores, observações e histórico (quem mudou, quando e por quê). |
+| 40 | Não existia cancelar pedido nem voltar etapa (ex.: cliente pediu ajuste na arte). | Botões "Voltar para..." e "Cancelar pedido", sempre com motivo obrigatório. |
+| 41 | O servidor aceitava pular etapas (Orçamento direto para Entregue), e a Produção podia tirar um pedido do Orçamento direto para Produção, sem aprovação. | Uma etapa por vez. Produção só começa um pedido já aprovado, marca como pronto ou volta para produção. |
+| 42 | A Produção via o valor dos pedidos no quadro, embora o painel esconda dinheiro desse perfil. | Produção vê itens e prazos, sem valores. |
+| 43 | Não havia como dar desconto: o preço era sempre o da tabela. | Campo de desconto em R$, com motivo obrigatório. Não pode passar do valor do pedido. |
+| 44 | Para escolher o cliente, uma lista com todos os nomes (com 1.250 clientes, impossível achar). | Digita o nome e escolhe entre os encontrados. |
+| 45 | Não dava para procurar um pedido pelo número ou pelo cliente. | Busca no quadro. |
+| 46 | No celular, as 6 colunas ficavam lado a lado, espremidas. | No celular, abas por etapa (Orçamento, Arte, ...). |
+| 47 | Pedidos atrasados só apareciam cartão por cartão. | Faixa vermelha "N pedidos com prazo vencido", que filtra só os atrasados. |
+| 48 | O formulário não tinha campo de observações (cores, tamanhos, entrega). | Campo "Observações". |
+
+A fazer no servidor quando a fase 3 for ligada ao banco real: desconto e motivo no banco, regra de etapas (uma por vez e o que a Produção pode), motivo obrigatório para voltar e cancelar, histórico do pedido e esconder valores da Produção.
+
+Testes automáticos de pedidos: 8 testes (`e2e/fase3-pedidos.spec.ts`), no computador e no celular.
+
+_Aguardando aprovação do protótipo._

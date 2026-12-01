@@ -155,3 +155,8 @@ export function customersApi(route: string, method: string, query: URLSearchPara
   }
   throw new ApiError(404, 'Esta parte ainda não existe no protótipo.');
 }
+
+/** Lista curta de clientes (para os pedidos falsos usarem os mesmos nomes). */
+export function mockCustomerList(scenario: Scenario) {
+  return load(scenario).filter((c) => !c.anonymized).map((c) => ({ id: c.id, name: c.name }));
+}
