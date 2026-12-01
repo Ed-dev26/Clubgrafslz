@@ -191,6 +191,24 @@ Problemas das telas antigas, encontrados ao montar e testar o protótipo:
 | 98 | Senhas erradas e bloqueios se perdiam no meio da lista. | Alertas no topo (24 h, 7 dias, LGPD, estornos) e aba "Segurança". |
 | 99 | No celular, as duas telas eram tabelas espremidas. | Cartões no celular. |
 
-Testes automáticos: 10 testes (`e2e/fase5-usuarios-auditoria.spec.ts`), no computador e no celular.
+Testes automáticos: 12 testes (`e2e/fase5-usuarios-auditoria.spec.ts`), no computador e no celular.
 
-_Aguardando aprovação do protótipo._
+Protótipo aprovado pelo Edvan em 01/12/2026.
+
+## Fase 5: usuários e auditoria no banco real
+
+| # | O que estava errado | Como ficou |
+|---|---|---|
+| 100 | A tela nova mostra computadores conectados, último PC e data de cadastro, mas o servidor não mandava esses dados. | `GET /api/users` manda sessões ativas, último IP (vindo da auditoria) e data de cadastro, sem nenhum dado de senha. |
+| 101 | O servidor não deixava corrigir nome nem e-mail. | Edição com conferência de e-mail repetido (maiúsculas e minúsculas contam como iguais). |
+| 102 | Não existiam "Desbloquear" e "Desconectar" no servidor. | Rotas novas. Desbloquear só vale para quem está bloqueado de verdade, para não criar registro falso. |
+| 103 | As regras "não mude o próprio perfil, não se desative, não gere nova senha para si" estavam só na tela. | O servidor recusa também, com a mesma mensagem. |
+| 104 | Dois administradores tirando um ao outro ao mesmo tempo podiam deixar o sistema sem nenhum administrador. | Trava no banco (`pg_advisory_xact_lock`): um passa, o outro é recusado. Teste de concorrência. |
+| 105 | Criar usuário gravava o registro inteiro na auditoria, e "usuário alterado" era gravado mesmo sem mudança. | Grava só nome, e-mail e perfil; só registra quando algo mudou de fato. |
+| 106 | A auditoria do servidor só filtrava por tipo, 50 por página, mostrava códigos. | Filtros por assunto, pessoa, data (fuso de São Luís) e busca; 30 por página; nomes legíveis; alertas no topo; "antes e depois" traduzido. Índices novos no banco para continuar rápida com o tempo. |
+| 107 | LGPD: depois de anonimizar um cliente, o nome antigo ainda aparecia no detalhe da auditoria e na busca. | Aparece "Removido (LGPD)" e a busca pelo nome antigo não acha nada. (O registro guardado será tratado na fase 6.) |
+| 108 | Achado no teste no navegador: as janelas não fechavam com Esc e o foco do teclado se perdia ao fechar. | Esc fecha só a janela de cima e o foco volta para onde estava (vale para todas as telas). |
+| 109 | Buscar "Pedido 1012" não achava; buscar pelo cliente não mostrava os pedidos dele. | Aceita "1012", "#1012" e "pedido 1012"; o nome do cliente traz também os pedidos dele. Servidor e protótipo iguais. |
+
+Testes automáticos: 15 testes no servidor (`server/test/fase5.test.ts`), incluindo concorrência entre administradores e LGPD, e 2 testes de tela novos.
+

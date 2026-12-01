@@ -142,8 +142,9 @@ export function adminApi(route: string, method: string, q: URLSearchParams, body
     const de = q.get('de'); const ate = q.get('ate');
     if (de) rows = rows.filter((a) => a.at >= new Date(`${de}T00:00:00-03:00`).toISOString());
     if (ate) rows = rows.filter((a) => a.at < new Date(new Date(`${ate}T00:00:00-03:00`).getTime() + 24 * H).toISOString());
-    const busca = norm((q.get('busca') ?? '').trim());
-    if (busca) rows = rows.filter((a) => norm(`${a.label} ${a.userName ?? ''} ${a.ip ?? ''}`).includes(busca));
+    // Igual ao servidor: "1012", "#1012" e "pedido 1012" acham o mesmo pedido.
+    const busca = norm((q.get('busca') ?? '').trim()).replace(/#/g, '');
+    if (busca) rows = rows.filter((a) => norm(`${a.label} ${a.userName ?? ''} ${a.ip ?? ''}`).replace(/#/g, '').includes(busca));
     const pagina = Math.max(1, Number(q.get('pagina') ?? 1));
     const since = (h: number) => s.audit.filter((a) => a.at >= ago(h));
     const resumo = {

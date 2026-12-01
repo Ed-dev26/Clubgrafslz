@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { AlertTriangle, Loader2, X } from 'lucide-react';
 
 export function Badge({ tone = 'neutral', children, dot }: { tone?: 'good' | 'warn' | 'bad' | 'info' | 'neutral'; children: ReactNode; dot?: boolean }) {
@@ -31,10 +31,30 @@ export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () =
   );
 }
 
+const openModals: (() => void)[] = [];
+
 export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  const close = useRef(onClose);
+  close.current = onClose;
+  // Tecla Esc fecha; o foco entra na janela e volta para onde estava ao fechar (teclado e leitor de tela).
+  useEffect(() => {
+    const back = document.activeElement as HTMLElement | null;
+    if (!box.current?.contains(document.activeElement)) box.current?.focus();
+    // Com uma janela em cima da outra, o Esc fecha só a de cima.
+    const me = () => close.current();
+    openModals.push(me);
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && openModals[openModals.length - 1] === me) me(); };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      openModals.splice(openModals.indexOf(me), 1);
+      if (back && document.contains(back)) back.focus();
+    };
+  }, []);
   return (
     <div className="modal-back" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="modal" role="dialog" aria-modal="true" aria-label={title}>
+      <div className="modal" role="dialog" aria-modal="true" aria-label={title} ref={box} tabIndex={-1}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start' }}>
           <h2>{title}</h2>
           <button className="icon-btn" onClick={onClose} aria-label="Fechar"><X size={18} /></button>

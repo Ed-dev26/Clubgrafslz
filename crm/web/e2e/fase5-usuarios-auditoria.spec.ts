@@ -125,3 +125,24 @@ test('só o administrador entra em usuários e auditoria', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Usuários' })).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Auditoria' })).toHaveCount(0);
 });
+
+test('Esc fecha só a janela de cima e o foco volta para onde estava', async ({ page }) => {
+  await abrir(page, 'auditoria');
+  const primeira = page.locator('.audit-table tbody tr').first().getByRole('button');
+  await primeira.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog', { name: 'Registro da auditoria' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(primeira).toBeFocused();
+});
+
+test('busca acha o pedido por "pedido 1012" ou "#1012"', async ({ page }) => {
+  await abrir(page, 'auditoria');
+  await page.getByRole('button', { name: 'Pedidos', exact: true }).click();
+  const num = (await page.locator('.audit-table tbody tr').first().innerText()).match(/#(\d+)/)![1];
+  for (const q of [`pedido ${num}`, `#${num}`]) {
+    await page.getByLabel('Buscar').fill(q);
+    await expect(page.locator('.audit-table tbody tr').first()).toContainText(`#${num}`);
+  }
+});

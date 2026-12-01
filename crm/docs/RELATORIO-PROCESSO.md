@@ -88,11 +88,12 @@ Registro contínuo de como o CRM foi feito: ferramentas, etapas, testes e corre�
   - categorias fixas;
   - planilha Excel com a marca, registrada na auditoria.
 
-### Fase 5: usuários e auditoria (aguardando aprovação)
+### Fase 5: usuários e auditoria (aprovada em 01/12)
 - Protótipo de usuários: editar, desbloquear, desconectar de todos os PCs, confirmação antes de mudar, tabela de perfis.
 - Protótipo de auditoria: alertas de segurança, filtros, busca, páginas e detalhe "antes e depois".
-- Erros e melhorias: 85 a 99 (15).
-- Testes: 10 de tela.
+- Banco real: regras repetidas no servidor (não mexer em si mesmo, último administrador protegido com trava no banco), auditoria com nomes legíveis calculados na hora, campos sensíveis nunca mostrados, cliente anonimizado nunca volta a aparecer, índices novos.
+- Erros e melhorias: 85 a 109 (25).
+- Testes: 12 de tela e 15 do servidor.
 
 ## 4b. Próximas etapas combinadas (depois das 6 fases)
 
@@ -102,14 +103,18 @@ Registro contínuo de como o CRM foi feito: ferramentas, etapas, testes e corre�
   - enviar por link no e-mail e no WhatsApp.
   - Mesmo processo das fases: protótipo, aprovação e só então banco real.
   - Como o CRM fica na rede local, o link para o cliente vai precisar de um acesso de fora; as opções serão propostas na hora.
+- **Levantamento de relatórios e documentos** (pedido do Edvan em 01/12/2026):
+  - listar todos os relatórios e documentos que a gráfica pode ou precisa ter, além do orçamento: recibos, planilhas, relatório de despesas, relatório de auditoria e outros;
+  - apresentar a lista para aprovação;
+  - depois implantar cada um no sistema, com o mesmo processo: protótipo, aprovação e banco real.
 
 ## 5. Números até agora
 
 | | Quantidade |
 |---|---|
-| Erros e problemas corrigidos | 99 registrados (1 pendente: scripts do Windows, a validar na instalação) |
-| Testes do servidor | 73 (login, painel, clientes, pedidos, financeiro, segurança, Sentry, unidades) |
-| Testes das telas | 56 testes × 2 aparelhos = 111 execuções (1 pulado de propósito) |
+| Erros e problemas corrigidos | 109 registrados (1 pendente: scripts do Windows, a validar na instalação) |
+| Testes do servidor | 88 (login, painel, clientes, pedidos, financeiro, usuários, auditoria, segurança, Sentry, unidades) |
+| Testes das telas | 58 testes × 2 aparelhos = 115 execuções (1 pulado de propósito) |
 | Cenários de protótipo | 7 |
 
 ## 6. Instalação no PC da gráfica
