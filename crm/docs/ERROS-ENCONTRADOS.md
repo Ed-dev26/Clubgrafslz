@@ -212,3 +212,23 @@ Protótipo aprovado pelo Edvan em 01/12/2026.
 
 Testes automáticos: 15 testes no servidor (`server/test/fase5.test.ts`), incluindo concorrência entre administradores e LGPD, e 2 testes de tela novos.
 
+## Fase 6: backup e LGPD (protótipo)
+
+| # | O que estava errado | Como ficou |
+|---|---|---|
+| 110 | Achado no teste: num sistema novo (nenhum backup ainda), a tela de Backup quebrava. | A mensagem do topo só é montada para a situação real; teste "sistema novo" cobre isso. |
+| 111 | Botões vermelhos de confirmação (Desconectar, Desativar, Estornar, Anonimizar) tinham texto vermelho em fundo vermelho: o texto sumia. Vinha das fases anteriores. | Texto branco. Teste confere a cor do texto contra a do fundo. |
+| 112 | A tela antiga mostrava só o último backup: sem histórico e sem dizer onde estavam as cópias. | Histórico dos últimos 14 e as três cópias (PC servidor, HD externo, Google Drive) com sinal verde ou vermelho. |
+| 113 | Noite sem backup (PC servidor desligado às 22h) não aparecia em lugar nenhum. | Aparece no histórico como "Não aconteceu". |
+| 114 | HD externo desconectado e disco quase cheio passavam sem aviso. | Aviso vermelho no topo e barra de espaço do disco. |
+| 115 | Não dava para fazer backup na hora (antes de uma mudança grande). | Botão "Fazer backup agora", com as etapas na tela. |
+| 116 | O teste semanal de restauração existia no servidor, mas ninguém via o resultado. | Cartão "Teste de restauração" com o que voltou do backup. |
+| 117 | Não havia orientação de como restaurar. | "Como restaurar": passo a passo no PC servidor, com aviso de que troca todos os dados. |
+| 118 | Pedidos dos clientes sobre os dados deles (LGPD) não eram registrados, nem o prazo de 15 dias. | Registro com protocolo, prazo contando e aviso de vencendo e fora do prazo. Pedido de exclusão já anonimiza ao concluir. |
+| 119 | Clientes sem pedido há mais de 5 anos ficavam guardados para sempre. | Lista desses clientes para anonimizar, com confirmação. |
+| 120 | Sem responsável pelos dados e sem aviso de privacidade pronto para o cliente. | Campo do responsável e aviso pronto para copiar. |
+| 121 | O nome do cliente fica gravado para sempre nos registros antigos da auditoria (que não podem ser alterados). A tela já esconde, mas o dado continua guardado. | **Pendente para o banco real da fase 6:** a auditoria passa a gravar o cliente sem dados pessoais, e uma função protegida do banco apaga os dados pessoais dos registros antigos ao anonimizar. |
+
+Testes automáticos: 12 testes (`e2e/fase6-backup-lgpd.spec.ts`), no computador e no celular.
+
+_Aguardando aprovação do protótipo._

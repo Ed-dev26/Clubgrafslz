@@ -160,3 +160,13 @@ export function customersApi(route: string, method: string, query: URLSearchPara
 export function mockCustomerList(scenario: Scenario) {
   return load(scenario).filter((c) => !c.anonymized).map((c) => ({ id: c.id, name: c.name }));
 }
+
+/** Números de LGPD dos clientes (tela Backup e LGPD). */
+export function mockCustomerStats(scenario: Scenario) {
+  const all = load(scenario);
+  return {
+    clientes: all.filter((c) => !c.anonymized).length,
+    comConsentimento: all.filter((c) => !c.anonymized && c.marketingConsent).length,
+    anonimizados: all.filter((c) => c.anonymized).length,
+  };
+}

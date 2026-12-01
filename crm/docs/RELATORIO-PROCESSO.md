@@ -95,6 +95,12 @@ Registro contínuo de como o CRM foi feito: ferramentas, etapas, testes e corre�
 - Erros e melhorias: 85 a 109 (25).
 - Testes: 12 de tela e 15 do servidor.
 
+### Fase 6: backup e LGPD (aguardando aprovação)
+- Protótipo de backup: situação no topo, onde estão as cópias, teste de restauração, espaço no disco, histórico com noites sem backup, "Fazer backup agora" e "Como restaurar".
+- Protótipo de LGPD: pedidos dos clientes com prazo de 15 dias, anonimizar ao concluir exclusão, clientes parados há mais de 5 anos, responsável pelos dados e aviso de privacidade.
+- Erros e melhorias: 110 a 121 (12; o 121 fica para o banco real).
+- Testes: 12 de tela.
+
 ## 4b. Próximas etapas combinadas (depois das 6 fases)
 
 - **Gerador de orçamento** (pedido do Edvan em 01/12/2026):
@@ -112,9 +118,9 @@ Registro contínuo de como o CRM foi feito: ferramentas, etapas, testes e corre�
 
 | | Quantidade |
 |---|---|
-| Erros e problemas corrigidos | 109 registrados (1 pendente: scripts do Windows, a validar na instalação) |
+| Erros e problemas corrigidos | 121 registrados (2 pendentes: scripts do Windows, a validar na instalação; e o 121, no banco real da fase 6) |
 | Testes do servidor | 88 (login, painel, clientes, pedidos, financeiro, usuários, auditoria, segurança, Sentry, unidades) |
-| Testes das telas | 58 testes × 2 aparelhos = 115 execuções (1 pulado de propósito) |
+| Testes das telas | 70 testes × 2 aparelhos = 139 execuções (1 pulado de propósito) |
 | Cenários de protótipo | 7 |
 
 ## 6. Instalação no PC da gráfica

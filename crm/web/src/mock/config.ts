@@ -2,7 +2,7 @@
 export const IS_MOCK = import.meta.env.VITE_MOCK === '1';
 
 /** Fase atual do protótipo e em que fase cada tela entra. */
-export const CURRENT_PHASE = 5;
+export const CURRENT_PHASE = 6;
 export const ROUTE_PHASE: Record<string, number> = {
   '/': 1,
   '/clientes': 2,

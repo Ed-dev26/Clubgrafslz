@@ -9,6 +9,7 @@ import { customersApi } from './customers';
 import { ordersApi } from './orders';
 import { financeApi } from './finance';
 import { adminApi } from './admin';
+import { systemApi } from './system';
 
 const PASSWORD = 'Demo2026clubgraf';
 const USERS = [
@@ -110,6 +111,9 @@ export async function mockApi<T>(path: string, opts: { method?: string; body?: u
   }
   if (route.startsWith('/api/finance/')) {
     return financeApi(route, method, new URLSearchParams(path.split('?')[1] ?? ''), opts.body as never ?? {}, scenario, [...PERMS[me.role]!], me.name) as T;
+  }
+  if (route === '/api/system/backup' || route.startsWith('/api/lgpd/')) {
+    return (await systemApi(route, method, opts.body as never ?? {}, scenario, [...PERMS[me.role]!], me)) as T;
   }
   throw new ApiError(404, 'Esta parte ainda não existe no protótipo.');
 }
