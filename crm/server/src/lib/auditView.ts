@@ -24,7 +24,8 @@ export function groupWhere(grupo: string): Prisma.AuditLogWhereInput {
 }
 
 const SYSTEM_LABEL: Record<string, string> = {
-  backup_ok: 'Backup diário', backup_falhou: 'Backup diário', dados_exemplo_criados: 'Dados de exemplo', planilha_exportada: 'Planilha do mês',
+  backup_ok: 'Backup', backup_falhou: 'Backup', backup_testado: 'Teste de restauração', backup_teste_falhou: 'Teste de restauração',
+  lgpd_encarregado_alterado: 'Responsável pelos dados', dados_exemplo_criados: 'Dados de exemplo', planilha_exportada: 'Planilha do mês',
 };
 
 type Json = Record<string, unknown>;
@@ -51,6 +52,7 @@ export async function labelsFor(rows: Pick<AuditLog, 'entity' | 'entityId' | 'ac
     if (r.entityId && name.has(r.entityId)) return name.get(r.entityId)!;
     const after = obj(r.after);
     if (r.action === 'login_falhou' && typeof after?.email === 'string') return after.email;
+    if (typeof after?.protocolo === 'string') return `Pedido LGPD ${after.protocolo}`;
     if (r.action === 'planilha_exportada' && typeof after?.mes === 'string') return `Planilha de ${after.mes.split('-').reverse().join('/')}`;
     if (SYSTEM_LABEL[r.action]) return SYSTEM_LABEL[r.action]!;
     return r.entityId ? 'Registro removido' : '-';
@@ -106,6 +108,15 @@ const FIELDS: Record<string, Record<string, Field>> = {
     name: ['Nome', text], type: ['Tipo', map({ PF: 'Pessoa física', PJ: 'Empresa' })], documentLast4: ['CPF/CNPJ', last4],
     phoneLast4: ['WhatsApp', last4], email: ['E-mail', text], city: ['Cidade', text], legalBasis: ['Motivo de guardar os dados', map(LEGAL)],
     marketingConsent: ['Aceita receber ofertas', yesNo],
+    protocolo: ['Protocolo', text], tipo: ['Pedido', map({ ACESSO: 'Ver os próprios dados', CORRECAO: 'Corrigir dados', EXCLUSAO: 'Apagar os dados', REVOGAR_CONSENTIMENTO: 'Parar de receber ofertas', INFORMACAO: 'Saber como usamos os dados' })],
+    canal: ['Por onde chegou', map({ WHATSAPP: 'WhatsApp', BALCAO: 'Balcão', EMAIL: 'E-mail', TELEFONE: 'Telefone' })],
+    status: ['Situação', map({ ABERTO: 'Aberto', CONCLUIDO: 'Concluído' })], anonimizado: ['Cadastro anonimizado', yesNo],
+    motivo: ['Motivo', text], registrosLimpos: ['Registros antigos limpos', text],
+  },
+  system: {
+    arquivo: ['Arquivo', text], manual: ['Feito à mão', yesNo], hd: ['Cópia no HD externo', yesNo], nuvem: ['Cópia no Google Drive', yesNo],
+    clientes: ['Clientes no backup', text], pedidos: ['Pedidos no backup', text], erro: ['Erro', text],
+    nome: ['Responsável', text], contato: ['Contato', text],
   },
   order: {
     status: ['Etapa', map(STAGE)], motivo: ['Motivo', text], subtotalCents: ['Subtotal', money], discountCents: ['Desconto', money],

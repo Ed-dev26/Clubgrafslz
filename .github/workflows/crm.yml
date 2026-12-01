@@ -44,7 +44,9 @@ jobs:
           sudo apt-get install -y postgresql-client-17
       - run: npm ci
       - name: Usuário do sistema com permissões limitadas
-        run: PGPASSWORD=senha-ci psql -h localhost -U clubgraf_owner clubgraf_crm -c "CREATE ROLE clubgraf_app LOGIN PASSWORD 'senha-app-ci'"
+        run: |
+          PGPASSWORD=senha-ci psql -h localhost -U clubgraf_owner clubgraf_crm -c "CREATE ROLE clubgraf_app LOGIN PASSWORD 'senha-app-ci'"
+          PGPASSWORD=senha-ci psql -h localhost -U clubgraf_owner clubgraf_crm -c "CREATE DATABASE clubgraf_verificacao OWNER clubgraf_owner"
       - name: Migrações e permissões
         run: npm run db:migrate
       - name: Dados de exemplo (como dono do banco)
@@ -55,6 +57,8 @@ jobs:
         run: npm test
       - name: Backup e teste de abertura
         run: npm run backup
+      - name: Teste de restauração (banco separado)
+        run: npm run backup:verificar
       - name: Build
         run: npm run build
 

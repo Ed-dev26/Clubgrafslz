@@ -92,6 +92,7 @@ model Customer {
   updatedAt         DateTime     @updatedAt
   orders            Order[]
   entries           FinancialEntry[]
+  lgpdRequests      LgpdRequest[]
 
   @@index([phoneTailHash])
   @@map("customers")
@@ -245,4 +246,66 @@ model Setting {
   updatedAt DateTime @updatedAt
 
   @@map("settings")
+}
+
+/// Cada backup (automático das 22h ou feito na tela): só cresce, nunca é alterado.
+model BackupRun {
+  id        String   @id @default(uuid())
+  at        DateTime @default(now())
+  ok        Boolean
+  manual    Boolean  @default(false)
+  byName    String?
+  file      String?
+  sizeBytes BigInt?
+  seconds   Int?
+  copyPc    Boolean  @default(false)
+  copyHd    Boolean  @default(false)
+  copyCloud Boolean  @default(false)
+  error     String?
+
+  @@index([at])
+  @@map("backup_runs")
+}
+
+enum LgpdTipo {
+  ACESSO
+  CORRECAO
+  EXCLUSAO
+  REVOGAR_CONSENTIMENTO
+  INFORMACAO
+}
+
+enum LgpdCanal {
+  WHATSAPP
+  BALCAO
+  EMAIL
+  TELEFONE
+}
+
+enum LgpdStatus {
+  ABERTO
+  CONCLUIDO
+}
+
+/// Pedido do titular (LGPD art. 18): ver, corrigir, apagar os dados etc. Prazo de 15 dias.
+model LgpdRequest {
+  id               String     @id @default(uuid())
+  number           Int        @unique @default(autoincrement())
+  customerId       String?
+  customer         Customer?  @relation(fields: [customerId], references: [id])
+  titular          String
+  tipo             LgpdTipo
+  canal            LgpdCanal
+  detalhes         String
+  abertoEm         DateTime   @default(now())
+  prazo            DateTime
+  status           LgpdStatus @default(ABERTO)
+  resposta         String?
+  concluidoEm      DateTime?
+  porNome          String
+  concluidoPorNome String?
+  anonimizado      Boolean    @default(false)
+
+  @@index([status, prazo])
+  @@map("lgpd_requests")
 }

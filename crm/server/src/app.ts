@@ -19,6 +19,8 @@ import { financeRoutes } from './routes/finance.js';
 import { dashboardRoutes } from './routes/dashboard.js';
 import { userRoutes } from './routes/users.js';
 import { auditRoutes } from './routes/audit.js';
+import { systemRoutes } from './routes/system.js';
+import { lgpdRoutes } from './routes/lgpd.js';
 import { sentryRoutes } from './routes/sentry.js';
 import { registrarErro } from './lib/sentry.js';
 
@@ -73,6 +75,8 @@ export async function buildApp(opts: FastifyServerOptions = {}) {
   await app.register(dashboardRoutes);
   await app.register(userRoutes);
   await app.register(auditRoutes);
+  await app.register(systemRoutes);
+  await app.register(lgpdRoutes);
   await app.register(sentryRoutes);
 
   app.get('/api/health', async () => ({ ok: true }));

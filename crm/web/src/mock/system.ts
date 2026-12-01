@@ -132,7 +132,7 @@ export async function systemApi(route: string, method: string, body: Body, scena
     const free = scenario === 'backup-atrasado' ? 3.1e9 : 182e9;
     return {
       status, last, lastOk, nextAt: next.toISOString(), history: s.runs.slice(0, 14), verify: s.verify,
-      disk: { freeBytes: free, totalBytes: 465e9 }, keep: { daily: 30, monthly: 12 },
+      disk: { freeBytes: free, totalBytes: 465e9 }, keep: { daily: 30, monthly: 12 }, configured: { hd: true, nuvem: true },
     };
   }
 

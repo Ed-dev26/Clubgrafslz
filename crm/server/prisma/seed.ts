@@ -211,9 +211,7 @@ async function main() {
     data: { kind: 'DESPESA', status: 'PENDENTE', description: 'Aluguel da loja', category: 'Aluguel', amountCents: 180000, dueDate: nextMonth, createdById: admin.id },
   });
 
-  await prisma.setting.create({
-    data: { key: 'backup:last', value: { at: new Date(now.getTime() - 14 * 3600000).toISOString(), ok: true, file: 'crm-exemplo.backup', sizeBytes: 2_480_000 } },
-  });
+  // Backup: nenhum registro de exemplo. O primeiro backup de verdade é feito no fim da instalação.
   await prisma.auditLog.create({ data: { userId: admin.id, userName: admin.name, action: 'dados_exemplo_criados', entity: 'system' } });
 
   console.log('Pronto! Usuários de exemplo (senha: Demo2026clubgraf):');

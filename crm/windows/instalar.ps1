@@ -61,12 +61,19 @@ END `$`$;
   $existe = & $pgBin.FullName -h localhost -U postgres -tAc "SELECT 1 FROM pg_database WHERE datname='clubgraf_crm'"
   if (-not $existe) { & $pgBin.FullName -h localhost -U postgres -c 'CREATE DATABASE clubgraf_crm OWNER clubgraf_owner' | Out-Null }
   & $pgBin.FullName -h localhost -U postgres -d clubgraf_crm -c 'REVOKE ALL ON SCHEMA public FROM PUBLIC; ALTER SCHEMA public OWNER TO clubgraf_owner;' | Out-Null
+  # Banco separado só para o teste semanal de restauração (nunca mexe no banco de verdade).
+  $existeV = & $pgBin.FullName -h localhost -U postgres -tAc "SELECT 1 FROM pg_database WHERE datname='clubgraf_verificacao'"
+  if (-not $existeV) { & $pgBin.FullName -h localhost -U postgres -c 'CREATE DATABASE clubgraf_verificacao OWNER clubgraf_owner' | Out-Null }
+  & $pgBin.FullName -h localhost -U postgres -d clubgraf_verificacao -c 'REVOKE ALL ON SCHEMA public FROM PUBLIC; ALTER SCHEMA public OWNER TO clubgraf_owner;' | Out-Null
   Remove-Item Env:\PGPASSWORD
   Ok 'Banco clubgraf_crm e usuários criados.'
 
   $rng = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($rng); $dataKey = [Convert]::ToBase64String($rng)
   $backupPass = SenhaAleatoria 18
-  $copia = Read-Host 'Pasta para a 2ª cópia do backup (HD externo ou Google Drive, ex.: G:\Meu Drive\Backup CRM). Enter para pular'
+  $copia = Read-Host 'Pasta no HD EXTERNO para a 2ª cópia do backup (ex.: E:\Backup CRM). Enter para pular'
+  # Google Drive no modo "Espelhar arquivos": a pasta fica no C: e a tarefa das 22h (conta SYSTEM) consegue gravar. A unidade G: só existe com alguém logado.
+  $nuvem = Read-Host 'Pasta do GOOGLE DRIVE (modo Espelhar) para a 3ª cópia (ex.: C:\Users\Edvan\Meu Drive\Backup CRM). Enter para pular'
+  if ($nuvem -match '^[Gg]:') { Write-Host '    Aviso: a unidade G: do Google Drive não existe para a tarefa das 22h. Use o modo "Espelhar arquivos" e a pasta no C:.' -ForegroundColor Yellow; $nuvem = Read-Host 'Pasta do Google Drive no C: (Enter para pular)' }
   $conteudo = @"
 DATABASE_URL="postgresql://clubgraf_app:$appPass@localhost:5432/clubgraf_crm"
 DIRECT_DATABASE_URL="postgresql://clubgraf_owner:$ownerPass@localhost:5432/clubgraf_crm"
@@ -74,6 +81,7 @@ DATA_KEY="$dataKey"
 BACKUP_PASSWORD="$backupPass"
 BACKUP_DIR="$($Raiz -replace '\\','/')/backups"
 BACKUP_COPY_DIR="$($copia -replace '\\','/')"
+BACKUP_CLOUD_DIR="$($nuvem -replace '\\','/')"
 PG_BIN="$($PgBinDir -replace '\\','/')"
 PORT=3000
 HOST=127.0.0.1
@@ -142,8 +150,14 @@ $npmCmd = (Get-Command npm.cmd).Source
 Register-ScheduledTask -TaskName 'ClubGraf Backup' -Force -Trigger (New-ScheduledTaskTrigger -Daily -At 22:00) -Principal $sistema `
   -Settings (New-ScheduledTaskSettingsSet -StartWhenAvailable -WakeToRun) `
   -Action (New-ScheduledTaskAction -Execute $npmCmd -Argument 'run backup' -WorkingDirectory $Server) | Out-Null
+Register-ScheduledTask -TaskName 'ClubGraf Teste do Backup' -Force -Trigger (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Sunday -At 23:00) -Principal $sistema `
+  -Settings (New-ScheduledTaskSettingsSet -StartWhenAvailable) `
+  -Action (New-ScheduledTaskAction -Execute $npmCmd -Argument 'run backup:verificar' -WorkingDirectory $Server) | Out-Null
+# Atalho "Restaurar backup" na pasta C:\ClubGrafCRM (só administradores do Windows conseguem usar).
+$restaurar = "@echo off`r`npowershell -NoProfile -ExecutionPolicy Bypass -File `"$PSScriptRoot\restaurar.ps1`"`r`npause`r`n"
+SalvarSemBOM "$Raiz\Restaurar backup.cmd" $restaurar
 Start-ScheduledTask -TaskName 'ClubGraf CRM'; Start-ScheduledTask -TaskName 'ClubGraf HTTPS'
-Ok 'Tarefas criadas: ClubGraf CRM, ClubGraf HTTPS e ClubGraf Backup (todo dia 22h, ou assim que o PC ligar).'
+Ok 'Tarefas criadas: ClubGraf CRM, ClubGraf HTTPS, ClubGraf Backup (todo dia 22h, ou assim que o PC ligar) e ClubGraf Teste do Backup (domingo 23h).'
 
 Passo 7 'Certificado e atalho'
 Start-Sleep -Seconds 8
@@ -156,8 +170,8 @@ if (Test-Path $root) {
 } else { Write-Host '    Aviso: certificado ainda não gerado. Rode o instalador de novo em 1 minuto.' -ForegroundColor Yellow }
 & (Join-Path $PSScriptRoot 'criar-atalho.ps1') -Endereco "https://localhost"
 
-Passo 8 'Primeiro backup'
-Push-Location $Server; npm run backup; Pop-Location
+Passo 8 'Primeiro backup e teste de restauração'
+Push-Location $Server; npm run backup; npm run backup:verificar; Pop-Location
 
 Write-Host "`nPRONTO! Abra o atalho 'CRM ClubGraf' na área de trabalho." -ForegroundColor Green
 Write-Host "Nos outros computadores, siga o guia (parte 'Outros computadores') usando o endereço https://$nomePc"

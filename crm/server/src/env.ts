@@ -10,7 +10,11 @@ const schema = z.object({
     .refine((v) => Buffer.from(v, 'base64').length === 32, 'DATA_KEY precisa ter 32 bytes em base64'),
   BACKUP_PASSWORD: z.string().min(8, 'BACKUP_PASSWORD precisa ter 8+ caracteres'),
   BACKUP_DIR: z.string().default('./backups'),
+  // 2ª cópia: HD externo. 3ª cópia: pasta do Google Drive para computador (fora da gráfica). Vazias = não configuradas.
   BACKUP_COPY_DIR: z.string().optional().default(''),
+  BACKUP_CLOUD_DIR: z.string().optional().default(''),
+  // Banco separado para o teste semanal de restauração. Vazio = clubgraf_verificacao no mesmo servidor.
+  VERIFY_DATABASE_URL: z.string().optional().default(''),
   PORT: z.coerce.number().int().default(3000),
   HOST: z.string().default('0.0.0.0'),
   NODE_ENV: z.enum(['development', 'production', 'test']).default('production'),

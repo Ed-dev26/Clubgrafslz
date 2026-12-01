@@ -10,8 +10,8 @@ import { Badge, ErrorBox, Loading, Modal, PageHead } from '../components/ui';
 interface Run { id: string; at: string; ok: boolean; manual: boolean; by: string | null; sizeBytes: number | null; seconds: number | null; copies: { pc: boolean; hd: boolean; nuvem: boolean }; error: string | null }
 interface Backup {
   status: 'ok' | 'atrasado' | 'falhou' | 'nunca'; last: Run | null; lastOk: Run | null; nextAt: string; history: Run[];
-  verify: { at: string; ok: boolean; file: string; minutes: number; counts: { clientes: number; pedidos: number; lancamentos: number; auditoria: number } } | null;
-  disk: { freeBytes: number; totalBytes: number }; keep: { daily: number; monthly: number };
+  verify: { at: string; ok: boolean; file: string; minutes: number; erro?: string; counts: { clientes: number; pedidos: number; lancamentos: number; auditoria: number } } | null;
+  disk: { freeBytes: number; totalBytes: number } | null; keep: { daily: number; monthly: number }; configured?: { hd: boolean; nuvem: boolean };
 }
 interface Req {
   id: string; protocolo: string; customerId: string | null; titular: string; tipo: string; canal: string; detalhes: string; abertoEm: string; prazo: string;
@@ -24,7 +24,7 @@ const TIPO: Record<string, { label: string; help: string }> = {
   ACESSO: { label: 'Ver os próprios dados', help: 'Em Clientes, abra o cadastro e use "Exportar dados". Entregue o arquivo ao cliente.' },
   CORRECAO: { label: 'Corrigir dados', help: 'Em Clientes, abra o cadastro e corrija. A mudança fica na auditoria.' },
   EXCLUSAO: { label: 'Apagar os dados', help: 'O cadastro é anonimizado. Pedidos e lançamentos ficam (exigência fiscal), mas sem nome nem contato.' },
-  REVOGAR_CONSENTIMENTO: { label: 'Parar de receber ofertas', help: 'Em Clientes, desmarque "Aceita receber ofertas" no cadastro.' },
+  REVOGAR_CONSENTIMENTO: { label: 'Parar de receber ofertas', help: 'Ao concluir, o cliente sai da lista de ofertas na hora.' },
   INFORMACAO: { label: 'Saber como usamos os dados', help: 'Envie o aviso de privacidade (fim desta página) pelo canal que o cliente usou.' },
 };
 const CANAL: Record<string, string> = { WHATSAPP: 'WhatsApp', BALCAO: 'Balcão', EMAIL: 'E-mail', TELEFONE: 'Telefone' };
@@ -63,9 +63,10 @@ function BackupTab() {
   if (loading && !data) return <Loading />;
   if (!data) return null;
   const { status, lastOk, last } = data;
-  const used = 1 - data.disk.freeBytes / data.disk.totalBytes;
-  const lowDisk = data.disk.freeBytes < 10e9;
-  const hdMissing = !!lastOk && !lastOk.copies.hd;
+  const used = data.disk ? 1 - data.disk.freeBytes / data.disk.totalBytes : 0;
+  const lowDisk = !!data.disk && data.disk.freeBytes < 10e9;
+  const conf = data.configured ?? { hd: true, nuvem: true };
+  const hdMissing = conf.hd && !!lastOk && !lastOk.copies.hd;
 
   // Cada mensagem só é montada para a situação atual (num sistema novo ainda não existe "último backup").
   const head = {
@@ -95,14 +96,14 @@ function BackupTab() {
       {(hdMissing || lowDisk) && (
         <div className="alert error" role="alert" style={{ marginTop: 14 }}>
           {hdMissing && <div><b>O HD externo não recebeu a última cópia.</b> Confira se ele está ligado no PC servidor. Sem ele, se o PC queimar, sobra só a cópia do Google Drive.</div>}
-          {lowDisk && <div style={{ marginTop: hdMissing ? 6 : 0 }}><b>Pouco espaço no PC servidor ({mb(data.disk.freeBytes)} livres).</b> Libere espaço ou o próximo backup pode falhar.</div>}
+          {lowDisk && <div style={{ marginTop: hdMissing ? 6 : 0 }}><b>Pouco espaço no PC servidor ({mb(data.disk!.freeBytes)} livres).</b> Libere espaço ou o próximo backup pode falhar.</div>}
         </div>
       )}
 
       <div className="grid g-3 backup-where" style={{ margin: '14px 0' }}>
         <Where icon={<Monitor size={18} />} title="PC servidor" ok={!!lastOk?.copies.pc} text={`Guarda ${data.keep.daily} cópias diárias e ${data.keep.monthly} mensais.`} />
-        <Where icon={<HardDrive size={18} />} title="HD externo" ok={!!lastOk?.copies.hd} text={lastOk?.copies.hd ? 'Recebeu a última cópia.' : 'Não recebeu a última cópia.'} />
-        <Where icon={<Cloud size={18} />} title="Google Drive" ok={!!lastOk?.copies.nuvem} text={lastOk?.copies.nuvem ? 'Cópia fora da gráfica (incêndio, roubo).' : 'Não recebeu a última cópia.'} />
+        <Where icon={<HardDrive size={18} />} title="HD externo" ok={!!lastOk?.copies.hd} text={!conf.hd ? 'Não configurado. Peça ao suporte para ligar a cópia no HD externo.' : lastOk?.copies.hd ? 'Recebeu a última cópia.' : 'Não recebeu a última cópia.'} />
+        <Where icon={<Cloud size={18} />} title="Google Drive" ok={!!lastOk?.copies.nuvem} text={!conf.nuvem ? 'Não configurado. Sem ele, um incêndio ou roubo leva todas as cópias.' : lastOk?.copies.nuvem ? 'Cópia fora da gráfica (incêndio, roubo).' : 'Não recebeu a última cópia.'} />
       </div>
 
       <div className="grid g-2" style={{ marginBottom: 14 }}>
@@ -110,14 +111,16 @@ function BackupTab() {
           <div className="card-head"><h3>Teste de restauração</h3>{data.verify?.ok ? <Badge tone="good">Passou</Badge> : data.verify ? <Badge tone="bad">Falhou</Badge> : <Badge>Ainda não feito</Badge>}</div>
           {data.verify ? (
             <p style={{ margin: 0 }}>
-              Toda semana o sistema abre um backup num banco separado e confere se está tudo lá. No último teste ({dateTime(data.verify.at)}), voltaram{' '}
+              {data.verify.ok ? <>Toda semana o sistema abre um backup num banco separado e confere se está tudo lá. No último teste ({dateTime(data.verify.at)}), voltaram{' '}
               <b className="num">{data.verify.counts.clientes.toLocaleString('pt-BR')}</b> clientes, <b className="num">{data.verify.counts.pedidos.toLocaleString('pt-BR')}</b> pedidos e{' '}
-              <b className="num">{data.verify.counts.lancamentos.toLocaleString('pt-BR')}</b> lançamentos, em {data.verify.minutes} min.
+              <b className="num">{data.verify.counts.lancamentos.toLocaleString('pt-BR')}</b> lançamentos, em {data.verify.minutes} min.</> : <>Teste de {dateTime(data.verify.at)}, arquivo {data.verify.file}.</>}
             </p>
-          ) : <p className="muted" style={{ margin: 0 }}>O primeiro teste acontece no domingo depois do primeiro backup.</p>}
+          ) : null}
+          {data.verify && !data.verify.ok && <p className="field-error" style={{ margin: '8px 0 0' }}>O backup testado não abriu: {data.verify.erro ?? 'motivo desconhecido'}. Faça um backup agora e chame o suporte.</p>}
+          {!data.verify && <p className="muted" style={{ margin: 0 }}>O primeiro teste acontece no domingo depois do primeiro backup.</p>}
         </div>
         <div className="card">
-          <div className="card-head"><h3>Espaço no PC servidor</h3><span className="num">{mb(data.disk.freeBytes)} livres</span></div>
+          <div className="card-head"><h3>Espaço no PC servidor</h3><span className="num">{data.disk ? `${mb(data.disk.freeBytes)} livres` : 'Não consegui medir'}</span></div>
           <div className="meter" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(used * 100)} aria-label="Espaço usado no disco">
             <span style={{ width: `${Math.round(used * 100)}%` }} className={lowDisk ? 'bad' : ''} />
           </div>
@@ -243,9 +246,9 @@ function RestoreGuide({ onClose }: { onClose: () => void }) {
         <p style={{ margin: 0 }}>Por segurança, isso é feito <b>no próprio PC servidor</b>, por um administrador, e não pela tela do CRM:</p>
         <ol className="guide">
           <li>No PC servidor, abra a pasta <b>C:\ClubGrafCRM</b>.</li>
-          <li>Clique duas vezes em <b>Restaurar backup</b>.</li>
-          <li>Escolha o arquivo do dia (o nome tem a data, ex.: <span className="mono">crm_2026-11-29_2200.cgbk</span>).</li>
-          <li>Digite a senha do backup (a que ficou guardada no envelope na instalação).</li>
+          <li>Clique com o botão direito em <b>Restaurar backup</b> e escolha <b>Executar como administrador</b>.</li>
+          <li>Escolha o número do backup do dia (o nome tem a data, ex.: <span className="mono">crm_2026-11-29_220000.cgbk</span>) e digite <b>RESTAURAR</b> para confirmar.</li>
+          <li>Se o backup veio de outro PC, digite a senha do backup (está no arquivo .env guardado no pendrive na instalação).</li>
           <li>Antes de trocar, o sistema faz sozinho um backup de como está agora. Se algo der errado, dá para voltar.</li>
           <li>Quando aparecer "Restauração concluída", abra o CRM de novo nos outros PCs.</li>
         </ol>

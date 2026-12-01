@@ -15,12 +15,16 @@ São 3 computadores. Um deles vira o **PC servidor** (guarda os dados). Escolha 
     - Avance com as opções padrão.
     - Crie uma senha para o usuário `postgres` e **anote**.
     - Porta 5432. No fim, desmarque o "Stack Builder".
-4. **Instale o Git e o Caddy**: abra o PowerShell e rode
+4. **Instale o Google Drive para computador** (google.com/drive/download) e entre com a conta Google da gráfica. É a cópia do backup fora da gráfica (incêndio, roubo).
+    - Nas preferências do Google Drive, em "Meu Drive", escolha **Espelhar arquivos** (não "Fazer streaming"). Assim a pasta fica no disco C: e o backup das 22h consegue gravar nela mesmo sem ninguém logado.
+    - Crie a pasta `Backup CRM` dentro de `C:\Users\<seu usuário>\Meu Drive`.
+5. **Ligue o HD externo** no PC servidor e crie nele a pasta `Backup CRM`.
+6. **Instale o Git e o Caddy**: abra o PowerShell e rode
     ```
     winget install Git.Git
     winget install CaddyServer.Caddy
     ```
-5. **Baixe o CRM**: feche e abra o PowerShell **como Administrador** e rode
+7. **Baixe o CRM**: feche e abra o PowerShell **como Administrador** e rode
     ```
     cd C:\
     git clone https://github.com/Ed-dev26/Clubgrafslz.git ClubGrafSistema
@@ -28,12 +32,13 @@ São 3 computadores. Um deles vira o **PC servidor** (guarda os dados). Escolha 
     Set-ExecutionPolicy -Scope Process Bypass
     .\windows\instalar.ps1
     ```
-6. **Responda o que o instalador pedir**
+8. **Responda o que o instalador pedir**
     - A senha do `postgres` (passo 3).
-    - A pasta da 2ª cópia do backup (HD externo ou Google Drive).
+    - A pasta do HD externo (ex.: `E:\Backup CRM`).
+    - A pasta do Google Drive (ex.: `C:\Users\Edvan\Meu Drive\Backup CRM`).
     - Seu nome e e-mail: vira o primeiro administrador. **Anote a senha provisória.**
-7. **Guarde o arquivo de chaves**: o instalador avisa para copiar `server\.env` para um pendrive. Guarde o pendrive fora da gráfica. Sem ele, os backups não abrem.
-8. Abra o atalho **CRM ClubGraf** na área de trabalho, entre e crie sua senha definitiva.
+9. **Guarde o arquivo de chaves**: o instalador avisa para copiar `server\.env` para um pendrive. Guarde o pendrive fora da gráfica. Sem ele, os backups não abrem.
+10. Abra o atalho **CRM ClubGraf** na área de trabalho, entre e crie sua senha definitiva.
 
 ## Parte 2: Outros computadores (5 minutos cada)
 
@@ -55,6 +60,8 @@ Em **Usuários**, crie um login para cada pessoa com o perfil certo. O sistema m
 
 - O CRM liga sozinho com o PC servidor. Se o PC servidor estiver desligado, os outros não acessam.
 - O backup roda todo dia às 22h. Se o PC estiver desligado nesse horário, roda quando ligar. O Dashboard mostra **"Backup ok"** ou um alerta vermelho.
+- Todo domingo às 23h o sistema testa se o backup abre de verdade (num banco separado). O resultado aparece em **Backup e LGPD**.
+- Antes de uma mudança grande, use **Backup e LGPD > Fazer backup agora**.
 - Para atualizar para uma versão nova: PowerShell como Administrador em `C:\ClubGrafSistema\crm` e rode `.\windows\atualizar.ps1`. Se algo falhar, ele volta sozinho para a versão anterior.
 
 ## Se algo der errado
@@ -64,4 +71,5 @@ Em **Usuários**, crie um login para cada pessoa com o perfil certo. O sistema m
 | "Sem conexão com o servidor do CRM" | Confira se o PC servidor está ligado e na mesma rede |
 | Aviso de "conexão não segura" | O certificado não foi instalado neste PC (Parte 2) |
 | Tela com código **E-XXXXXX** | Anote o código e envie ao suporte; ele aparece em `C:\ClubGrafCRM\logs\crm.log` |
-| Alerta vermelho de backup | Confira se o HD externo está conectado; rode `npm run backup` em `crm\server` |
+| Alerta vermelho de backup | Abra **Backup e LGPD**: o motivo aparece no topo. Confira o HD externo e o espaço no disco e use **Fazer backup agora** |
+| Precisa restaurar um backup | Veja `RESTAURAR-BACKUP.md` (atalho **Restaurar backup** em `C:\ClubGrafCRM`) |

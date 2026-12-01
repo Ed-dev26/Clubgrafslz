@@ -75,11 +75,4 @@ export async function auditRoutes(app: FastifyInstance) {
     };
   });
 
-  app.get('/api/system/backup', { preHandler: requirePermission('sistema:backup') }, async () => {
-    const [last, history] = await Promise.all([
-      prisma.setting.findUnique({ where: { key: 'backup:last' } }),
-      prisma.setting.findUnique({ where: { key: 'backup:verify' } }),
-    ]);
-    return { last: last?.value ?? null, verify: history?.value ?? null };
-  });
 }

@@ -227,8 +227,30 @@ Testes automáticos: 15 testes no servidor (`server/test/fase5.test.ts`), inclui
 | 118 | Pedidos dos clientes sobre os dados deles (LGPD) não eram registrados, nem o prazo de 15 dias. | Registro com protocolo, prazo contando e aviso de vencendo e fora do prazo. Pedido de exclusão já anonimiza ao concluir. |
 | 119 | Clientes sem pedido há mais de 5 anos ficavam guardados para sempre. | Lista desses clientes para anonimizar, com confirmação. |
 | 120 | Sem responsável pelos dados e sem aviso de privacidade pronto para o cliente. | Campo do responsável e aviso pronto para copiar. |
-| 121 | O nome do cliente fica gravado para sempre nos registros antigos da auditoria (que não podem ser alterados). A tela já esconde, mas o dado continua guardado. | **Pendente para o banco real da fase 6:** a auditoria passa a gravar o cliente sem dados pessoais, e uma função protegida do banco apaga os dados pessoais dos registros antigos ao anonimizar. |
+| 121 | O nome do cliente fica gravado para sempre nos registros antigos da auditoria (que não podem ser alterados). A tela já esconde, mas o dado continua guardado. | **Resolvido no banco real (ver 130).** |
 
 Testes automáticos: 12 testes (`e2e/fase6-backup-lgpd.spec.ts`), no computador e no celular.
 
-_Aguardando aprovação do protótipo._
+Protótipo aprovado pelo Edvan em 01/12/2026.
+
+## Fase 6: backup e LGPD no banco real
+
+| # | O que estava errado | Como ficou |
+|---|---|---|
+| 122 | O servidor guardava só o último backup; uma falha ia para outro lugar que ninguém via. | Tabela `backup_runs` com cada tentativa (boa ou ruim). Ela não pode ser alterada nem apagada (trava no banco). |
+| 123 | Só existia uma cópia extra (HD externo **ou** Google Drive). | HD externo e Google Drive separados. O instalador pergunta as duas pastas. |
+| 124 | O teste semanal de restauração não existia de verdade. | `npm run backup:verificar`: abre o backup mais novo num banco separado (`clubgraf_verificacao`) e conta clientes, pedidos e lançamentos. Tarefa do Windows aos domingos às 23h e passo novo no teste automático do GitHub. |
+| 125 | O backup da tela e o das 22h podiam rodar ao mesmo tempo. | Trava por arquivo: o segundo recebe "Já tem um backup em andamento". Teste de concorrência. |
+| 126 | Restaurar um backup antigo (de antes de uma atualização) falhava: as tabelas novas atrapalhavam. | O banco é esvaziado antes de restaurar, e depois o sistema se atualiza sozinho para a versão atual. Testado restaurando um backup real de 29/11. |
+| 127 | Achado no teste de restauração: dois backups no mesmo minuto tinham o mesmo nome, e o segundo apagava o primeiro (o backup de segurança foi perdido assim). | Nome com segundos e nunca repetido. Um backup jamais escreve por cima de outro. Teste automático. |
+| 128 | Se a restauração falhasse no meio, o banco podia ficar vazio. | Volta sozinho o backup de segurança feito antes. |
+| 129 | Restaurar exigia comandos; backup trazido de outro PC não abria (senha diferente). | Atalho "Restaurar backup" na pasta C:\ClubGrafCRM: escolhe o número, digita RESTAURAR, e aceita a senha do .env antigo. |
+| 130 | LGPD: o nome do cliente anonimizado continuava nos registros antigos da auditoria, inclusive dentro dos registros de pedidos e lançamentos; o próprio registro da anonimização guardava o nome antigo. | Função protegida do banco que **só consegue tirar** nome, e-mail, cidade e finais de CPF e telefone (nunca mudar nem acrescentar). A trava da auditoria continua para todo o resto. Teste confere que o nome some de tudo. |
+| 131 | Anonimizar duas vezes ao mesmo tempo era possível e a data do consentimento ficava. | Trava na linha do cliente e consentimento apagado junto. |
+| 132 | "Parar de receber ofertas" precisava ser feito à mão no cadastro. | Ao concluir o pedido, o cliente sai da lista de ofertas na hora. |
+| 133 | Os dados de exemplo tinham um "backup ok" falso, e o painel lia esse registro. | Removido. O painel lê o histórico real de backups. |
+| 134 | Erros do backup apareciam em linguagem técnica. | Mensagens simples ("Pouco espaço no disco", "Não encontrei o PostgreSQL"). O detalhe vai para o log. |
+| 135 | Achado ao escrever o passo a passo: a unidade G: do Google Drive só existe com alguém logado, e o backup das 22h roda como sistema. A cópia na nuvem falharia toda noite. | Google Drive no modo "Espelhar arquivos" (pasta no C:). O instalador avisa se alguém digitar G:. |
+
+Testes automáticos: 13 testes no servidor (`server/test/fase6.test.ts`), incluindo backup real com as 3 cópias, teste de restauração, concorrência, falha, nome repetido e LGPD na auditoria.
+

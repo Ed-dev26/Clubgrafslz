@@ -56,7 +56,7 @@ export async function dashboardRoutes(app: FastifyInstance) {
       select: { id: true, kind: true, description: true, amountCents: true, dueDate: true },
     });
 
-    const backup = await prisma.setting.findUnique({ where: { key: 'backup:last' } });
+    const backup = await prisma.backupRun.findFirst({ where: { ok: true }, orderBy: { at: 'desc' }, select: { at: true, ok: true } });
 
     return {
       ...base,
@@ -65,7 +65,7 @@ export async function dashboardRoutes(app: FastifyInstance) {
       byMethod: byMethod.map((m) => ({ method: m.method ?? 'OUTRO', amountCents: m._sum.amountCents ?? 0 })),
       topCustomers: top.map((t) => ({ name: nameOf.get(t.customerId) ?? '-', totalCents: t._sum.totalCents ?? 0, orders: t._count })),
       upcoming,
-      backup: backup?.value ?? null,
+      backup: backup ?? null,
     };
   });
 }

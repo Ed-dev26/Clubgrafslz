@@ -22,7 +22,10 @@ Registro contínuo de como o CRM foi feito: ferramentas, etapas, testes e corre�
 | 01/12/2026 | Fase 4 aprovada | - |
 | 01/12/2026 | Modelo personalizado da planilha (Excel com a marca) proposto e aprovado | - |
 | 01/12/2026 | Fase 4 ligada ao banco, com a planilha Excel | cd647c4 |
-| 01/12/2026 | Fase 5, protótipo: usuários e auditoria | (este envio) |
+| 01/12/2026 | Fase 5, protótipo: usuários e auditoria | 14cca10 |
+| 01/12/2026 | Fase 5 aprovada e ligada ao banco | 204ef8e |
+| 01/12/2026 | Fase 6, protótipo: backup e LGPD | b43260b |
+| 01/12/2026 | Fase 6 aprovada e ligada ao banco | (este envio) |
 
 ## 2. Ferramentas usadas
 
@@ -95,11 +98,12 @@ Registro contínuo de como o CRM foi feito: ferramentas, etapas, testes e corre�
 - Erros e melhorias: 85 a 109 (25).
 - Testes: 12 de tela e 15 do servidor.
 
-### Fase 6: backup e LGPD (aguardando aprovação)
+### Fase 6: backup e LGPD (aprovada em 01/12)
 - Protótipo de backup: situação no topo, onde estão as cópias, teste de restauração, espaço no disco, histórico com noites sem backup, "Fazer backup agora" e "Como restaurar".
 - Protótipo de LGPD: pedidos dos clientes com prazo de 15 dias, anonimizar ao concluir exclusão, clientes parados há mais de 5 anos, responsável pelos dados e aviso de privacidade.
-- Erros e melhorias: 110 a 121 (12; o 121 fica para o banco real).
-- Testes: 12 de tela.
+- Banco real: histórico de backup que não pode ser alterado, 3 cópias (PC, HD externo, Google Drive), trava contra dois backups juntos, teste semanal de restauração num banco separado, restauração que aceita backups antigos e volta sozinha se falhar, atalho "Restaurar backup" no Windows, apagar dados pessoais da auditoria só por função protegida do banco.
+- Erros e melhorias: 110 a 135 (26).
+- Testes: 12 de tela e 13 do servidor; restauração testada de verdade com um backup de 29/11.
 
 ## 4b. Próximas etapas combinadas (depois das 6 fases)
 
@@ -118,11 +122,11 @@ Registro contínuo de como o CRM foi feito: ferramentas, etapas, testes e corre�
 
 | | Quantidade |
 |---|---|
-| Erros e problemas corrigidos | 121 registrados (2 pendentes: scripts do Windows, a validar na instalação; e o 121, no banco real da fase 6) |
-| Testes do servidor | 88 (login, painel, clientes, pedidos, financeiro, usuários, auditoria, segurança, Sentry, unidades) |
+| Erros e problemas corrigidos | 135 registrados (1 pendente: scripts do Windows, a validar na instalação) |
+| Testes do servidor | 101 (login, painel, clientes, pedidos, financeiro, usuários, auditoria, backup, LGPD, segurança, Sentry, unidades) |
 | Testes das telas | 70 testes × 2 aparelhos = 139 execuções (1 pulado de propósito) |
 | Cenários de protótipo | 7 |
 
 ## 6. Instalação no PC da gráfica
 
-_Será escrita no final, depois da fase 6, e conferida num Windows de verdade junto com o Edvan._
+Passo a passo em `INSTALACAO.md` (PC servidor, outros PCs, usuários, dia a dia) e `RESTAURAR-BACKUP.md`. Os scripts do Windows ainda precisam ser conferidos num Windows de verdade, junto com o Edvan, na primeira instalação.

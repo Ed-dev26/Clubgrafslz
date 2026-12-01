@@ -5,6 +5,7 @@ import { prisma } from '../lib/db.js';
 import { blindIndex, decrypt, encrypt, phoneTailIndex } from '../lib/crypto.js';
 import { AppError, notFound } from '../lib/errors.js';
 import { audit } from '../lib/audit.js';
+import { anonymizeCustomer } from '../lib/anonymize.js';
 import { can } from '../lib/permissions.js';
 import { isValidCNPJ, isValidCPF, onlyDigits } from '../lib/documents.js';
 import { requirePermission } from '../auth.js';
@@ -198,14 +199,7 @@ export async function customerRoutes(app: FastifyInstance) {
     if (!before) throw notFound('Cliente');
     if (before.anonymizedAt) throw new AppError(409, 'Cliente já anonimizado.');
     return prisma.$transaction(async (tx) => {
-      const c = await tx.customer.update({
-        where: { id },
-        data: {
-          name: `Cliente anonimizado ${id.slice(0, 8)}`, documentEnc: null, documentHash: null, documentLast4: null,
-          phoneEnc: null, phoneLast4: null, phoneTailHash: null, email: null, city: null, marketingConsent: false, anonymizedAt: new Date(),
-        },
-      });
-      await audit(tx, req, 'lgpd_anonimizacao', 'customer', id, { name: before.name }, { name: c.name });
+      if (!(await anonymizeCustomer(tx, req, id, 'Pedido do cliente'))) throw new AppError(409, 'Cliente já anonimizado.');
       return { ok: true };
     });
   });
