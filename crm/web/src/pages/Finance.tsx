@@ -6,6 +6,7 @@ import { useAuth } from '../lib/auth';
 import { brl, METHOD_LABEL, STATUS_LABEL } from '../lib/format';
 import { addMonths, CATEGORIES, METHODS, monthName, parseMoney, thisMonth, todayYmd, ymdBr } from '../lib/finance';
 import { Badge, ErrorBox, Loading, Modal, PageHead } from '../components/ui';
+import { IS_MOCK } from '../mock/config';
 
 interface Entry {
   id: string;
@@ -33,7 +34,8 @@ interface Summary {
 interface ListResp { total: number; pageSize: number; rows: Entry[]; resumo: Summary }
 interface OrderBalance { id: string; number: number; customer: { name: string }; status: string; totalCents: number; receivedCents: number; scheduledCents: number; openCents: number }
 
-const signed = (c: number) => (c < 0 ? '− ' : '') + brl(Math.abs(c));
+// Espaço que não quebra: o sinal nunca fica numa linha e o valor em outra.
+const signed = (c: number) => (c < 0 ? '−\u00a0' : '') + brl(Math.abs(c));
 const daysBetween = (a: string, b: string) => Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 86400000);
 
 export function Finance() {
@@ -49,6 +51,7 @@ export function Finance() {
   const [reversing, setReversing] = useState<Entry | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [exportErr, setExportErr] = useState<string | null>(null);
+  const [sheet, setSheet] = useState<ListResp | null>(null);
   useEffect(() => {
     const t = setTimeout(() => { setQ(busca.trim()); setPagina(1); }, 300);
     return () => clearTimeout(t);
@@ -70,24 +73,11 @@ export function Finance() {
     reload();
   }
 
-  async function exportCsv() {
+  async function openSheet() {
     setExportErr(null);
+    setNotice(null);
     try {
-      const all = await api<ListResp>(`/api/finance/entries?mes=${mes}&todos=1`);
-      const cell = (v: string) => `"${v.replace(/"/g, '""')}"`;
-      const lines = [['Vencimento', 'Pago em', 'Tipo', 'Descrição', 'Categoria', 'Cliente', 'Pedido', 'Forma', 'Situação', 'Valor'].map(cell).join(';')];
-      for (const e of all.rows) {
-        const valor = ((e.kind === 'DESPESA' ? -1 : 1) * e.amountCents / 100).toFixed(2).replace('.', ',');
-        lines.push([ymdBr(e.dueDate), e.paidAt ? ymdBr(e.paidAt) : '', e.kind === 'RECEITA' ? 'Receita' : 'Despesa', e.description, e.category, e.customer?.name ?? '', e.order ? `#${e.order.number}` : '', e.method ? METHOD_LABEL[e.method]! : '', situationText(e, today), valor].map(cell).join(';'));
-      }
-      // BOM + ";" para o Excel em português abrir com acentos e colunas certas.
-      const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `financeiro-${mes}.csv`;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-      setNotice(`Planilha de ${monthName(mes)} baixada (${all.rows.length} lançamentos).`);
+      setSheet(await api<ListResp>(`/api/finance/entries?mes=${mes}&todos=1`));
     } catch (err) {
       setExportErr((err as Error).message);
     }
@@ -96,7 +86,7 @@ export function Finance() {
   return (
     <>
       <PageHead title="Financeiro" subtitle="Nada é apagado: lançamento errado é cancelado ou estornado, sempre com motivo.">
-        <button className="btn" onClick={exportCsv} disabled={!data || !data.total}><Download size={16} /> Planilha do mês</button>
+        <button className="btn" onClick={openSheet} disabled={!data || !data.total}><Download size={16} /> Planilha do mês</button>
         {can('financeiro:editar') && <button className="btn primary" onClick={() => setCreating(true)}><Plus size={16} /> Novo lançamento</button>}
       </PageHead>
 
@@ -221,6 +211,7 @@ export function Finance() {
           )}
         </div>
       )}
+      {sheet && <SheetPreview mes={mes} rows={sheet.rows} onClose={() => setSheet(null)} onDone={(m) => { setSheet(null); setNotice(m); }} />}
       {creating && <NewEntry onClose={() => setCreating(false)} onSaved={done} />}
       {paying && <PayEntry entry={paying} onClose={() => setPaying(null)} onSaved={done} />}
       {reversing && <ReverseEntry entry={reversing} onClose={() => setReversing(null)} onSaved={done} />}
@@ -490,6 +481,68 @@ function ReverseEntry({ entry, onClose, onSaved }: { entry: Entry; onClose: () =
         {error && <div className="alert error" role="alert">{error}</div>}
         <div className="actions"><button type="button" className="btn" onClick={onClose}>Voltar</button><button className="btn primary danger" disabled={busy}>{paid ? 'Estornar' : 'Cancelar lançamento'}</button></div>
       </form>
+    </Modal>
+  );
+}
+
+const SHEET_COLS = ['Vencimento', 'Pago em', 'Tipo', 'Descrição', 'Categoria', 'Cliente', 'Pedido', 'Forma', 'Situação', 'Valor (R$)'];
+
+function sheetRows(rows: Entry[], today: string) {
+  return rows.map((e) => [
+    ymdBr(e.dueDate), e.paidAt ? ymdBr(e.paidAt) : '', e.kind === 'RECEITA' ? 'Receita' : 'Despesa', e.description, e.category,
+    e.customer?.name ?? '', e.order ? `#${e.order.number}` : '', e.method ? METHOD_LABEL[e.method]! : '', situationText(e, today),
+    ((e.kind === 'DESPESA' ? -1 : 1) * e.amountCents / 100).toFixed(2).replace('.', ','),
+  ]);
+}
+
+/** Mostra a planilha antes de baixar: a pessoa vê as colunas e confere os valores. */
+function SheetPreview({ mes, rows, onClose, onDone }: { mes: string; rows: Entry[]; onClose: () => void; onDone: (msg: string) => void }) {
+  const today = todayYmd();
+  const data = sheetRows(rows, today);
+  const file = `financeiro-${mes}.csv`;
+  const live = rows.filter((e) => e.status === 'PAGO' && !e.reversedBy);
+  const inC = live.filter((e) => e.kind === 'RECEITA').reduce((s, e) => s + e.amountCents, 0);
+  const outC = live.filter((e) => e.kind === 'DESPESA').reduce((s, e) => s + e.amountCents, 0);
+  function download() {
+    const cell = (v: string) => `"${v.replace(/"/g, '""')}"`;
+    const lines = [SHEET_COLS, ...data].map((r) => r.map(cell).join(';'));
+    // BOM + ";" para o Excel em português abrir com acentos e colunas certas.
+    const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = file;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    onDone(`Arquivo ${file} enviado para a pasta Downloads (${rows.length} lançamentos).`);
+  }
+  return (
+    <Modal title={`Planilha de ${monthName(mes)}`} onClose={onClose}>
+      <div className="form">
+        <p className="muted" style={{ margin: 0 }}>
+          Arquivo <b>{file}</b> (CSV), abre no Excel, no Google Planilhas ou no LibreOffice. {rows.length} lançamentos, uma linha por conta, valores de despesa com sinal de menos.
+        </p>
+        <div className="sheet-wrap" role="region" aria-label="Prévia da planilha" tabIndex={0}>
+          <table className="sheet">
+            <thead><tr><th className="rn" />{SHEET_COLS.map((c, i) => <th key={c}><span className="col-letter">{String.fromCharCode(65 + i)}</span>{c}</th>)}</tr></thead>
+            <tbody>
+              {data.slice(0, 50).map((r, i) => (
+                <tr key={i}><td className="rn">{i + 2}</td>{r.map((v, j) => <td key={j} className={j === 9 ? 'num right' : j < 2 ? 'num' : ''}>{v}</td>)}</tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {data.length > 50 && <small className="cell-sub">Mostrando 50 de {data.length} linhas. O arquivo tem todas.</small>}
+        <div className="order-balance">
+          <span>Recebido <b className="num">{brl(inC)}</b></span>
+          <span>Pago <b className="num">{brl(outC)}</b></span>
+          <span>Saldo <b className="num">{signed(inC - outC)}</b></span>
+        </div>
+        {IS_MOCK && <div className="alert info" role="note">No protótipo o arquivo não é baixado. No CRM instalado, o botão salva o arquivo na pasta Downloads do computador.</div>}
+        <div className="actions">
+          <button type="button" className="btn" onClick={onClose}>Fechar</button>
+          {!IS_MOCK && <button type="button" className="btn primary" onClick={download}><Download size={16} /> Baixar {file}</button>}
+        </div>
+      </div>
     </Modal>
   );
 }

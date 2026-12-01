@@ -146,6 +146,10 @@ Problemas da tela de financeiro antiga, encontrados ao montar e testar o protót
 | 72 | Saldo negativo aparecia com a mesma cor do positivo. | Saldo negativo em vermelho com "−", positivo em verde. |
 | 73 | (Achado pelo teste no GitHub.) Um teste do financeiro dependia do dia: no dia 1º do mês ainda não havia conta paga e ele falhava. | O teste usa o mês anterior, que sempre tem contas pagas. |
 
-Testes automáticos do financeiro: 9 testes (`e2e/fase4-financeiro.spec.ts`), no computador e no celular.
+| 74 | (Achado pelo Edvan no celular.) "Planilha do mês" dizia "baixada", mas no protótipo publicado o download é bloqueado e nada era gerado. | O botão abre a prévia da planilha (colunas e linhas) e só diz que baixou quando baixa de verdade. No protótipo avisa que o arquivo sai no CRM instalado. |
+| 75 | (Achado pelo Edvan.) No celular o botão "Novo lançamento" ficava cortado na direita. | Os botões do topo quebram de linha e ocupam a largura toda no celular. |
+| 76 | (Achado pelo Edvan.) Na "Previsão do mês" o sinal "−" ficava numa linha e o valor em outra. | Sinal e valor presos na mesma linha. Teste confere numa tela de 360 px. |
 
-_Aguardando aprovação do protótipo._
+Testes automáticos do financeiro: 11 testes (`e2e/fase4-financeiro.spec.ts`), no computador e no celular.
+
+_Fase 4 aprovada pelo Edvan em 01/12/2026._

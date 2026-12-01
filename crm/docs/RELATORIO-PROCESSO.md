@@ -18,7 +18,9 @@ Registro contínuo de como o CRM foi feito: ferramentas, etapas, testes e corre�
 | 01/12/2026 | Fase 2 aprovada e ligada ao banco | 6bbdd47 |
 | 01/12/2026 | Fase 3, protótipo: pedidos, com ajustes pedidos pelo Edvan | 0322d27, 2dbfcc9 |
 | 01/12/2026 | Fase 3 aprovada e ligada ao banco | 04283d2 |
-| 01/12/2026 | Fase 4, protótipo: financeiro | (este envio) |
+| 01/12/2026 | Fase 4, protótipo: financeiro, com ajustes do Edvan (planilha e celular) | be8a6ae |
+| 01/12/2026 | Fase 4 aprovada | - |
+| 01/12/2026 | Modelo personalizado da planilha (Excel com a marca) proposto | - |
 
 ## 2. Ferramentas usadas
 
@@ -72,18 +74,18 @@ Registro contínuo de como o CRM foi feito: ferramentas, etapas, testes e corre�
   - histórico em que o sistema só pode acrescentar;
   - Produção sem valores.
 
-### Fase 4: financeiro (aguardando aprovação)
+### Fase 4: financeiro (aprovada em 01/12)
 - Protótipo com resumo do mês, contas vencidas, ligação com pedido, contas repetidas, data do pagamento e planilha para o contador.
-- Erros e melhorias: 58 a 73 (16).
-- Testes: 9 de tela.
+- Erros e melhorias: 58 a 76 (19). Itens 74 a 76 achados pelo Edvan.
+- Testes: 11 de tela.
 
 ## 5. Números até agora
 
 | | Quantidade |
 |---|---|
-| Erros e problemas corrigidos | 73 registrados (1 pendente: scripts do Windows, a validar na instalação) |
+| Erros e problemas corrigidos | 76 registrados (1 pendente: scripts do Windows, a validar na instalação) |
 | Testes do servidor | 62 (login, painel, clientes, pedidos, segurança, Sentry, unidades) |
-| Testes das telas | 44 testes × 2 aparelhos = 87 execuções (1 pulado de propósito) |
+| Testes das telas | 46 testes × 2 aparelhos = 91 execuções (1 pulado de propósito) |
 | Cenários de protótipo | 7 |
 
 ## 6. Instalação no PC da gráfica

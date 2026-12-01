@@ -129,3 +129,34 @@ test('mês no prejuízo mostra saldo negativo em vermelho', async ({ page }) => 
   await page.getByRole('button', { name: 'Mês anterior' }).click();
   await expect(page.locator('.fin-cards .value.neg').first()).toContainText('−');
 });
+
+test('planilha do mês mostra a prévia com as colunas antes de baixar', async ({ page }) => {
+  await abrir(page);
+  await page.getByRole('button', { name: 'Mês anterior' }).click();
+  await page.getByRole('button', { name: 'Planilha do mês' }).click();
+  const previa = page.getByRole('region', { name: 'Prévia da planilha' });
+  await expect(previa).toBeVisible();
+  for (const c of ['Vencimento', 'Pago em', 'Tipo', 'Descrição', 'Categoria', 'Cliente', 'Pedido', 'Forma', 'Situação', 'Valor (R$)']) {
+    await expect(previa.getByRole('columnheader', { name: c })).toBeVisible();
+  }
+  await expect(page.getByRole('dialog')).toContainText(/financeiro-\d{4}-\d{2}\.csv/);
+  await expect(page.getByRole('note')).toContainText('No protótipo o arquivo não é baixado');
+  await expect(page.getByRole('status')).toHaveCount(0); // não diz "baixada" sem ter baixado
+});
+
+test('no celular os botões do topo e os valores dos cartões cabem na tela', async ({ page }) => {
+  await abrir(page, 'Financeiro', 'mes-fraco');
+  const largura = page.viewportSize()!.width;
+  for (const nome of ['Planilha do mês', 'Novo lançamento']) {
+    const box = (await page.getByRole('button', { name: nome }).boundingBox())!;
+    expect(box.x + box.width).toBeLessThanOrEqual(largura);
+  }
+  // Sinal e valor na mesma linha.
+  for (const v of await page.locator('.fin-cards .value').all()) {
+    const h = (await v.boundingBox())!.height;
+    const lh = await v.evaluate((el) => parseFloat(getComputedStyle(el).lineHeight) || parseFloat(getComputedStyle(el).fontSize) * 1.3);
+    expect(h).toBeLessThan(lh * 1.6);
+    const sobra = await v.evaluate((el) => el.scrollWidth - el.clientWidth);
+    expect(sobra).toBeLessThanOrEqual(1);
+  }
+});

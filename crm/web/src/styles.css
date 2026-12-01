@@ -411,3 +411,17 @@ textarea.input { height: auto; padding-top: 10px; resize: vertical; font: inheri
   .fin-table .fin-actions .btn:not(.primary) { border-color: transparent; background: none; padding-left: 4px; color: var(--muted); }
   .fin-table .fin-actions:empty { display: none; }
 }
+.top-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.fin-cards .value { white-space: nowrap; }
+.sheet-wrap { overflow: auto; max-height: 52vh; border: 1px solid var(--border); border-radius: 10px; }
+.sheet { border-collapse: collapse; font-size: 12.5px; min-width: 900px; width: 100%; background: var(--card); }
+.sheet th, .sheet td { border: 1px solid var(--border); padding: 5px 8px; white-space: nowrap; text-align: left; }
+.sheet th { position: sticky; top: 0; background: color-mix(in srgb, #12b76a 14%, var(--card)); color: #0a8a50; font-weight: 700; z-index: 1; }
+.sheet .col-letter { display: block; font-size: 10.5px; font-weight: 500; color: var(--muted); }
+.sheet .rn { background: color-mix(in srgb, var(--muted) 12%, var(--card)); color: var(--muted); text-align: center; width: 34px; position: sticky; left: 0; }
+.sheet td.right { text-align: right; }
+@media (max-width: 820px) {
+  .top-actions { flex: 1 1 100%; }
+  .top-actions .btn { flex: 1 1 auto; justify-content: center; }
+  .fin-cards .value { font-size: 17px; }
+}
