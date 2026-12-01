@@ -98,8 +98,10 @@ test('dar baixa com forma e data, depois estornar com motivo', async ({ page }) 
   await expect(page.getByRole('status')).toContainText('Recebimento de R$');
   await expect(page.locator('.fin-table').getByText('Restante: faixas de formatura')).toHaveCount(0);
   await page.locator('.late-strip').click(); // volta para o mês
-  await page.getByLabel('Buscar lançamento').fill('Impressões no balcão');
-  const pago = page.locator('.fin-table tbody tr').first();
+  // No 1º dia do mês ainda pode não haver nada pago: usa o mês passado, que sempre tem.
+  await page.getByRole('button', { name: 'Mês anterior' }).click();
+  await page.getByRole('button', { name: 'Pagas', exact: true }).click();
+  const pago = page.locator('.fin-table tbody tr').filter({ has: page.getByRole('button', { name: 'Estornar' }) }).first();
   await pago.getByRole('button', { name: 'Estornar' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Estornar' }).click();
   await expect(page.getByRole('alert')).toContainText('mínimo 5 letras');

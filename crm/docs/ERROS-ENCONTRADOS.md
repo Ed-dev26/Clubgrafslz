@@ -145,6 +145,8 @@ Problemas da tela de financeiro antiga, encontrados ao montar e testar o protót
 | 71 | Sem planilha para o contador. | Botão "Planilha do mês" (abre no Excel com acentos e colunas certas). |
 | 72 | Saldo negativo aparecia com a mesma cor do positivo. | Saldo negativo em vermelho com "−", positivo em verde. |
 
+| 73 | (Achado pelo teste no GitHub.) Um teste do financeiro dependia do dia: no dia 1º do mês ainda não havia conta paga e ele falhava. | O teste usa o mês anterior, que sempre tem contas pagas. |
+
 Testes automáticos do financeiro: 9 testes (`e2e/fase4-financeiro.spec.ts`), no computador e no celular.
 
 _Aguardando aprovação do protótipo._

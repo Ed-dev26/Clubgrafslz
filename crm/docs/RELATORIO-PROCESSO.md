@@ -74,14 +74,14 @@ Registro contínuo de como o CRM foi feito: ferramentas, etapas, testes e corre�
 
 ### Fase 4: financeiro (aguardando aprovação)
 - Protótipo com resumo do mês, contas vencidas, ligação com pedido, contas repetidas, data do pagamento e planilha para o contador.
-- Erros e melhorias: 58 a 72 (15).
+- Erros e melhorias: 58 a 73 (16).
 - Testes: 9 de tela.
 
 ## 5. Números até agora
 
 | | Quantidade |
 |---|---|
-| Erros e problemas corrigidos | 72 registrados (1 pendente: scripts do Windows, a validar na instalação) |
+| Erros e problemas corrigidos | 73 registrados (1 pendente: scripts do Windows, a validar na instalação) |
 | Testes do servidor | 62 (login, painel, clientes, pedidos, segurança, Sentry, unidades) |
 | Testes das telas | 44 testes × 2 aparelhos = 87 execuções (1 pulado de propósito) |
 | Cenários de protótipo | 7 |
