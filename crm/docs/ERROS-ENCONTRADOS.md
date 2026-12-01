@@ -168,3 +168,29 @@ _Fase 4 aprovada pelo Edvan em 01/12/2026._
 | 84 | A biblioteca do Excel (exceljs) traz o pacote "uuid" com um alerta moderado de segurança. | Avaliado: o alerta só vale quando o programa passa um "buffer" para o uuid, o que o CRM não faz. Fica anotado para atualizar quando sair versão nova. |
 
 Testes automáticos do financeiro no servidor: 11 testes (`server/test/fase4.test.ts`), incluindo cliques ao mesmo tempo. Conferido também no navegador com o servidor real: recebimento ligado a pedido, baixa de conta vencida e planilha Excel baixada e aberta.
+
+## Fase 5: usuários e auditoria (protótipo)
+
+Problemas das telas antigas, encontrados ao montar e testar o protótipo:
+
+| # | O que estava errado | Como ficou |
+|---|---|---|
+| 85 | Mudar o perfil numa lista era imediato, sem confirmar, e desconectava a pessoa sem avisar. | Perfil muda em "Editar", com aviso de que a pessoa sai de todos os computadores. |
+| 86 | Desativar não pedia confirmação. | Confirmação explicando que o histórico continua na auditoria. |
+| 87 | Não dava para corrigir nome ou e-mail de um usuário. | Botão "Editar". |
+| 88 | Usuário bloqueado (5 senhas erradas) só voltava gerando senha nova. | Botão "Desbloquear", que mantém a senha. |
+| 89 | Não havia como tirar alguém de todos os computadores (CRM esquecido aberto, PC sumido). | Botão "Desconectar". |
+| 90 | O administrador podia gerar "nova senha" para si mesmo e ficar preso na troca de senha. | Para a própria senha, só "Trocar minha senha". |
+| 91 | A senha provisória não tinha botão de copiar nem aviso para não mandar por WhatsApp. | Botão "Copiar senha" e aviso. |
+| 92 | Não ficava claro o que cada perfil pode fazer. | Tabela "O que cada perfil pode fazer". |
+| 93 | Campos do formulário de usuário sem rótulo ligado e sem conferência de e-mail. | Rótulos ligados e aviso no próprio campo. |
+| 94 | Auditoria mostrava só os 50 últimos registros, sem páginas. | Páginas de 30. |
+| 95 | Na auditoria, a coluna "Registro" mostrava códigos ("order · 3f2a9c1b"). | Mostra o nome: "Pedido #1023", "Cliente Padaria Pão Quente". |
+| 96 | Não dava para ver o que mudou numa ação. | Toque no registro: tabela "Antes / Depois" (CPF, telefone e senha nunca aparecem por completo). |
+| 97 | Sem filtro por pessoa, por data nem busca. | Filtros "Quem", "De", "Até" e busca por cliente, pedido, e-mail ou PC. |
+| 98 | Senhas erradas e bloqueios se perdiam no meio da lista. | Alertas no topo (24 h, 7 dias, LGPD, estornos) e aba "Segurança". |
+| 99 | No celular, as duas telas eram tabelas espremidas. | Cartões no celular. |
+
+Testes automáticos: 10 testes (`e2e/fase5-usuarios-auditoria.spec.ts`), no computador e no celular.
+
+_Aguardando aprovação do protótipo._

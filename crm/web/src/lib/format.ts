@@ -31,7 +31,7 @@ export const METHOD_LABEL: Record<string, string> = {
 };
 export const ACTION_LABEL: Record<string, string> = {
   login: 'Entrou no sistema', logout: 'Saiu do sistema', login_falhou: 'Tentativa de login falhou', usuario_bloqueado: 'Usuário bloqueado por tentativas',
-  senha_alterada: 'Trocou a senha', senha_redefinida: 'Senha redefinida', usuario_criado: 'Usuário criado', usuario_alterado: 'Usuário alterado',
+  senha_alterada: 'Trocou a senha', senha_redefinida: 'Senha redefinida', usuario_criado: 'Usuário criado', usuario_alterado: 'Usuário alterado', usuario_desbloqueado: 'Usuário desbloqueado', sessoes_encerradas: 'Desconectado de todos os computadores',
   cliente_criado: 'Cliente cadastrado', cliente_alterado: 'Cliente alterado', cliente_visualizado: 'Dados do cliente consultados',
   lgpd_exportacao: 'LGPD: dados exportados', lgpd_anonimizacao: 'LGPD: cliente anonimizado', pedido_criado: 'Pedido criado', pedido_etapa: 'Pedido mudou de etapa',
   lancamento_criado: 'Lançamento criado', lancamento_pago: 'Baixa de pagamento', lancamento_cancelado: 'Lançamento cancelado', lancamento_estornado: 'Lançamento estornado', planilha_exportada: 'Planilha do financeiro baixada',

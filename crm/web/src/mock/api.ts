@@ -8,6 +8,7 @@ import { dashboardFor } from './data';
 import { customersApi } from './customers';
 import { ordersApi } from './orders';
 import { financeApi } from './finance';
+import { adminApi } from './admin';
 
 const PASSWORD = 'Demo2026clubgraf';
 const USERS = [
@@ -103,6 +104,9 @@ export async function mockApi<T>(path: string, opts: { method?: string; body?: u
   }
   if (route.startsWith('/api/orders') || route === '/api/products') {
     return ordersApi(route, method, new URLSearchParams(path.split('?')[1] ?? ''), opts.body as never ?? {}, scenario, [...PERMS[me.role]!], me.name) as T;
+  }
+  if (route.startsWith('/api/users') || route.startsWith('/api/audit')) {
+    return adminApi(route, method, new URLSearchParams(path.split('?')[1] ?? ''), opts.body as never ?? {}, scenario, [...PERMS[me.role]!], me) as T;
   }
   if (route.startsWith('/api/finance/')) {
     return financeApi(route, method, new URLSearchParams(path.split('?')[1] ?? ''), opts.body as never ?? {}, scenario, [...PERMS[me.role]!], me.name) as T;

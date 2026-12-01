@@ -425,3 +425,49 @@ textarea.input { height: auto; padding-top: 10px; resize: vertical; font: inheri
   .top-actions .btn { flex: 1 1 auto; justify-content: center; }
   .fin-cards .value { font-size: 17px; }
 }
+
+/* Fase 5: usuários e auditoria */
+.user-stats { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.user-stats span { background: var(--card); border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; font-size: 13.5px; color: var(--muted); }
+.user-stats span b { color: var(--text); }
+.user-stats span.bad { border-color: rgba(240, 68, 56, 0.4); color: var(--danger); }
+.user-stats span.bad b { color: var(--danger); }
+.perm-table .center { text-align: center; }
+.perm-table .yes { color: #0a8a50; }
+.perm-table .no { color: var(--border); }
+.user-actions { width: 46%; }
+.user-actions .ua { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.tabs button { white-space: nowrap; }
+.users-table tr.muted-row .cell-main { opacity: 0.6; }
+.temp-pw { font-size: 22px; text-align: center; letter-spacing: 1px; padding: 14px; border-radius: 12px; background: var(--primary-soft); color: var(--primary); user-select: all; overflow-wrap: anywhere; }
+.audit-alerts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+.audit-alert { display: flex; gap: 10px; align-items: center; text-align: left; font: inherit; font-size: 13.5px; color: var(--muted); background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; cursor: pointer; }
+.audit-alert b { color: var(--text); font-size: 16px; }
+.audit-alert svg { flex: none; }
+.audit-alert.bad { border-color: rgba(240, 68, 56, 0.45); background: rgba(240, 68, 56, 0.07); color: var(--danger); }
+.audit-alert.bad b { color: var(--danger); }
+.audit-filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; margin-bottom: 14px; }
+.audit-filters .field { min-width: 150px; }
+.audit-filters .field.grow { flex: 1 1 220px; }
+.audit-filters .search .input { width: 100%; }
+.audit-tabs { overflow-x: auto; max-width: 100%; }
+@media (max-width: 1100px) { .audit-alerts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 820px) {
+  .audit-filters .field { flex: 1 1 140px; min-width: 0; }
+  /* Celular: usuários e registros viram cartões. */
+  .users-table thead, .audit-table thead { display: none; }
+  .users-table, .users-table tbody, .audit-table, .audit-table tbody { display: block; }
+  .users-table tr, .audit-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; padding: 12px 8px; border-bottom: 1px solid var(--border); }
+  .users-table td, .audit-table td { border: 0; padding: 0; min-width: 0; }
+  .users-table td:first-child { grid-column: 1; grid-row: 1; }
+  .users-table .col-role { grid-column: 2; grid-row: 1; }
+  .users-table .col-status { grid-column: 1; grid-row: 2; }
+  .users-table .col-last { grid-column: 2; grid-row: 2; text-align: right; font-size: 12.5px; }
+  .users-table .user-actions { grid-column: 1 / -1; grid-row: 3; width: auto; }
+  .users-table .user-actions .ua { justify-content: flex-start; }
+  .audit-table .col-what { grid-column: 1; grid-row: 1; }
+  .audit-table .col-when { grid-column: 2; grid-row: 1; font-size: 12.5px; color: var(--muted); text-align: right; }
+  .audit-table .col-on { grid-column: 1 / -1; grid-row: 2; }
+  .audit-table .col-who { grid-column: 1; grid-row: 3; font-size: 13px; color: var(--muted); }
+  .audit-table .col-ip { grid-column: 2; grid-row: 3; text-align: right; font-size: 12px; }
+}

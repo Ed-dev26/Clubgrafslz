@@ -21,7 +21,8 @@ Registro contínuo de como o CRM foi feito: ferramentas, etapas, testes e corre�
 | 01/12/2026 | Fase 4, protótipo: financeiro, com ajustes do Edvan (planilha e celular) | be8a6ae |
 | 01/12/2026 | Fase 4 aprovada | - |
 | 01/12/2026 | Modelo personalizado da planilha (Excel com a marca) proposto e aprovado | - |
-| 01/12/2026 | Fase 4 ligada ao banco, com a planilha Excel | (este envio) |
+| 01/12/2026 | Fase 4 ligada ao banco, com a planilha Excel | cd647c4 |
+| 01/12/2026 | Fase 5, protótipo: usuários e auditoria | (este envio) |
 
 ## 2. Ferramentas usadas
 
@@ -87,6 +88,12 @@ Registro contínuo de como o CRM foi feito: ferramentas, etapas, testes e corre�
   - categorias fixas;
   - planilha Excel com a marca, registrada na auditoria.
 
+### Fase 5: usuários e auditoria (aguardando aprovação)
+- Protótipo de usuários: editar, desbloquear, desconectar de todos os PCs, confirmação antes de mudar, tabela de perfis.
+- Protótipo de auditoria: alertas de segurança, filtros, busca, páginas e detalhe "antes e depois".
+- Erros e melhorias: 85 a 99 (15).
+- Testes: 10 de tela.
+
 ## 4b. Próximas etapas combinadas (depois das 6 fases)
 
 - **Gerador de orçamento** (pedido do Edvan em 01/12/2026):
@@ -100,9 +107,9 @@ Registro contínuo de como o CRM foi feito: ferramentas, etapas, testes e corre�
 
 | | Quantidade |
 |---|---|
-| Erros e problemas corrigidos | 84 registrados (1 pendente: scripts do Windows, a validar na instalação) |
+| Erros e problemas corrigidos | 99 registrados (1 pendente: scripts do Windows, a validar na instalação) |
 | Testes do servidor | 73 (login, painel, clientes, pedidos, financeiro, segurança, Sentry, unidades) |
-| Testes das telas | 46 testes × 2 aparelhos = 91 execuções (1 pulado de propósito) |
+| Testes das telas | 56 testes × 2 aparelhos = 111 execuções (1 pulado de propósito) |
 | Cenários de protótipo | 7 |
 
 ## 6. Instalação no PC da gráfica
