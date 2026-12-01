@@ -25,6 +25,11 @@ export function blindIndex(value: string): string {
   return createHmac('sha256', key).update('idx:' + value).digest('hex');
 }
 
+/** Índice de busca do telefone: só os 8 últimos dígitos (acha com ou sem DDD e com ou sem o 9 da frente). */
+export function phoneTailIndex(digits: string): string | null {
+  return digits.length >= 8 ? blindIndex('tel:' + digits.slice(-8)) : null;
+}
+
 export function newToken(): string {
   return randomBytes(32).toString('base64url');
 }

@@ -3,7 +3,7 @@
  * Rode: npm run db:seed
  */
 import { PrismaClient, type OrderStatus, type PaymentMethod } from '@prisma/client';
-import { encrypt, blindIndex } from '../src/lib/crypto.js';
+import { encrypt, blindIndex, phoneTailIndex } from '../src/lib/crypto.js';
 import { hashPassword } from '../src/lib/password.js';
 import { env } from '../src/env.js';
 
@@ -116,7 +116,7 @@ async function main() {
         data: {
           type, name,
           documentEnc: encrypt(doc), documentHash: blindIndex(doc), documentLast4: doc.slice(-4),
-          phoneEnc: encrypt(phone), phoneLast4: phone.slice(-4),
+          phoneEnc: encrypt(phone), phoneLast4: phone.slice(-4), phoneTailHash: phoneTailIndex(phone),
           email: name.toLowerCase().normalize('NFD').replace(/[^\w\s]/g, '').split(' ').slice(0, 2).join('.') + '@exemplo.com',
           city: pick(CITIES),
           legalBasis: 'CONTRATO',

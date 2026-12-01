@@ -103,7 +103,7 @@ describe('sessão', () => {
     const errada = await login(email('inativo'), 'errada-123456');
     const inexistente = await login(`ninguem-${tag}@fase1.local`, 'errada-123456');
     expect(errada.status).toBe(401);
-    expect(errada.body.error ?? errada.body.erro ?? errada.body.message).toBe(inexistente.body.error ?? inexistente.body.erro ?? inexistente.body.message);
+    expect(errada.body.erro).toBe(inexistente.body.erro);
   });
 });
 

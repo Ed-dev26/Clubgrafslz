@@ -69,11 +69,19 @@ Achados ao revisar a tela antiga e testar o protótipo. Já corrigidos no protó
 
 Novo: botão "Abrir WhatsApp" no cadastro do cliente.
 
-A corrigir no servidor quando a fase 2 for ligada ao banco real:
-- Buscar pelo WhatsApp exige um índice protegido do telefone (o telefone fica criptografado).
-- Editar cliente com CPF de outro cliente dá erro 500 em vez de aviso claro (o servidor só confere duplicado no cadastro novo).
-- Editar sem mandar CPF/telefone apagaria esses dados: campo não enviado precisa manter o valor.
-
 Testes automáticos de clientes: 10 testes (`e2e/fase2-clientes.spec.ts`), no computador e no celular.
 
-_Aguardando aprovação do protótipo._
+Protótipo aprovado pelo Edvan em 01/12/2026.
+
+### Fase 2 ligada ao banco real
+
+| # | O que estava errado | Como foi corrigido |
+|---|---|---|
+| 32 | O servidor não sabia buscar pelo WhatsApp (o telefone fica criptografado). | Índice protegido dos 8 últimos dígitos: acha com ou sem DDD, com ou sem máscara, sem guardar o número aberto. Clientes antigos são preparados sozinhos na atualização. |
+| 33 | Editar um cliente colocando o CPF de outro dava erro 500 ("erro interno"). | Aviso claro dizendo de qual cliente é o CPF. |
+| 34 | Editar sem mandar CPF ou telefone apagava esses dados. | Campo não enviado continua como estava. Enviado vazio apaga. |
+| 35 | Dava para mudar um cliente de pessoa física para empresa e ficar com o CPF no lugar do CNPJ. | Ao mudar o tipo, é preciso informar o novo documento (ou deixar vazio). |
+| 36 | Telefone com poucos números era aceito pelo servidor. | Servidor recusa: precisa ter DDD + número. |
+| 37 | Um teste antigo do login comparava duas mensagens que vinham vazias, então passava sem testar nada. | Teste corrigido para ler o campo certo da mensagem de erro. |
+
+Testes novos no servidor (`test/fase2.test.ts`): 11 testes de busca, CPF repetido, edição, campos mantidos e auditoria. Conferido também com o CRM real rodando no navegador.

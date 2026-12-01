@@ -2,7 +2,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type { Customer } from '@prisma/client';
 import { z } from 'zod';
 import { prisma } from '../lib/db.js';
-import { blindIndex, decrypt, encrypt } from '../lib/crypto.js';
+import { blindIndex, decrypt, encrypt, phoneTailIndex } from '../lib/crypto.js';
 import { AppError, notFound } from '../lib/errors.js';
 import { audit } from '../lib/audit.js';
 import { can } from '../lib/permissions.js';
@@ -43,20 +43,33 @@ export function presentCustomer(c: Customer, req: FastifyRequest) {
   };
 }
 
+/**
+ * Campos protegidos (CPF/CNPJ e telefone).
+ * Campo NÃO enviado = continua como está. Enviado vazio = apaga.
+ */
 function protectedFields(data: z.infer<typeof input>) {
-  const doc = data.document ? onlyDigits(data.document) : '';
-  if (doc) {
-    const ok = data.type === 'PF' ? isValidCPF(doc) : isValidCNPJ(doc);
-    if (!ok) throw new AppError(400, data.type === 'PF' ? 'CPF inválido.' : 'CNPJ inválido.');
+  const out: Partial<Pick<Customer, 'documentEnc' | 'documentHash' | 'documentLast4' | 'phoneEnc' | 'phoneLast4' | 'phoneTailHash'>> = {};
+  if (data.document !== undefined) {
+    const doc = onlyDigits(data.document);
+    if (doc) {
+      const ok = data.type === 'PF' ? isValidCPF(doc) : isValidCNPJ(doc);
+      if (!ok) throw new AppError(400, data.type === 'PF' ? 'CPF inválido.' : 'CNPJ inválido.');
+    }
+    Object.assign(out, { documentEnc: doc ? encrypt(doc) : null, documentHash: doc ? blindIndex(doc) : null, documentLast4: doc ? doc.slice(-4) : null });
   }
-  const phone = data.phone ? onlyDigits(data.phone) : '';
-  return {
-    documentEnc: doc ? encrypt(doc) : null,
-    documentHash: doc ? blindIndex(doc) : null,
-    documentLast4: doc ? doc.slice(-4) : null,
-    phoneEnc: phone ? encrypt(phone) : null,
-    phoneLast4: phone ? phone.slice(-4) : null,
-  };
+  if (data.phone !== undefined) {
+    const phone = onlyDigits(data.phone);
+    if (phone && phone.length !== 10 && phone.length !== 11) throw new AppError(400, 'Telefone incompleto. Use DDD + número.');
+    Object.assign(out, { phoneEnc: phone ? encrypt(phone) : null, phoneLast4: phone ? phone.slice(-4) : null, phoneTailHash: phone ? phoneTailIndex(phone) : null });
+  }
+  return out;
+}
+
+/** Recusa CPF/CNPJ que já é de outro cliente, dizendo de quem é. */
+async function assertUniqueDocument(documentHash: string | null | undefined, type: 'PF' | 'PJ', selfId?: string) {
+  if (!documentHash) return;
+  const other = await prisma.customer.findUnique({ where: { documentHash }, select: { id: true, name: true } });
+  if (other && other.id !== selfId) throw new AppError(409, `Já existe um cliente com esse ${type === 'PF' ? 'CPF' : 'CNPJ'}: ${other.name}.`);
 }
 
 export async function customerRoutes(app: FastifyInstance) {
@@ -77,6 +90,7 @@ export async function customerRoutes(app: FastifyInstance) {
             { name: { contains: busca, mode: 'insensitive' as const } },
             { email: { contains: busca, mode: 'insensitive' as const } },
             ...(digits.length === 11 || digits.length === 14 ? [{ documentHash: blindIndex(digits) }] : []),
+            ...(digits.length >= 8 && digits.length <= 13 ? [{ phoneTailHash: phoneTailIndex(digits) }] : []),
           ],
         }
       : {};
@@ -98,6 +112,7 @@ export async function customerRoutes(app: FastifyInstance) {
     const byId = new Map(totals.map((t) => [t.customerId, t._sum.totalCents ?? 0]));
     return {
       total,
+      pageSize: 20,
       rows: rows.map((r) => ({ ...presentCustomer(r, req), orders: r._count.orders, spentCents: byId.get(r.id) ?? 0 })),
     };
   });
@@ -116,9 +131,7 @@ export async function customerRoutes(app: FastifyInstance) {
   app.post('/api/customers', { preHandler: requirePermission('clientes:editar') }, async (req) => {
     const data = input.parse(req.body);
     const prot = protectedFields(data);
-    if (prot.documentHash && (await prisma.customer.findUnique({ where: { documentHash: prot.documentHash } }))) {
-      throw new AppError(409, 'Já existe um cliente com esse CPF/CNPJ.');
-    }
+    await assertUniqueDocument(prot.documentHash, data.type);
     return prisma.$transaction(async (tx) => {
       const c = await tx.customer.create({
         data: {
@@ -139,6 +152,11 @@ export async function customerRoutes(app: FastifyInstance) {
     if (!before) throw notFound('Cliente');
     if (before.anonymizedAt) throw new AppError(409, 'Cliente anonimizado não pode ser editado.');
     const prot = protectedFields(data);
+    await assertUniqueDocument(prot.documentHash, data.type, id);
+    // Trocou PF/PJ sem mandar o documento: o documento antigo não serve para o novo tipo.
+    if (data.type !== before.type && data.document === undefined && before.documentEnc) {
+      throw new AppError(400, data.type === 'PF' ? 'Informe o CPF (ou deixe vazio) ao mudar para pessoa física.' : 'Informe o CNPJ (ou deixe vazio) ao mudar para empresa.');
+    }
     return prisma.$transaction(async (tx) => {
       const c = await tx.customer.update({
         where: { id },
@@ -184,7 +202,7 @@ export async function customerRoutes(app: FastifyInstance) {
         where: { id },
         data: {
           name: `Cliente anonimizado ${id.slice(0, 8)}`, documentEnc: null, documentHash: null, documentLast4: null,
-          phoneEnc: null, phoneLast4: null, email: null, city: null, marketingConsent: false, anonymizedAt: new Date(),
+          phoneEnc: null, phoneLast4: null, phoneTailHash: null, email: null, city: null, marketingConsent: false, anonymizedAt: new Date(),
         },
       });
       await audit(tx, req, 'lgpd_anonimizacao', 'customer', id, { name: before.name }, { name: c.name });

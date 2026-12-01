@@ -80,6 +80,8 @@ model Customer {
   documentLast4     String?
   phoneEnc          String?
   phoneLast4        String?
+  // Hash (HMAC) dos 8 últimos dígitos do telefone: permite buscar pelo WhatsApp sem guardar o número aberto.
+  phoneTailHash     String?
   email             String?
   city              String?
   legalBasis        LegalBasis   @default(CONTRATO)
@@ -91,6 +93,7 @@ model Customer {
   orders            Order[]
   entries           FinancialEntry[]
 
+  @@index([phoneTailHash])
   @@map("customers")
 }
 
