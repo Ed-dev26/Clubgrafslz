@@ -103,9 +103,12 @@ Achados ao revisar a tela antiga de pedidos. Já corrigidos no protótipo:
 | 46 | No celular, as 6 colunas ficavam lado a lado, espremidas. | No celular, abas por etapa (Orçamento, Arte, ...). |
 | 47 | Pedidos atrasados só apareciam cartão por cartão. | Faixa vermelha "N pedidos com prazo vencido", que filtra só os atrasados. |
 | 48 | O formulário não tinha campo de observações (cores, tamanhos, entrega). | Campo "Observações". |
+| 49 | (Achado pelo Edvan no celular.) Ao digitar um cliente que não existe, o aviso "Escolha o cliente" só aparecia no fim do formulário, longe do campo. | O campo Cliente fica vermelho, mostra o aviso logo abaixo e a tela volta até ele. |
+| 50 | (Achado pelo Edvan.) Para um cliente novo era preciso fechar o pedido, ir em Clientes e começar tudo de novo. | Botão "Cadastrar cliente novo" dentro do pedido: nome e WhatsApp, e o que já foi preenchido continua lá. |
+| 51 | (Achado pelo Edvan.) No celular o nome do produto ficava cortado ("Cartão de Visi", "Panfletos e Fo"), porque o preço ia junto no mesmo campo. | O campo mostra só o nome, ocupa a linha toda, e embaixo aparece o nome inteiro com o preço. |
 
 A fazer no servidor quando a fase 3 for ligada ao banco real: desconto e motivo no banco, regra de etapas (uma por vez e o que a Produção pode), motivo obrigatório para voltar e cancelar, histórico do pedido e esconder valores da Produção.
 
-Testes automáticos de pedidos: 8 testes (`e2e/fase3-pedidos.spec.ts`), no computador e no celular.
+Testes automáticos de pedidos: 12 testes (`e2e/fase3-pedidos.spec.ts`), no computador e no celular.
 
 _Aguardando aprovação do protótipo._

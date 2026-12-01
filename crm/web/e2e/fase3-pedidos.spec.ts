@@ -31,7 +31,7 @@ test('cria pedido com cliente, produtos, prazo sugerido e desconto', async ({ pa
   await page.getByRole('button', { name: 'Novo pedido' }).click();
   await page.getByLabel('Cliente').fill('thiago nogueira');
   await page.getByRole('option', { name: 'Thiago Nogueira Lima' }).click();
-  await page.locator('#ped-prod-0').selectOption({ label: 'Banner em Lona · R$ 59,90' });
+  await page.locator('#ped-prod-0').selectOption({ label: 'Banner em Lona' });
   await page.getByLabel('Qtd.').fill('2');
   await expect(page.getByText(/Sugerido pelo produto que demora mais \(2 dias\)/)).toBeVisible();
   await page.getByLabel('Desconto (R$)').fill('19,80');
@@ -50,7 +50,7 @@ test('desconto maior que o pedido é recusado', async ({ page }) => {
   await page.getByRole('button', { name: 'Novo pedido' }).click();
   await page.getByLabel('Cliente').fill('thiago');
   await page.getByRole('option', { name: 'Thiago Nogueira Lima' }).click();
-  await page.locator('#ped-prod-0').selectOption({ label: 'Banner em Lona · R$ 59,90' });
+  await page.locator('#ped-prod-0').selectOption({ label: 'Banner em Lona' });
   await page.getByLabel('Desconto (R$)').fill('100');
   await page.getByLabel('Motivo do desconto').fill('teste');
   await page.getByRole('button', { name: 'Criar pedido' }).click();
@@ -122,4 +122,61 @@ test('mês com atrasos: faixa vermelha filtra só os atrasados', async ({ page }
 test('sistema novo convida a criar o primeiro pedido', async ({ page }) => {
   await abrirPedidos(page, 'Administrador', 'sem-dados');
   await expect(page.getByText('Nenhum pedido ainda.')).toBeVisible();
+});
+
+test('cliente que falta: campo fica destacado e com aviso', async ({ page }) => {
+  await abrirPedidos(page, 'Atendimento');
+  await page.getByRole('button', { name: 'Novo pedido' }).click();
+  await page.locator('#ped-prod-0').selectOption({ label: 'Banner em Lona' });
+  await page.getByRole('button', { name: 'Criar pedido' }).click();
+  const campo = page.locator('#ped-cliente');
+  await expect(campo).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.getByText('Escolha o cliente ou cadastre um novo.')).toBeVisible();
+  await expect(campo).toBeFocused();
+  await campo.fill('thiago');
+  await expect(campo).toHaveAttribute('aria-invalid', 'false');
+});
+
+test('cadastro rápido de cliente dentro do pedido mantém o que já foi preenchido', async ({ page }) => {
+  await abrirPedidos(page, 'Atendimento');
+  await page.getByRole('button', { name: 'Novo pedido' }).click();
+  await page.locator('#ped-prod-0').selectOption({ label: 'Banner em Lona' });
+  await page.getByLabel('Qtd.').fill('3');
+  await page.getByLabel('Observações').fill('Entregar na loja');
+  await page.locator('#ped-cliente').fill('Padaria Pão Quente');
+  await expect(page.getByText('Nenhum cliente com esse nome.')).toBeVisible();
+  await page.getByRole('button', { name: 'Cadastrar cliente novo' }).click();
+  await expect(page.getByLabel('Nome', { exact: true })).toHaveValue('Padaria Pão Quente');
+  await page.getByRole('button', { name: 'Salvar e usar no pedido' }).click();
+  await expect(page.getByRole('alert')).toContainText(/WhatsApp|telefone/i);
+  await page.getByLabel('WhatsApp').fill('98988887777');
+  await expect(page.getByLabel('WhatsApp')).toHaveValue('(98) 98888-7777');
+  await page.getByRole('button', { name: 'Salvar e usar no pedido' }).click();
+  await expect(page.locator('.chosen')).toContainText('Padaria Pão Quente');
+  await expect(page.getByLabel('Qtd.')).toHaveValue('3');
+  await expect(page.getByLabel('Observações')).toHaveValue('Entregar na loja');
+  await page.getByRole('button', { name: 'Criar pedido' }).click();
+  await expect(page.getByText(/Pedido #\d+ criado como Orçamento\./)).toBeVisible();
+  await page.getByRole('searchbox').or(page.getByPlaceholder(/Buscar/)).first().fill('Padaria Pão Quente');
+  await expect(page.getByText('Padaria Pão Quente').first()).toBeVisible();
+});
+
+test('nome do produto aparece inteiro, com preço, abaixo da escolha', async ({ page }) => {
+  await abrirPedidos(page, 'Atendimento');
+  await page.getByRole('button', { name: 'Novo pedido' }).click();
+  await page.locator('#ped-prod-0').selectOption({ index: 1 });
+  const info = page.locator('.item-info').first();
+  await expect(info).toBeVisible();
+  const nome = await info.locator('b').innerText();
+  expect(nome.length).toBeGreaterThan(5);
+  // O texto não pode estar cortado: largura do conteúdo cabe na caixa.
+  const cortado = await info.locator('b').evaluate((el) => el.scrollWidth > el.clientWidth + 1);
+  expect(cortado).toBe(false);
+  await expect(info).toContainText(/R\$\s.*cada/);
+});
+
+test('administrador também tem o cadastro rápido', async ({ page }) => {
+  await abrirPedidos(page, 'Administrador');
+  await page.getByRole('button', { name: 'Novo pedido' }).click();
+  await expect(page.getByRole('button', { name: 'Cadastrar cliente novo' })).toBeVisible();
 });

@@ -1,5 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react';
-import { AlertTriangle, ArrowLeft, ArrowRight, Ban, ChevronRight, ClipboardList, Plus, Search, Trash2, X } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, ArrowRight, Ban, ChevronRight, ClipboardList, Plus, Search, Trash2, UserPlus, X } from 'lucide-react';
+import { maskPhone, onlyDigits, phoneProblem } from '../lib/documents';
 import { api } from '../lib/api';
 import { useApi } from '../lib/useApi';
 import { useAuth } from '../lib/auth';
@@ -244,6 +245,7 @@ function OrderView({ id, showMoney, onClose, onChanged }: { id: string; showMone
 const toInputDate = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 function NewOrder({ onClose, onSaved }: { onClose: () => void; onSaved: (o: Order) => void }) {
+  const { can } = useAuth();
   const customers = useApi<{ rows: { id: string; name: string }[] }>('/api/customers?lista=1');
   const products = useApi<Product[]>('/api/products');
   const [customer, setCustomer] = useState<{ id: string; name: string } | null>(null);
@@ -256,6 +258,27 @@ function NewOrder({ onClose, onSaved }: { onClose: () => void; onSaved: (o: Orde
   const [discountReason, setDiscountReason] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [customerErr, setCustomerErr] = useState(false);
+  const [quick, setQuick] = useState<{ name: string; phone: string; type: 'PF' | 'PJ' } | null>(null);
+  const [quickErr, setQuickErr] = useState<string | null>(null);
+
+  async function saveQuick() {
+    if (!quick) return;
+    setQuickErr(null);
+    if (quick.name.trim().length < 2) { setQuickErr('Informe o nome do cliente.'); return; }
+    if (!onlyDigits(quick.phone)) { setQuickErr('Informe o WhatsApp do cliente para avisar quando ficar pronto.'); return; }
+    const pErr = phoneProblem(quick.phone);
+    if (pErr) { setQuickErr(pErr); return; }
+    try {
+      const c = await api<{ id: string; name: string }>('/api/customers', { method: 'POST', body: { type: quick.type, name: quick.name.trim(), phone: onlyDigits(quick.phone), legalBasis: 'CONTRATO', marketingConsent: false } });
+      setCustomer({ id: c.id, name: c.name });
+      setQuick(null);
+      setCustomerErr(false);
+      customers.reload();
+    } catch (e) {
+      setQuickErr((e as Error).message);
+    }
+  }
 
   const prod = (id: string) => products.data?.find((p) => p.id === id);
   const subtotal = items.reduce((s, i) => s + (prod(i.productId)?.priceCents ?? 0) * i.quantity, 0);
@@ -280,7 +303,17 @@ function NewOrder({ onClose, onSaved }: { onClose: () => void; onSaved: (o: Orde
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (problems.length) { setError(problems[0]!); return; }
+    if (problems.length) {
+      setError(problems[0]!);
+      if (!customer) {
+        setCustomerErr(true);
+        // Leva a pessoa até o campo que falta, em vez de só avisar no fim do formulário.
+        const el = document.getElementById(quick ? 'rapido-nome' : 'ped-cliente');
+        el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el?.focus({ preventScroll: true });
+      }
+      return;
+    }
     setBusy(true);
     try {
       const o = await api<Order>('/api/orders', {
@@ -311,15 +344,37 @@ function NewOrder({ onClose, onSaved }: { onClose: () => void; onSaved: (o: Orde
               <b>{customer.name}</b>
               <button type="button" className="icon-btn" onClick={() => { setCustomer(null); setCq(''); }} aria-label="Trocar cliente"><X size={16} /></button>
             </div>
+          ) : quick ? (
+            <div className="quick-customer">
+              <b>Cadastro rápido de cliente</b>
+              <div className="tabs" role="group" aria-label="Tipo de cliente">
+                <button type="button" aria-pressed={quick.type === 'PF'} className={quick.type === 'PF' ? 'on' : ''} onClick={() => setQuick({ ...quick, type: 'PF' })}>Pessoa física</button>
+                <button type="button" aria-pressed={quick.type === 'PJ'} className={quick.type === 'PJ' ? 'on' : ''} onClick={() => setQuick({ ...quick, type: 'PJ' })}>Empresa</button>
+              </div>
+              <div className="field"><label htmlFor="rapido-nome">Nome</label><input id="rapido-nome" className="input" value={quick.name} onChange={(e) => setQuick({ ...quick, name: e.target.value })} /></div>
+              <div className="field"><label htmlFor="rapido-tel">WhatsApp</label><input id="rapido-tel" className="input num" inputMode="tel" placeholder="(98) 98888-7777" value={quick.phone} onChange={(e) => setQuick({ ...quick, phone: maskPhone(e.target.value) })} /></div>
+              <small className="cell-sub">CPF, e-mail e o resto você completa depois em Clientes.</small>
+              {quickErr && <div className="alert error" role="alert">{quickErr}</div>}
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <button type="button" className="btn sm" onClick={() => { setQuick(null); setQuickErr(null); }}>Voltar</button>
+                <button type="button" className="btn sm primary" onClick={saveQuick}>Salvar e usar no pedido</button>
+              </div>
+            </div>
           ) : (
             <>
-              <input id="ped-cliente" className="input" placeholder="Digite o nome do cliente" value={cq} onChange={(e) => setCq(e.target.value)} autoComplete="off" autoFocus />
+              <input id="ped-cliente" className="input" placeholder="Digite o nome do cliente" value={cq} onChange={(e) => { setCq(e.target.value); setCustomerErr(false); }} autoComplete="off" autoFocus aria-invalid={customerErr} />
               {matches.length > 0 && (
                 <div className="pick-list" role="listbox" aria-label="Clientes encontrados">
-                  {matches.map((c) => <button type="button" role="option" aria-selected={false} key={c.id} onClick={() => setCustomer(c)}>{c.name}</button>)}
+                  {matches.map((c) => <button type="button" role="option" aria-selected={false} key={c.id} onClick={() => { setCustomer(c); setCustomerErr(false); }}>{c.name}</button>)}
                 </div>
               )}
-              {cq.trim() && !matches.length && customers.data && <small className="cell-sub">Nenhum cliente com esse nome. Cadastre em Clientes primeiro.</small>}
+              {customerErr && <small className="field-error">{cq.trim() && matches.length ? 'Toque no nome do cliente na lista para escolher.' : 'Escolha o cliente ou cadastre um novo.'}</small>}
+              {cq.trim() && !matches.length && customers.data && <small className="cell-sub">Nenhum cliente com esse nome.</small>}
+              {can('clientes:editar') && (
+                <button type="button" className="btn sm" style={{ justifySelf: 'start', marginTop: 6 }} onClick={() => setQuick({ name: cq.trim(), phone: '', type: 'PF' })}>
+                  <UserPlus size={14} /> Cadastrar cliente novo
+                </button>
+              )}
             </>
           )}
         </div>
@@ -332,13 +387,19 @@ function NewOrder({ onClose, onSaved }: { onClose: () => void; onSaved: (o: Orde
                 <option value="">Escolha...</option>
                 {byCategory.map(([cat, list]) => (
                   <optgroup key={cat} label={cat}>
-                    {list.map((p) => <option key={p.id} value={p.id}>{p.name} · {brl(p.priceCents)}</option>)}
+                    {list.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
                   </optgroup>
                 ))}
               </select>
             </div>
             <div className="field"><label htmlFor={`ped-qtd-${i}`}>Qtd.</label><input id={`ped-qtd-${i}`} className="input num" type="number" min={1} max={100000} value={it.quantity} onChange={(e) => setItems((s) => s.map((x, j) => (j === i ? { ...x, quantity: Math.max(1, Math.floor(Number(e.target.value) || 1)) } : x)))} /></div>
             <button type="button" className="icon-btn" disabled={items.length === 1} onClick={() => setItems((s) => s.filter((_, j) => j !== i))} aria-label={`Remover item ${i + 1}`}><Trash2 size={16} /></button>
+            {prod(it.productId) && (
+              <div className="item-info">
+                <b>{prod(it.productId)!.name}</b>
+                <span className="num">{brl(prod(it.productId)!.priceCents)} cada · {brl(prod(it.productId)!.priceCents * it.quantity)}</span>
+              </div>
+            )}
           </div>
         ))}
         <button type="button" className="btn sm" style={{ justifySelf: 'start' }} onClick={() => setItems((s) => [...s, { productId: '', quantity: 1 }])}><Plus size={14} /> Adicionar produto</button>
