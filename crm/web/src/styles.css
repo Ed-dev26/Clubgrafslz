@@ -365,3 +365,49 @@ textarea.input { height: auto; padding-top: 10px; resize: vertical; font: inheri
   .item-row { grid-template-columns: minmax(0, 1fr) 40px; }
   .item-row > .field:first-child { grid-column: 1 / -1; }
 }
+
+/* Fase 4: financeiro */
+.month-nav { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+.month-nav b { font-family: var(--font-display); font-size: 18px; min-width: 190px; text-align: center; }
+.fin-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+.fin-cards .value { font-size: 22px; overflow-wrap: anywhere; }
+.fin-cards .value.neg { color: var(--danger); }
+.fin-cards .value.pos { color: #0b8a55; }
+.fin-filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+.fin-filters .search { margin-left: auto; }
+.rank.kind-RECEITA { background: rgba(0, 184, 240, 0.14); color: #0089b5; }
+.rank.kind-DESPESA { background: rgba(236, 28, 140, 0.12); color: #c3126f; }
+.fin-value { font-weight: 700; white-space: nowrap; }
+.fin-value.kind-DESPESA { color: var(--magenta); }
+.fin-actions { white-space: nowrap; }
+.fin-actions .btn + .btn { margin-left: 6px; }
+.fin-table tr.muted-row .cell-main, .fin-table tr.muted-row .fin-value { text-decoration: line-through; opacity: 0.6; }
+.fin-table td:first-child { min-width: 240px; }
+.order-balance { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: var(--bg, #f4f6fb); font-size: 13.5px; color: var(--muted); }
+.order-balance b { color: var(--text); }
+.btn.primary.danger { background: var(--danger); border-color: var(--danger); }
+@media (max-width: 1200px) { .fin-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 820px) {
+  .fin-cards { gap: 10px; }
+  .fin-cards .stat { padding: 14px; }
+  .fin-cards .value { font-size: 18px; }
+  .fin-cards .ico { display: none; }
+  .fin-filters .search { margin-left: 0; flex: 1 1 100%; }
+  .fin-filters .tabs { overflow-x: auto; max-width: 100%; }
+  .month-nav b { min-width: 0; flex: 1; }
+  /* Celular: cada lançamento vira um cartão. */
+  .fin-table thead { display: none; }
+  .fin-table, .fin-table tbody { display: block; }
+  .fin-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; padding: 12px 8px; border-bottom: 1px solid var(--border); }
+  .fin-table tr:last-child { border-bottom: 0; }
+  .fin-table td { border: 0; padding: 0; min-width: 0; }
+  .fin-table .col-cat, .fin-table .col-method { display: none; }
+  .fin-table .fin-value { grid-column: 2; grid-row: 1; align-self: start; text-align: right; padding-top: 2px; }
+  .fin-table td:first-child { grid-column: 1; grid-row: 1; }
+  .fin-table .col-due { grid-column: 1; grid-row: 2; padding-left: 44px; font-size: 13px; color: var(--muted); }
+  .fin-table .col-status { grid-column: 2; grid-row: 2; text-align: right; }
+  .fin-table .fin-actions { grid-column: 1 / -1; grid-row: 3; padding-left: 44px; text-align: left; white-space: normal; display: flex; gap: 8px; flex-wrap: wrap; }
+  .fin-table .fin-actions .btn + .btn { margin-left: 0; }
+  .fin-table .fin-actions .btn:not(.primary) { border-color: transparent; background: none; padding-left: 4px; color: var(--muted); }
+  .fin-table .fin-actions:empty { display: none; }
+}

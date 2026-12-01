@@ -1,0 +1,91 @@
+# Relatório do processo: CRM ClubGraf
+
+Registro contínuo de como o CRM foi feito: ferramentas, etapas, testes e correções. Atualizado a cada fase. No final vira o relatório completo, com o passo a passo de instalação no PC da gráfica.
+
+## 1. Linha do tempo
+
+| Data | Etapa | Commit |
+|---|---|---|
+| 29/11/2026 | Plano e arquitetura aprovados (rede local, 1 PC servidor + 2 PCs, Windows 10) | - |
+| 29/11/2026 | Base do CRM: login, perfis, auditoria, financeiro, backup, LGPD | 602c73e |
+| 29/11/2026 | Correção do CI (Prisma Client) e logo da ClubGraf | 2722a04, 5e88875 |
+| 30/11/2026 | Pedido do Edvan: refazer em fases, com protótipo aprovado antes | - |
+| 30/11/2026 | Fase 1, protótipo: login e painel | f8053d9, 109016f |
+| 30/11/2026 | Ferramenta de verificação das telas (Playwright) | a71346f |
+| 30/11/2026 | Sentry (avisos de erro) | 086f065 |
+| 01/12/2026 | Fase 1 aprovada e ligada ao banco | 6592e10 |
+| 01/12/2026 | Fase 2, protótipo: clientes | 41bf0ac |
+| 01/12/2026 | Fase 2 aprovada e ligada ao banco | 6bbdd47 |
+| 01/12/2026 | Fase 3, protótipo: pedidos, com ajustes pedidos pelo Edvan | 0322d27, 2dbfcc9 |
+| 01/12/2026 | Fase 3 aprovada e ligada ao banco | 04283d2 |
+| 01/12/2026 | Fase 4, protótipo: financeiro | (este envio) |
+
+## 2. Ferramentas usadas
+
+| Parte | Ferramenta | Para quê |
+|---|---|---|
+| Telas | React 19 + TypeScript + Vite | Telas do CRM, abertas no navegador de cada PC |
+| Telas | lucide (ícones), Recharts (gráficos) | Visual igual ao app |
+| Servidor | Node.js 22 + Fastify 5 | Recebe os pedidos das telas na rede local |
+| Conferência de dados | Zod | Recusa dado errado antes de gravar |
+| Banco | PostgreSQL + Prisma (migrações e tipos) | Guarda tudo, com chaves entre tabelas |
+| Segurança | Argon2id (senhas), AES-GCM (CPF e telefone), cookies de sessão, limite de tentativas | Proteção de acesso e dos dados (LGPD) |
+| Testes do servidor | Vitest, contra um banco PostgreSQL de verdade | Confere regras e permissões |
+| Testes das telas | Playwright (computador e celular Pixel 7) | Clica nas telas como uma pessoa |
+| Teste a cada envio | GitHub Actions (jobs "testes" e "telas") | Roda tudo de novo sozinho |
+| Avisos de erro | Sentry | Avisa quando algo quebra depois de instalado |
+| Protótipos | Modo "mock" (dados falsos) com 7 cenários | Aprovar a tela antes de ligar ao banco |
+
+## 3. Como cada fase é feita
+
+1. Protótipo com dados falsos, sem banco, publicado num link para o Edvan testar.
+2. Teste em 7 cenários: dia normal, backup atrasado, mês no prejuízo, sistema novo, movimento grande, rede lenta e PC servidor desligado.
+3. Testes automáticos das telas (Playwright), no computador e no celular.
+4. Erros e melhorias anotados em `ERROS-ENCONTRADOS.md`.
+5. Aprovação do Edvan.
+6. Ligação ao banco real: migração, regras no servidor e testes do servidor.
+7. Conferência no navegador com o servidor real.
+8. Resumo enviado ao Edvan: proteções, testes e erros corrigidos.
+
+## 4. Fases
+
+### Fase 1: login e painel
+- Protótipo, 6 cenários. Aprovada em 01/12.
+- Erros corrigidos: 12 a 21 (10).
+- Testes: 13 de tela e 7 de servidor.
+
+### Fase 2: clientes
+- Protótipo com 46 ou 1.250 clientes falsos. Aprovada em 01/12.
+- Erros corrigidos: 22 a 37 (16).
+- Testes: 10 de tela e 11 de servidor.
+
+### Fase 3: pedidos
+- Protótipo com quadro por etapa, abas no celular e cadastro rápido de cliente. Aprovada em 01/12.
+- Erros corrigidos: 38 a 57 (20). Os itens 49 a 51 foram achados pelo Edvan.
+- Testes: 12 de tela e 12 de servidor.
+- Ligação ao banco:
+  - chaves entre pedido, cliente, item e produto;
+  - transação (pedido, itens, histórico e auditoria juntos);
+  - trava na mudança de etapa;
+  - conferência com Zod;
+  - migração com ajuste dos pedidos antigos;
+  - histórico em que o sistema só pode acrescentar;
+  - Produção sem valores.
+
+### Fase 4: financeiro (aguardando aprovação)
+- Protótipo com resumo do mês, contas vencidas, ligação com pedido, contas repetidas, data do pagamento e planilha para o contador.
+- Erros e melhorias: 58 a 72 (15).
+- Testes: 9 de tela.
+
+## 5. Números até agora
+
+| | Quantidade |
+|---|---|
+| Erros e problemas corrigidos | 72 registrados (1 pendente: scripts do Windows, a validar na instalação) |
+| Testes do servidor | 62 (login, painel, clientes, pedidos, segurança, Sentry, unidades) |
+| Testes das telas | 44 testes × 2 aparelhos = 87 execuções (1 pulado de propósito) |
+| Cenários de protótipo | 7 |
+
+## 6. Instalação no PC da gráfica
+
+_Será escrita no final, depois da fase 6, e conferida num Windows de verdade junto com o Edvan._

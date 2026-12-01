@@ -123,3 +123,28 @@ Tudo o que o protótipo mostrava agora vale no servidor: desconto e motivo grava
 Testes automáticos de pedidos no servidor: 12 testes (`server/test/fase3.test.ts`). Conferido também no navegador com o servidor real: cadastro rápido, desconto, etapas, histórico e Produção sem valores.
 
 _Fase 3 aprovada pelo Edvan em 01/12/2026 e ligada ao banco real._
+## Fase 4: financeiro (protótipo)
+
+Problemas da tela de financeiro antiga, encontrados ao montar e testar o protótipo:
+
+| # | O que estava errado | Como ficou |
+|---|---|---|
+| 58 | Não havia resumo: para saber quanto entrou e saiu no mês era preciso somar na mão. | 4 cartões: recebido, pago, saldo do mês e previsão (se tudo for recebido e pago). |
+| 59 | Não dava para escolher o mês: a lista misturava todos os meses. | Setas para trocar de mês e botão "Voltar para este mês". |
+| 60 | Conta vencida de mês passado sumia ao olhar o mês atual. | Faixa vermelha "N contas vencidas" (de qualquer mês), que filtra só as vencidas. |
+| 61 | A tela mostrava só os 30 primeiros lançamentos, sem páginas. | Páginas de 20, com "Anterior" e "Próxima". |
+| 62 | Não tinha busca. | Busca por descrição, cliente ou nº do pedido. |
+| 63 | O vencimento sugerido usava o horário de Londres: depois das 21h em São Luís, o formulário já vinha com a data de amanhã. | Datas sempre no horário de São Luís. |
+| 64 | Categoria era texto livre: "Insumo", "insumos" e "Insumos" viravam três categorias diferentes. | Lista fixa de categorias por tipo. |
+| 65 | Ao dar baixa, a data do pagamento era sempre "hoje", mesmo para algo pago ontem. | Campo "Recebido em / Pago em", que não aceita data no futuro. |
+| 66 | Recebimento não se ligava ao pedido; dava para receber mais do que o pedido vale. | Campo "Pedido (opcional)": mostra total, recebido, agendado e quanto falta, e não deixa passar disso. |
+| 67 | Contas fixas (aluguel, luz, salários) tinham de ser lançadas uma a uma todo mês. | "Repetir todo mês, por até 12 meses". |
+| 68 | Valor como "12,345" ou "1.2.3" era aceito e virava número errado. | Valor conferido enquanto digita, com aviso no próprio campo. |
+| 69 | Botão de estornar era só um ícone, sem texto (no celular não tem como saber o que faz). | Botões com texto: "Recebi", "Paguei", "Estornar", "Cancelar". |
+| 70 | No celular a tabela ficava espremida. | Cada lançamento vira um cartão. |
+| 71 | Sem planilha para o contador. | Botão "Planilha do mês" (abre no Excel com acentos e colunas certas). |
+| 72 | Saldo negativo aparecia com a mesma cor do positivo. | Saldo negativo em vermelho com "−", positivo em verde. |
+
+Testes automáticos do financeiro: 9 testes (`e2e/fase4-financeiro.spec.ts`), no computador e no celular.
+
+_Aguardando aprovação do protótipo._

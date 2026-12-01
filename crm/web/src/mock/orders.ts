@@ -65,6 +65,7 @@ function generate(count: number, lateMany: boolean, scenario: Scenario): MockOrd
 }
 
 const KEY = 'crm-mock-pedidos';
+export function mockOrderList(scenario: Scenario): MockOrder[] { return load(scenario); }
 function load(scenario: Scenario): MockOrder[] {
   try {
     const raw = sessionStorage.getItem(KEY);
