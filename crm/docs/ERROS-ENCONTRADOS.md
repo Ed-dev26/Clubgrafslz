@@ -48,3 +48,32 @@ Protótipo aprovado pelo Edvan em 01/12/2026.
 | 21 | Painel: o faturamento comparava o mês atual (incompleto) com o mês passado inteiro. No dia 1º sempre mostrava queda de quase 100%. | Compara com o mesmo período do mês passado (do dia 1 até o mesmo dia). |
 
 Testes novos no servidor (`test/fase1.test.ts`): painel por perfil, primeiro acesso, sair, 30 min parado, usuário desativado e comparação com o mês passado. Conferido também com o CRM real rodando no navegador (computador e celular).
+
+
+## Fase 2: clientes (protótipo)
+
+Achados ao revisar a tela antiga e testar o protótipo. Já corrigidos no protótipo:
+
+| # | O que estava errado | Como foi corrigido |
+|---|---|---|
+| 22 | A lista mostrava só os primeiros 20 clientes. Do 21º em diante, ninguém achava (só pela busca). | Páginas com "Anterior / Próxima" e "Página X de Y". Testado com 1.250 clientes. |
+| 23 | Não existia botão para editar um cliente (o servidor aceitava, mas a tela não tinha). | Botão "Editar" no cadastro do cliente. |
+| 24 | Não dava para buscar pelo WhatsApp, que é como a gráfica mais identifica o cliente. | Busca por nome, WhatsApp, e-mail ou CPF/CNPJ. |
+| 25 | CPF/CNPJ e telefone sem máscara e sem aviso: o erro só aparecia depois de salvar. | Máscara enquanto digita e aviso na hora ("CPF inválido", "Telefone incompleto"). |
+| 26 | CPF repetido dava só "Já existe um cliente com esse CPF/CNPJ", sem dizer qual. | A mensagem diz o nome do cliente que já tem esse CPF. |
+| 27 | Anonimizar (LGPD) usava a janelinha "OK/Cancelar" do navegador: um clique errado apagava os dados para sempre. | Confirmação dentro da tela: é preciso digitar ANONIMIZAR. |
+| 28 | No celular, a tabela de clientes ficava espremida e cortada. | No celular cada cliente vira um cartão com nome, WhatsApp e total. |
+| 29 | Lista vazia não explicava nada (sistema novo ou busca sem resultado). | "Cadastrar o primeiro cliente" ou "Nenhum cliente encontrado para ...". |
+| 30 | Ao ir para a próxima página, a tela continuava lá embaixo. | Volta para o topo da lista. |
+| 31 | O protótipo travava no cenário "Sistema novo" (lista vazia). Achado pelos testes automáticos. | Corrigido nos dados falsos. |
+
+Novo: botão "Abrir WhatsApp" no cadastro do cliente.
+
+A corrigir no servidor quando a fase 2 for ligada ao banco real:
+- Buscar pelo WhatsApp exige um índice protegido do telefone (o telefone fica criptografado).
+- Editar cliente com CPF de outro cliente dá erro 500 em vez de aviso claro (o servidor só confere duplicado no cadastro novo).
+- Editar sem mandar CPF/telefone apagaria esses dados: campo não enviado precisa manter o valor.
+
+Testes automáticos de clientes: 10 testes (`e2e/fase2-clientes.spec.ts`), no computador e no celular.
+
+_Aguardando aprovação do protótipo._

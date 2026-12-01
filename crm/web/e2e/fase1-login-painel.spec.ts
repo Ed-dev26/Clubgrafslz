@@ -134,5 +134,5 @@ test('no celular, o menu abre e leva para outra tela', async ({ page, isMobile }
   await page.getByRole('button', { name: 'Abrir menu' }).click();
   await page.getByRole('link', { name: /Clientes/ }).click();
   await expect(page.getByRole('button', { name: 'Abrir menu' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: /Fase 2/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Clientes' })).toBeVisible();
 });

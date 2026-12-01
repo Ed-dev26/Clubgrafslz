@@ -5,6 +5,7 @@
 import { ApiError } from '../lib/api';
 import { getScenario } from './config';
 import { dashboardFor } from './data';
+import { customersApi } from './customers';
 
 const PASSWORD = 'Demo2026clubgraf';
 const USERS = [
@@ -94,6 +95,9 @@ export async function mockApi<T>(path: string, opts: { method?: string; body?: u
       return { ordersByStatus: d.ordersByStatus, lateOrders: d.lateOrders, ordersMonth: d.ordersMonth } as T;
     }
     return d as T;
+  }
+  if (route.startsWith('/api/customers')) {
+    return customersApi(route, method, new URLSearchParams(path.split('?')[1] ?? ''), opts.body as never ?? {}, scenario, [...PERMS[me.role]!]) as T;
   }
   throw new ApiError(404, 'Esta parte ainda não existe no protótipo.');
 }
