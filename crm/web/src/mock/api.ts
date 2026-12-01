@@ -10,6 +10,7 @@ import { ordersApi } from './orders';
 import { financeApi } from './finance';
 import { adminApi } from './admin';
 import { systemApi } from './system';
+import { quotesApi } from './quotes';
 
 const PASSWORD = 'Demo2026clubgraf';
 const USERS = [
@@ -102,6 +103,9 @@ export async function mockApi<T>(path: string, opts: { method?: string; body?: u
   }
   if (route.startsWith('/api/customers')) {
     return customersApi(route, method, new URLSearchParams(path.split('?')[1] ?? ''), opts.body as never ?? {}, scenario, [...PERMS[me.role]!]) as T;
+  }
+  if (/^\/api\/orders\/[^/]+\/quote/.test(route)) {
+    return quotesApi(route, method, (opts.body ?? {}) as Record<string, unknown>, scenario, [...PERMS[me.role]!], me.name) as T;
   }
   if (route.startsWith('/api/orders') || route === '/api/products') {
     return ordersApi(route, method, new URLSearchParams(path.split('?')[1] ?? ''), opts.body as never ?? {}, scenario, [...PERMS[me.role]!], me.name) as T;

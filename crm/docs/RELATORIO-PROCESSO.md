@@ -25,7 +25,9 @@ Registro contínuo de como o CRM foi feito: ferramentas, etapas, testes e corre�
 | 01/12/2026 | Fase 5, protótipo: usuários e auditoria | 14cca10 |
 | 01/12/2026 | Fase 5 aprovada e ligada ao banco | 204ef8e |
 | 01/12/2026 | Fase 6, protótipo: backup e LGPD | b43260b |
-| 01/12/2026 | Fase 6 aprovada e ligada ao banco | (este envio) |
+| 01/12/2026 | Fase 6 aprovada e ligada ao banco | 10d9b8e |
+| 01/12/2026 | Relatório completo, levantamento de 32 relatórios e plano do orçamento (link pela caixa na nuvem, escolhido pelo Edvan) | - |
+| 01/12/2026 | Gerador de orçamento, protótipo | (este envio) |
 
 ## 2. Ferramentas usadas
 
@@ -118,14 +120,21 @@ Registro contínuo de como o CRM foi feito: ferramentas, etapas, testes e corre�
   - apresentar a lista para aprovação;
   - depois implantar cada um no sistema, com o mesmo processo: protótipo, aprovação e banco real.
 
+### Gerador de orçamento (protótipo, aguardando aprovação)
+- Botão "Orçamento" no pedido (Atendimento e Administrador), prévia no modelo aprovado da ClubGraf, validade, prazo, entrega, condição, forma e observações.
+- Envio por WhatsApp (mensagem pronta) e e-mail, com link que vence em 30 dias; versão nova quando o orçamento muda; registro de quem enviou e se o cliente abriu.
+- Página do cliente: total, itens, "Aprovar pelo WhatsApp", PDF completo, avisos de link vencido e link errado.
+- Cenário novo "Internet caiu": o envio fica na fila.
+- Erros e melhorias: 136 a 139 (4). Testes: 9 de tela (17 execuções; 1 só vale no celular).
+
 ## 5. Números até agora
 
 | | Quantidade |
 |---|---|
-| Erros e problemas corrigidos | 135 registrados (1 pendente: scripts do Windows, a validar na instalação) |
+| Erros e problemas corrigidos | 139 registrados (1 pendente: scripts do Windows, a validar na instalação) |
 | Testes do servidor | 101 (login, painel, clientes, pedidos, financeiro, usuários, auditoria, backup, LGPD, segurança, Sentry, unidades) |
-| Testes das telas | 70 testes × 2 aparelhos = 139 execuções (1 pulado de propósito) |
-| Cenários de protótipo | 7 |
+| Testes das telas | 79 testes × 2 aparelhos = 156 execuções (2 puladas de propósito) |
+| Cenários de protótipo | 8 (novo: internet caiu) |
 
 ## 6. Instalação no PC da gráfica
 

@@ -161,6 +161,11 @@ export function mockCustomerList(scenario: Scenario) {
   return load(scenario).filter((c) => !c.anonymized).map((c) => ({ id: c.id, name: c.name }));
 }
 
+/** Cadastro completo de um cliente (orçamento). */
+export function mockCustomerById(scenario: Scenario, id: string) {
+  return load(scenario).find((c) => c.id === id) ?? null;
+}
+
 /** Números de LGPD dos clientes (tela Backup e LGPD). */
 export function mockCustomerStats(scenario: Scenario) {
   const all = load(scenario);

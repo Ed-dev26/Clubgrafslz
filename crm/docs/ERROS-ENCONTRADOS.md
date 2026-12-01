@@ -254,3 +254,12 @@ Protótipo aprovado pelo Edvan em 01/12/2026.
 
 Testes automáticos: 13 testes no servidor (`server/test/fase6.test.ts`), incluindo backup real com as 3 cópias, teste de restauração, concorrência, falha, nome repetido e LGPD na auditoria.
 
+
+## Depois das 6 fases: gerador de orçamento (protótipo)
+
+| # | O que estava errado | Como ficou |
+|---|---|---|
+| 136 | Achado no teste: em pedido atrasado, o prazo sugerido no orçamento vinha com data que já passou ("Até 27/11"). | Se o prazo do pedido já passou, o orçamento sugere "2 a 5 dias úteis" e a pessoa pode trocar. |
+| 137 | Achado no teste no celular: "Ver orçamento completo" na página do cliente usava o layout de celular do modelo e cortava a tabela de itens. | A folha A4 aparece inteira, encolhida para caber na tela, igual ao PDF. |
+| 138 | Achado pelos testes automáticos: abrir o link do cliente numa aba em que o CRM já estava aberto voltava para o painel. | O endereço do link tem rota própria e não é trocado pelo CRM. |
+| 139 | O modelo usa a fonte Inter baixada do Google; no CRM da rede local (sem internet) ela pode não carregar. | O orçamento usa Segoe UI, que já vem no Windows. O visual fica o mesmo. |

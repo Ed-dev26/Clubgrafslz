@@ -14,7 +14,8 @@ import { Finance } from './pages/Finance';
 import { Users } from './pages/Users';
 import { Audit } from './pages/Audit';
 import { SettingsPage } from './pages/Settings';
-import type { ReactElement } from 'react';
+import { useEffect, useState, type ReactElement } from 'react';
+import { ClientQuote } from './mock/ClientQuote';
 
 // O protótipo usa # no endereço para funcionar como arquivo único.
 const Router = IS_MOCK ? HashRouter : BrowserRouter;
@@ -32,6 +33,8 @@ function Routed() {
   if (me.mustChangePassword) return <ChangePassword forced />;
   return (
     <Routes>
+      {/* Link do cliente (protótipo): não deixa o "*" abaixo trocar o endereço antes da página do cliente abrir. */}
+      {IS_MOCK && <Route path="o/*" element={<Loading />} />}
       <Route element={<Layout />}>
         <Route index element={<ErrorBoundary><Dashboard /></ErrorBoundary>} />
         <Route path="clientes" element={<Guard perm="clientes:ver"><ErrorBoundary><Customers /></ErrorBoundary></Guard>} />
@@ -46,7 +49,17 @@ function Routed() {
   );
 }
 
+/** Protótipo: #/o/<código> é a página que o cliente abre pelo link (no sistema real fica na nuvem). */
+function useClientToken() {
+  const read = () => (IS_MOCK ? /^#\/o\/([\w-]{6,64})$/.exec(window.location.hash)?.[1] ?? null : null);
+  const [t, setT] = useState(read);
+  useEffect(() => { const f = () => setT(read()); window.addEventListener('hashchange', f); return () => window.removeEventListener('hashchange', f); }, []);
+  return t;
+}
+
 export default function App() {
+  const clientToken = useClientToken();
+  if (IS_MOCK && clientToken) return <ErrorBoundary><ClientQuote token={clientToken} /></ErrorBoundary>;
   return (
     <ErrorBoundary>
       <AuthProvider>

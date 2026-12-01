@@ -13,7 +13,7 @@ export const ROUTE_PHASE: Record<string, number> = {
   '/configuracoes': 6,
 };
 
-export type Scenario = 'normal' | 'backup-atrasado' | 'mes-fraco' | 'sem-dados' | 'muitos-clientes' | 'servidor-fora' | 'lento';
+export type Scenario = 'normal' | 'backup-atrasado' | 'mes-fraco' | 'sem-dados' | 'muitos-clientes' | 'servidor-fora' | 'lento' | 'sem-internet';
 export const SCENARIOS: { id: Scenario; label: string; help: string }[] = [
   { id: 'normal', label: 'Dia normal', help: 'Mês com vendas boas e backup em dia.' },
   { id: 'backup-atrasado', label: 'Backup atrasado', help: 'O último backup tem 3 dias: o painel precisa avisar.' },
@@ -21,6 +21,7 @@ export const SCENARIOS: { id: Scenario; label: string; help: string }[] = [
   { id: 'sem-dados', label: 'Sistema novo', help: 'Primeiro dia de uso, sem nenhum cliente nem pedido ainda.' },
   { id: 'muitos-clientes', label: 'Movimento grande', help: '1.250 clientes e 320 pedidos: busca, páginas e quadro precisam dar conta.' },
   { id: 'lento', label: 'Rede lenta', help: 'Cada tela demora 3 segundos para carregar.' },
+  { id: 'sem-internet', label: 'Internet caiu', help: 'A rede da gráfica funciona, mas a internet caiu: o CRM segue normal e os envios de orçamento ficam na fila.' },
   { id: 'servidor-fora', label: 'PC servidor desligado', help: 'O CRM não consegue falar com o servidor.' },
 ];
 
