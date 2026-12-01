@@ -27,7 +27,8 @@ Registro contínuo de como o CRM foi feito: ferramentas, etapas, testes e corre�
 | 01/12/2026 | Fase 6, protótipo: backup e LGPD | b43260b |
 | 01/12/2026 | Fase 6 aprovada e ligada ao banco | 10d9b8e |
 | 01/12/2026 | Relatório completo, levantamento de 32 relatórios e plano do orçamento (link pela caixa na nuvem, escolhido pelo Edvan) | - |
-| 01/12/2026 | Gerador de orçamento, protótipo | (este envio) |
+| 01/12/2026 | Gerador de orçamento, protótipo | 11546cc, 239a9c7 |
+| 01/12/2026 | Cadastro de produtos, protótipo (pedido do Edvan) | (este envio) |
 
 ## 2. Ferramentas usadas
 
@@ -127,13 +128,19 @@ Registro contínuo de como o CRM foi feito: ferramentas, etapas, testes e corre�
 - Cenário novo "Internet caiu": o envio fica na fila.
 - Erros e melhorias: 136 a 139 (4). Testes: 9 de tela (17 execuções; 1 só vale no celular).
 
+### Cadastro de produtos (protótipo, aguardando aprovação)
+- Tela "Produtos": preço, custo, margem, unidade, prazo de produção e descrição padrão (sai no orçamento); busca e filtro por categoria.
+- Administrador cadastra e altera; Financeiro e Atendimento só consultam (Atendimento sem custo); Produção não vê.
+- Desativar em vez de apagar quando o produto já foi usado; histórico de preço; aviso de preço abaixo do custo.
+- Erros e melhorias: 140 a 145 (6). Testes: 9 de tela (18 execuções).
+
 ## 5. Números até agora
 
 | | Quantidade |
 |---|---|
-| Erros e problemas corrigidos | 139 registrados (1 pendente: scripts do Windows, a validar na instalação) |
+| Erros e problemas corrigidos | 145 registrados (1 pendente: scripts do Windows, a validar na instalação) |
 | Testes do servidor | 101 (login, painel, clientes, pedidos, financeiro, usuários, auditoria, backup, LGPD, segurança, Sentry, unidades) |
-| Testes das telas | 79 testes × 2 aparelhos = 156 execuções (2 puladas de propósito) |
+| Testes das telas | 88 testes × 2 aparelhos = 174 execuções (2 puladas de propósito) |
 | Cenários de protótipo | 8 (novo: internet caiu) |
 
 ## 6. Instalação no PC da gráfica

@@ -592,3 +592,30 @@ textarea.input { height: auto; padding-top: 10px; resize: vertical; font: inheri
 .cq-sheet { position: relative; overflow: hidden; }
 .cq-sheet iframe { border: 0; transform-origin: 0 0; position: absolute; left: 0; top: 0; background: #e9e9ee; }
 .cq-back { position: fixed; right: 12px; bottom: 12px; z-index: 70; border: 0; border-radius: 999px; padding: 10px 14px; background: #ffc21a; color: #0b1433; font-weight: 700; box-shadow: 0 6px 20px rgba(0,0,0,.2); cursor: pointer; }
+
+/* ---------- Produtos ---------- */
+.prod-filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; padding: 6px 6px 10px; }
+.chips-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips-row button { border: 1px solid var(--border); background: var(--card); color: var(--text); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+.chips-row button.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+.products-table tr.off td { opacity: 0.6; }
+.products-table td:first-child { min-width: 220px; }
+.products-table .act-btns { display: flex; gap: 2px; justify-content: flex-end; }
+.prod-margin { background: var(--card-2); border-radius: 10px; padding: 10px 12px; font-size: 13.5px; display: flex; gap: 6px; align-items: center; }
+.prod-margin.bad { background: rgba(240, 68, 56, 0.1); color: var(--danger); }
+.prod-history summary { cursor: pointer; font-weight: 600; }
+.prod-history ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: 13.5px; }
+.prod-more { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+@media (max-width: 760px) {
+  .products-table thead { display: none; }
+  .products-table, .products-table tbody { display: block; }
+  .products-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 12px 8px; border-bottom: 1px solid var(--border); }
+  .products-table td { border: 0; padding: 0; min-width: 0 !important; }
+  .products-table td:first-child { grid-column: 1 / -1; }
+  .products-table .col-cat, .products-table .col-cost { display: none; }
+  .products-table td.right { text-align: left; }
+  .products-table .col-margin, .products-table .col-act { justify-self: end; }
+  .chips-row { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; max-width: 100%; }
+  .chips-row button { white-space: nowrap; }
+  .prod-filters { flex-direction: column; align-items: stretch; }
+}

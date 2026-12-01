@@ -263,3 +263,14 @@ Testes automáticos: 13 testes no servidor (`server/test/fase6.test.ts`), inclui
 | 137 | Achado no teste no celular: "Ver orçamento completo" na página do cliente usava o layout de celular do modelo e cortava a tabela de itens. | A folha A4 aparece inteira, encolhida para caber na tela, igual ao PDF. |
 | 138 | Achado pelos testes automáticos: abrir o link do cliente numa aba em que o CRM já estava aberto voltava para o painel. | O endereço do link tem rota própria e não é trocado pelo CRM. |
 | 139 | O modelo usa a fonte Inter baixada do Google; no CRM da rede local (sem internet) ela pode não carregar. | O orçamento usa Segoe UI, que já vem no Windows. O visual fica o mesmo. |
+
+## Cadastro de produtos (protótipo)
+
+| # | O que estava errado | Como ficou |
+|---|---|---|
+| 140 | (Achado pelo Edvan.) Não existia tela de produtos: os preços só vinham da instalação e não dava para incluir, mudar preço ou tirar um produto. | Tela "Produtos": incluir, editar, duplicar, desativar e apagar (só se nunca foi usado), com busca e filtro por categoria. |
+| 141 | A lista de produtos do pedido novo mostraria também produtos desativados. | O pedido novo só mostra produtos ativos; a tela de produtos mostra os desativados quando pedido. |
+| 142 | O orçamento saía sempre com unidade "UN" e sem a descrição do material. | Cada produto tem unidade (UN, m², milheiro...) e descrição padrão, que saem no orçamento. |
+| 143 | Achado pelos testes: o filtro de categoria e o campo Categoria do formulário tinham o mesmo nome para o leitor de tela. | O filtro se chama "Filtrar por categoria". |
+| 144 | Mudar um preço não deixava rastro e não ficava claro se mudava pedidos antigos. | Histórico de preço no produto (quem, quando, de quanto para quanto) e aviso de que pedidos antigos continuam com o preço antigo. |
+| 145 | Preço abaixo do custo passava sem aviso. | Aviso no formulário com o prejuízo por unidade e alerta vermelho na lista. |

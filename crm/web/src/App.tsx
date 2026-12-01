@@ -11,6 +11,7 @@ import { Dashboard } from './pages/Dashboard';
 import { Customers } from './pages/Customers';
 import { Orders } from './pages/Orders';
 import { Finance } from './pages/Finance';
+import { Products } from './pages/Products';
 import { Users } from './pages/Users';
 import { Audit } from './pages/Audit';
 import { SettingsPage } from './pages/Settings';
@@ -39,6 +40,7 @@ function Routed() {
         <Route index element={<ErrorBoundary><Dashboard /></ErrorBoundary>} />
         <Route path="clientes" element={<Guard perm="clientes:ver"><ErrorBoundary><Customers /></ErrorBoundary></Guard>} />
         <Route path="pedidos" element={<Guard perm="pedidos:ver"><ErrorBoundary><Orders /></ErrorBoundary></Guard>} />
+        <Route path="produtos" element={<Guard perm="produtos:ver"><ErrorBoundary><Products /></ErrorBoundary></Guard>} />
         <Route path="financeiro" element={<Guard perm="financeiro:ver"><ErrorBoundary><Finance /></ErrorBoundary></Guard>} />
         <Route path="usuarios" element={<Guard perm="usuarios:gerenciar"><ErrorBoundary><Users /></ErrorBoundary></Guard>} />
         <Route path="auditoria" element={<Guard perm="auditoria:ver"><ErrorBoundary><Audit /></ErrorBoundary></Guard>} />

@@ -13,7 +13,7 @@ export interface QuoteOrder {
   number: number;
   dueDate: string | null;
   discountCents: number;
-  items: { quantity: number; unitPriceCents: number; product: { name: string } }[];
+  items: { quantity: number; unitPriceCents: number; product: { name: string; unit?: string | null; description?: string | null } }[];
 }
 export interface QuoteCustomer { name: string; type: 'PF' | 'PJ'; document: string | null; city: string | null; email: string | null }
 
@@ -44,7 +44,7 @@ export function buildQuote(o: QuoteOrder, c: QuoteCustomer, s: QuoteSettings, ve
     validUntil: new Date(new Date(dateIso).getTime() + s.validDays * 86400000).toISOString(),
     deadline: s.deadline.trim() || '2 a 5 dias úteis',
     customer: { name: c.name, ...docForQuote(c), city: c.city, email: c.email },
-    items: o.items.map((i) => ({ name: i.product.name, unit: 'UN', quantity: i.quantity, unitPriceCents: i.unitPriceCents })),
+    items: o.items.map((i) => ({ name: i.product.name, detail: i.product.description ?? null, unit: i.product.unit || 'UN', quantity: i.quantity, unitPriceCents: i.unitPriceCents })),
     discountCents: o.discountCents, shippingCents: s.shippingCents, condition: s.condition, method: s.method,
     notes: s.notes.map((n) => n.trim()).filter(Boolean), pixKey: PIX_KEY, shopAddress: SHOP_ADDRESS,
   };

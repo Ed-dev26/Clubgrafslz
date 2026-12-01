@@ -3,6 +3,7 @@ import { ApiError } from '../lib/api';
 import type { Scenario } from './config';
 import { mockCustomerList } from './customers';
 import { allowedMoves, FLOW } from '../lib/orderFlow';
+import { productStore } from './products';
 
 export const MOCK_PRODUCTS = [
   ['Camiseta Personalizada', 'Camisas e Bonés', 4990, 2200, 5], ['Nome e Número em Camisa de Clube', 'Camisas e Bonés', 3500, 1200, 3],
@@ -95,10 +96,6 @@ export function ordersApi(route: string, method: string, query: URLSearchParams,
   need('pedidos:ver');
   const list = load(scenario);
 
-  if (route === '/api/products' && method === 'GET') {
-    const showCost = perms.includes('financeiro:ver');
-    return MOCK_PRODUCTS.map(({ costCents, ...p }) => (showCost ? { ...p, costCents } : p));
-  }
   if (route === '/api/orders' && method === 'GET') {
     void query;
     const open = list.filter((o) => o.status !== 'ENTREGUE' && o.status !== 'CANCELADO').sort((a, b) => a.createdAt.localeCompare(b.createdAt));
@@ -113,7 +110,7 @@ export function ordersApi(route: string, method: string, query: URLSearchParams,
     const raw = (body.items ?? []).filter((i) => i.productId);
     if (!raw.length) throw new ApiError(400, 'Adicione pelo menos um produto.');
     const items: Item[] = raw.map((i) => {
-      const p = MOCK_PRODUCTS.find((x) => x.id === i.productId);
+      const p = productStore().find((x) => x.id === i.productId && x.active);
       if (!p) throw new ApiError(400, 'Produto inválido ou inativo.');
       if (!Number.isInteger(i.quantity) || i.quantity < 1) throw new ApiError(400, 'Quantidade precisa ser 1 ou mais.');
       return { productId: p.id, quantity: i.quantity, unitPriceCents: p.priceCents, product: { name: p.name } };

@@ -7,6 +7,7 @@ export const ROUTE_PHASE: Record<string, number> = {
   '/': 1,
   '/clientes': 2,
   '/pedidos': 3,
+  '/produtos': 6,
   '/financeiro': 4,
   '/usuarios': 5,
   '/auditoria': 5,

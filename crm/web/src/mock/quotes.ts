@@ -5,6 +5,7 @@
 import { ApiError } from '../lib/api';
 import type { Scenario } from './config';
 import { mockOrderList } from './orders';
+import { productStore } from './products';
 import { mockCustomerById } from './customers';
 import { buildQuote, defaultSettings, LINK_DAYS, METHODS, quoteKey, type QuoteSettings } from '../lib/quote/build';
 import { quoteTotals, type QuoteData } from '../lib/quote/html';
@@ -60,8 +61,11 @@ function cleanSettings(b: Partial<QuoteSettings> | undefined, base: QuoteSetting
 export function quotesApi(route: string, method: string, body: Record<string, unknown>, scenario: Scenario, perms: string[], userName: string) {
   if (!perms.includes('pedidos:editar')) throw new ApiError(403, 'Seu perfil não tem acesso a orçamentos.');
   const m = route.match(/^\/api\/orders\/([^/]+)\/quote(\/send)?$/);
-  const order = m && mockOrderList(scenario).find((o) => o.id === m[1]);
-  if (!m || !order) throw new ApiError(404, 'Pedido não encontrado.');
+  const found = m && mockOrderList(scenario).find((o) => o.id === m[1]);
+  if (!m || !found) throw new ApiError(404, 'Pedido não encontrado.');
+  // Unidade e descrição padrão vêm do cadastro do produto.
+  const prods = productStore();
+  const order = { ...found, items: found.items.map((i) => { const p = prods.find((x) => x.id === i.productId); return { ...i, product: { name: i.product.name, unit: p?.unit ?? 'UN', description: p?.description ?? null } }; }) };
   const c = mockCustomerById(scenario, order.customer.id);
   if (!c) throw new ApiError(404, 'Cliente do pedido não encontrado.');
   if (c.anonymized) throw new ApiError(409, 'Este cliente foi anonimizado (LGPD). Não dá para gerar orçamento.');

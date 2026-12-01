@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { BarChart3, ClipboardList, LogOut, Menu, Moon, X, ScrollText, Settings, Sun, Users, UserCog, Wallet } from 'lucide-react';
+import { BarChart3, ClipboardList, LogOut, Menu, Moon, Package, X, ScrollText, Settings, Sun, Users, UserCog, Wallet } from 'lucide-react';
 import { useAuth } from '../lib/auth';
 import { useTheme } from '../lib/theme';
 import { CURRENT_PHASE, IS_MOCK, ROUTE_PHASE } from '../mock/config';
@@ -14,6 +14,7 @@ const NAV = [
   { to: '/', label: 'Dashboard', icon: BarChart3, perm: 'dashboard:ver' },
   { to: '/clientes', label: 'Clientes', icon: Users, perm: 'clientes:ver' },
   { to: '/pedidos', label: 'Pedidos', icon: ClipboardList, perm: 'pedidos:ver' },
+  { to: '/produtos', label: 'Produtos', icon: Package, perm: 'produtos:ver' },
   { to: '/financeiro', label: 'Financeiro', icon: Wallet, perm: 'financeiro:ver' },
 ];
 const ADMIN_NAV = [
