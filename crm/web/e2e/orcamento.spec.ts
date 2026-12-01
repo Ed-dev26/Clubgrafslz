@@ -28,6 +28,7 @@ async function abrirOrcamento(page: Page, isMobile: boolean, cliente?: { novo: s
     await page.getByRole('button', { name: 'Cadastrar cliente novo' }).click();
     await page.getByLabel('WhatsApp').fill('98988887777');
     await page.getByRole('button', { name: 'Salvar e usar no pedido' }).click();
+    await expect(page.locator('.chosen')).toContainText(cliente.novo);
   } else {
     await page.getByLabel('Cliente').fill('thiago nogueira');
     await page.getByRole('option', { name: 'Thiago Nogueira Lima' }).click();

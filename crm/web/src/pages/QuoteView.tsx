@@ -20,6 +20,8 @@ interface QuoteInfo {
 }
 interface SendResult extends QuoteInfo { status: 'ENVIADO' | 'NA_FILA'; version: number; link: string; message: string; to: string; waUrl: string | null }
 
+// Dentro de uma moldura (protótipo publicado), abrir aba nova pode ser bloqueado: abre na mesma.
+const inFrame = (() => { try { return window.self !== window.top; } catch { return true; } })();
 const brl = (c: number) => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const toCents = (s: string) => { const t = s.replace(/\./g, '').replace(',', '.'); const n = Number(t); return t && Number.isFinite(n) ? Math.round(n * 100) : 0; };
 const fromCents = (c: number) => (c ? (c / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 }) : '');
@@ -158,7 +160,7 @@ export function QuoteView({ orderId, onClose }: { orderId: string; onClose: () =
                 <div className="cell-sub">Mensagem para {result.to}:</div>
                 <p className="quote-msg">{result.message}</p>
                 <div className="quote-link">
-                  <a href={result.link} target="_blank" rel="noreferrer"><ExternalLink size={14} /> Ver como o cliente vê</a>
+                  <a href={result.link} target={inFrame ? undefined : '_blank'} rel="noreferrer"><ExternalLink size={14} /> Ver como o cliente vê</a>
                   <button className="btn sm" onClick={() => copy(result.link)}><Copy size={14} /> Copiar link</button>
                 </div>
               </div>

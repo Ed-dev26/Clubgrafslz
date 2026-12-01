@@ -12,6 +12,10 @@ import { readLinks, SHOP_PHONE, writeLinks, type PublishedQuote } from './quotes
 const brl = (c: number) => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const dBR = (iso: string) => new Date(iso).toLocaleDateString('pt-BR', { timeZone: 'America/Fortaleza' });
 
+function BackToCrm() {
+  return <button className="cq-back" onClick={() => { window.location.hash = '#/pedidos'; }}>← Voltar ao CRM (protótipo)</button>;
+}
+
 export function ClientQuote({ token }: { token: string }) {
   const [rec, setRec] = useState<PublishedQuote | null | undefined>(undefined);
   const [doc, setDoc] = useState(false);
@@ -37,7 +41,7 @@ export function ClientQuote({ token }: { token: string }) {
 
   if (!rec) {
     return (
-      <div className="cq">{head('Orçamento não encontrado', 'Confira se o link foi copiado inteiro.')}
+      <div className="cq"><BackToCrm />{head('Orçamento não encontrado', 'Confira se o link foi copiado inteiro.')}
         <main className="cq-main"><div className="cq-card" style={{ display: 'grid', gap: 12 }}>
           <p style={{ margin: 0, display: 'flex', gap: 8 }}><SearchX size={20} /> Não achamos este orçamento. Peça o link de novo pelo WhatsApp.</p>
           <a className="cq-btn whats" href={ask('Olá! Não consegui abrir o link do orçamento.')} target="_blank" rel="noreferrer"><MessageCircle size={18} /> Falar com a ClubGraf</a>
@@ -53,7 +57,7 @@ export function ClientQuote({ token }: { token: string }) {
 
   if (expired) {
     return (
-      <div className="cq">{head('Este link venceu', `Orçamento nº ${numero}`)}
+      <div className="cq"><BackToCrm />{head('Este link venceu', `Orçamento nº ${numero}`)}
         <main className="cq-main"><div className="cq-card" style={{ display: 'grid', gap: 12 }}>
           <p style={{ margin: 0, display: 'flex', gap: 8 }}><Clock size={20} /> O link ficou disponível até {dBR(rec.expiresAt)}. Por segurança, depois disso o orçamento sai da internet.</p>
           <a className="cq-btn whats" href={ask(`Olá! O link do orçamento nº ${q.number} venceu. Pode me mandar de novo?`)} target="_blank" rel="noreferrer"><MessageCircle size={18} /> Pedir um orçamento atualizado</a>
@@ -63,7 +67,7 @@ export function ClientQuote({ token }: { token: string }) {
   }
 
   return (
-    <div className="cq">
+    <div className="cq"><BackToCrm />
       {head(`Olá, ${first}!`, `Aqui está seu orçamento nº ${numero}.`)}
       <main className="cq-main">
         <div className="cq-card">
