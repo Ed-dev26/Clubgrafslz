@@ -18,7 +18,7 @@ if (app === owner) {
   await q(`REVOKE ALL ON ALL TABLES IN SCHEMA public FROM ${role}`);
   await q(`GRANT USAGE ON SCHEMA public TO ${role}`);
   await q(`GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA public TO ${role}`);
-  await q(`REVOKE UPDATE ON audit_log FROM ${role}`);
+  await q(`REVOKE UPDATE ON audit_log, order_events FROM ${role}`);
   await q(`GRANT DELETE ON sessions, order_items TO ${role}`);
   await q(`REVOKE ALL ON _prisma_migrations FROM ${role}`);
   await q(`GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO ${role}`);

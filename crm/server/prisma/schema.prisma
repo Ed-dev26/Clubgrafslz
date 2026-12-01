@@ -127,6 +127,10 @@ model Order {
   customerId  String
   customer    Customer    @relation(fields: [customerId], references: [id])
   status      OrderStatus @default(ORCAMENTO)
+  /// Soma dos itens; totalCents = subtotalCents - discountCents.
+  subtotalCents  Int     @default(0)
+  discountCents  Int     @default(0)
+  discountReason String?
   totalCents  Int
   dueDate     DateTime?
   notes       String?
@@ -135,6 +139,7 @@ model Order {
   updatedAt   DateTime    @updatedAt
   items       OrderItem[]
   entries     FinancialEntry[]
+  events      OrderEvent[]
 
   @@index([status])
   @@index([createdAt])
@@ -151,6 +156,21 @@ model OrderItem {
   unitPriceCents Int
 
   @@map("order_items")
+}
+
+/// Histórico do pedido: quem mudou a etapa, quando e por quê. Só cresce (sem apagar nem alterar).
+model OrderEvent {
+  id         BigInt       @id @default(autoincrement())
+  orderId    String
+  order      Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  at         DateTime     @default(now())
+  userName   String?
+  fromStatus OrderStatus?
+  toStatus   OrderStatus
+  note       String?
+
+  @@index([orderId, at])
+  @@map("order_events")
 }
 
 enum EntryKind {

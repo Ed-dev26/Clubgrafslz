@@ -107,8 +107,19 @@ Achados ao revisar a tela antiga de pedidos. Já corrigidos no protótipo:
 | 50 | (Achado pelo Edvan.) Para um cliente novo era preciso fechar o pedido, ir em Clientes e começar tudo de novo. | Botão "Cadastrar cliente novo" dentro do pedido: nome e WhatsApp, e o que já foi preenchido continua lá. |
 | 51 | (Achado pelo Edvan.) No celular o nome do produto ficava cortado ("Cartão de Visi", "Panfletos e Fo"), porque o preço ia junto no mesmo campo. | O campo mostra só o nome, ocupa a linha toda, e embaixo aparece o nome inteiro com o preço. |
 
-A fazer no servidor quando a fase 3 for ligada ao banco real: desconto e motivo no banco, regra de etapas (uma por vez e o que a Produção pode), motivo obrigatório para voltar e cancelar, histórico do pedido e esconder valores da Produção.
+### Fase 3 ligada ao banco real (depois da aprovação)
 
-Testes automáticos de pedidos: 12 testes (`e2e/fase3-pedidos.spec.ts`), no computador e no celular.
+Tudo o que o protótipo mostrava agora vale no servidor: desconto e motivo gravados, uma etapa por vez, o que a Produção pode mover, motivo obrigatório para voltar e cancelar, histórico do pedido e valores escondidos da Produção. Encontrados ao ligar:
 
-_Aguardando aprovação do protótipo._
+| # | O que estava errado | Como ficou |
+|---|---|---|
+| 52 | O servidor não tinha a tela "abrir pedido" (itens, histórico): o protótipo funcionava, o sistema real daria "não encontrado". | Nova rota que devolve o pedido com o histórico. |
+| 53 | O prazo era gravado à meia-noite de Londres. Em São Luís isso aparece como o dia anterior (prazo 03/12 virava 02/12). | O prazo é gravado ao meio-dia de São Luís, e "data que já passou" é conferida no horário da loja. |
+| 54 | Dois computadores movendo o mesmo pedido no mesmo segundo podiam deixar a etapa errada. | O pedido fica travado durante a mudança; o segundo espera o primeiro terminar. |
+| 55 | Dava para criar pedido para um cliente anonimizado (LGPD) ou que não existe. | Recusado com "Escolha o cliente." |
+| 56 | O histórico do pedido poderia ser alterado pelo próprio sistema. | O histórico só cresce: o usuário do sistema no banco não tem permissão de alterar nem apagar. |
+| 57 | Observações com espaços sobrando e desconto "só com espaços" no motivo eram aceitos. | Espaços são limpos; motivo vazio é recusado. |
+
+Testes automáticos de pedidos no servidor: 12 testes (`server/test/fase3.test.ts`). Conferido também no navegador com o servidor real: cadastro rápido, desconto, etapas, histórico e Produção sem valores.
+
+_Fase 3 aprovada pelo Edvan em 01/12/2026 e ligada ao banco real._

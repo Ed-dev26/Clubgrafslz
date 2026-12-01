@@ -81,7 +81,7 @@ async function main() {
     prisma.$executeRawUnsafe(`ALTER TABLE audit_log DISABLE TRIGGER USER`),
     prisma.$executeRawUnsafe(`ALTER TABLE financial_entries DISABLE TRIGGER USER`),
     prisma.$executeRawUnsafe(
-      `TRUNCATE audit_log, financial_entries, order_items, orders, products, customers, sessions, users, settings RESTART IDENTITY CASCADE`,
+      `TRUNCATE audit_log, order_events, financial_entries, order_items, orders, products, customers, sessions, users, settings RESTART IDENTITY CASCADE`,
     ),
     prisma.$executeRawUnsafe(`ALTER TABLE audit_log ENABLE TRIGGER USER`),
     prisma.$executeRawUnsafe(`ALTER TABLE financial_entries ENABLE TRIGGER USER`),
@@ -150,9 +150,10 @@ async function main() {
       const lead = Math.max(...items.map((it) => it.lead));
       const order = await prisma.order.create({
         data: {
-          customerId: customer.id, status, totalCents, createdAt, createdById: admin.id,
+          customerId: customer.id, status, subtotalCents: totalCents, totalCents, createdAt, createdById: admin.id,
           dueDate: new Date(createdAt.getTime() + lead * 86400000),
           items: { create: items.map(({ lead: _l, ...it }) => it) },
+          events: { create: seedHistory(status, createdAt) },
         },
       });
       if (status === 'CANCELADO' || status === 'ORCAMENTO') continue;
@@ -225,3 +226,20 @@ main()
     process.exit(1);
   })
   .finally(() => prisma.$disconnect());
+
+/** Histórico de exemplo: uma etapa por vez até a etapa atual. */
+function seedHistory(status: OrderStatus, createdAt: Date) {
+  const flow = ['ORCAMENTO', 'ARTE', 'APROVACAO', 'PRODUCAO', 'PRONTO', 'ENTREGUE'] as const;
+  const ev: { at: Date; userName: string; fromStatus: OrderStatus | null; toStatus: OrderStatus; note?: string }[] = [
+    { at: createdAt, userName: 'Administrador', fromStatus: null, toStatus: 'ORCAMENTO' },
+  ];
+  const at = (k: number) => new Date(createdAt.getTime() + k * 0.4 * 86400000);
+  if (status === 'CANCELADO') {
+    ev.push({ at: at(1), userName: 'Administrador', fromStatus: 'ORCAMENTO', toStatus: 'CANCELADO', note: 'Cliente desistiu.' });
+    return ev;
+  }
+  for (let k = 1; k <= flow.indexOf(status as (typeof flow)[number]); k++) {
+    ev.push({ at: at(k), userName: 'Administrador', fromStatus: flow[k - 1]!, toStatus: flow[k]! });
+  }
+  return ev;
+}
