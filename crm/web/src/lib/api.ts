@@ -35,3 +35,26 @@ export async function api<T = unknown>(path: string, opts: { method?: string; bo
   }
   return data as T;
 }
+
+/** Baixa um arquivo do CRM (ex.: planilha) e salva na pasta Downloads. */
+export async function downloadFile(path: string, fallbackName: string) {
+  let res: Response;
+  try {
+    res = await fetch(path, { credentials: 'same-origin', headers: { 'x-crm': '1' } });
+  } catch {
+    throw new ApiError(0, 'Sem conexão com o servidor do CRM. Verifique se o PC servidor está ligado e na rede.');
+  }
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401) window.dispatchEvent(new Event('crm:logout'));
+    throw new ApiError(res.status, data.erro ?? 'Não foi possível gerar o arquivo.');
+  }
+  const name = res.headers.get('content-disposition')?.match(/filename="([^"]+)"/)?.[1] ?? fallbackName;
+  const url = URL.createObjectURL(await res.blob());
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  return name;
+}

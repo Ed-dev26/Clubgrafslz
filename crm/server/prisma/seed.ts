@@ -170,7 +170,7 @@ async function main() {
         const half = Math.round(totalCents / 2);
         await prisma.financialEntry.create({
           data: {
-            kind: 'RECEITA', status: 'PAGO', description: `Sinal 50% pedido #${order.number}`, category: 'Vendas', amountCents: half,
+            kind: 'RECEITA', status: 'PAGO', description: `Sinal 50% pedido #${order.number}`, category: 'Sinal de pedido', amountCents: half,
             method, dueDate: createdAt, paidAt: createdAt, customerId: customer.id, orderId: order.id, createdById: admin.id, createdAt,
           },
         });
@@ -185,17 +185,17 @@ async function main() {
 
     const expenses: [string, string, number, number][] = [
       ['Aluguel da loja', 'Aluguel', 180000, 5],
-      ['Energia elétrica', 'Contas', int(42000, 61000), 10],
-      ['Internet e telefone', 'Contas', 14990, 12],
-      ['Papel, lona e vinil', 'Insumos', int(120000, 210000), 8],
-      ['Tintas e toner', 'Insumos', int(45000, 90000), 15],
-      ['Salários', 'Pessoal', 320000, 5],
-      ['Manutenção de máquinas', 'Manutenção', int(0, 1) ? int(15000, 40000) : 0, 20],
+      ['Energia elétrica', 'Energia', int(42000, 61000), 10],
+      ['Internet e telefone', 'Internet e telefone', 14990, 12],
+      ['Papel, lona e vinil', 'Insumos (papel, tinta, lona)', int(120000, 210000), 8],
+      ['Tintas e toner', 'Insumos (papel, tinta, lona)', int(45000, 90000), 15],
+      ['Salários', 'Salários', 320000, 5],
+      ['Manutenção de máquinas', 'Manutenção de máquinas', int(0, 1) ? int(15000, 40000) : 0, 20],
       ['Anúncios Instagram', 'Marketing', int(20000, 45000), 18],
     ];
     for (const [description, category, amountCents, day] of expenses) {
       if (!amountCents) continue;
-      const due = new Date(monthStart.getFullYear(), monthStart.getMonth(), day);
+      const due = new Date(`${monthStart.getFullYear()}-${String(monthStart.getMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}T12:00:00-03:00`);
       const paid = due <= now;
       await prisma.financialEntry.create({
         data: {

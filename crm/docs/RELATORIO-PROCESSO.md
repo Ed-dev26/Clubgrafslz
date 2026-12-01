@@ -20,7 +20,8 @@ Registro contínuo de como o CRM foi feito: ferramentas, etapas, testes e corre�
 | 01/12/2026 | Fase 3 aprovada e ligada ao banco | 04283d2 |
 | 01/12/2026 | Fase 4, protótipo: financeiro, com ajustes do Edvan (planilha e celular) | be8a6ae |
 | 01/12/2026 | Fase 4 aprovada | - |
-| 01/12/2026 | Modelo personalizado da planilha (Excel com a marca) proposto | - |
+| 01/12/2026 | Modelo personalizado da planilha (Excel com a marca) proposto e aprovado | - |
+| 01/12/2026 | Fase 4 ligada ao banco, com a planilha Excel | (este envio) |
 
 ## 2. Ferramentas usadas
 
@@ -28,6 +29,7 @@ Registro contínuo de como o CRM foi feito: ferramentas, etapas, testes e corre�
 |---|---|---|
 | Telas | React 19 + TypeScript + Vite | Telas do CRM, abertas no navegador de cada PC |
 | Telas | lucide (ícones), Recharts (gráficos) | Visual igual ao app |
+| Planilhas | ExcelJS | Planilha do mês no modelo da ClubGraf (.xlsx) |
 | Servidor | Node.js 22 + Fastify 5 | Recebe os pedidos das telas na rede local |
 | Conferência de dados | Zod | Recusa dado errado antes de gravar |
 | Banco | PostgreSQL + Prisma (migrações e tipos) | Guarda tudo, com chaves entre tabelas |
@@ -76,15 +78,30 @@ Registro contínuo de como o CRM foi feito: ferramentas, etapas, testes e corre�
 
 ### Fase 4: financeiro (aprovada em 01/12)
 - Protótipo com resumo do mês, contas vencidas, ligação com pedido, contas repetidas, data do pagamento e planilha para o contador.
-- Erros e melhorias: 58 a 76 (19). Itens 74 a 76 achados pelo Edvan.
-- Testes: 11 de tela.
+- Erros e melhorias: 58 a 84 (27). Itens 74 a 76 achados pelo Edvan.
+- Testes: 11 de tela e 11 de servidor (incluindo cliques ao mesmo tempo).
+- Ligação ao banco:
+  - datas sempre no horário de São Luís;
+  - baixa só vale uma vez (gravação condicional);
+  - estorno e recebimento de pedido com trava;
+  - categorias fixas;
+  - planilha Excel com a marca, registrada na auditoria.
+
+## 4b. Próximas etapas combinadas (depois das 6 fases)
+
+- **Gerador de orçamento** (pedido do Edvan em 01/12/2026):
+  - usar exatamente o modelo de orçamento da ClubGraf já aprovado (`modelo-orcamento-clubgraf`);
+  - gerar o PDF para imprimir;
+  - enviar por link no e-mail e no WhatsApp.
+  - Mesmo processo das fases: protótipo, aprovação e só então banco real.
+  - Como o CRM fica na rede local, o link para o cliente vai precisar de um acesso de fora; as opções serão propostas na hora.
 
 ## 5. Números até agora
 
 | | Quantidade |
 |---|---|
-| Erros e problemas corrigidos | 76 registrados (1 pendente: scripts do Windows, a validar na instalação) |
-| Testes do servidor | 62 (login, painel, clientes, pedidos, segurança, Sentry, unidades) |
+| Erros e problemas corrigidos | 84 registrados (1 pendente: scripts do Windows, a validar na instalação) |
+| Testes do servidor | 73 (login, painel, clientes, pedidos, financeiro, segurança, Sentry, unidades) |
 | Testes das telas | 46 testes × 2 aparelhos = 91 execuções (1 pulado de propósito) |
 | Cenários de protótipo | 7 |
 

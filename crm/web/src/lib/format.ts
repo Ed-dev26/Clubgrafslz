@@ -34,6 +34,6 @@ export const ACTION_LABEL: Record<string, string> = {
   senha_alterada: 'Trocou a senha', senha_redefinida: 'Senha redefinida', usuario_criado: 'Usuário criado', usuario_alterado: 'Usuário alterado',
   cliente_criado: 'Cliente cadastrado', cliente_alterado: 'Cliente alterado', cliente_visualizado: 'Dados do cliente consultados',
   lgpd_exportacao: 'LGPD: dados exportados', lgpd_anonimizacao: 'LGPD: cliente anonimizado', pedido_criado: 'Pedido criado', pedido_etapa: 'Pedido mudou de etapa',
-  lancamento_criado: 'Lançamento criado', lancamento_pago: 'Baixa de pagamento', lancamento_cancelado: 'Lançamento cancelado', lancamento_estornado: 'Lançamento estornado',
+  lancamento_criado: 'Lançamento criado', lancamento_pago: 'Baixa de pagamento', lancamento_cancelado: 'Lançamento cancelado', lancamento_estornado: 'Lançamento estornado', planilha_exportada: 'Planilha do financeiro baixada',
   dados_exemplo_criados: 'Dados de exemplo criados', backup_ok: 'Backup concluído', backup_falhou: 'Backup falhou',
 };

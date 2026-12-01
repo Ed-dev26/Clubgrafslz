@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { AlertTriangle, ArrowDownCircle, ArrowUpCircle, CheckCircle2, ChevronLeft, ChevronRight, Download, Plus, RotateCcw, Scale, Search, TrendingDown, TrendingUp, Wallet, X } from 'lucide-react';
-import { api } from '../lib/api';
+import { api, downloadFile } from '../lib/api';
 import { useApi } from '../lib/useApi';
 import { useAuth } from '../lib/auth';
 import { brl, METHOD_LABEL, STATUS_LABEL } from '../lib/format';
@@ -499,27 +499,28 @@ function sheetRows(rows: Entry[], today: string) {
 function SheetPreview({ mes, rows, onClose, onDone }: { mes: string; rows: Entry[]; onClose: () => void; onDone: (msg: string) => void }) {
   const today = todayYmd();
   const data = sheetRows(rows, today);
-  const file = `financeiro-${mes}.csv`;
+  const file = `financeiro-clubgraf-${mes}.xlsx`;
   const live = rows.filter((e) => e.status === 'PAGO' && !e.reversedBy);
   const inC = live.filter((e) => e.kind === 'RECEITA').reduce((s, e) => s + e.amountCents, 0);
   const outC = live.filter((e) => e.kind === 'DESPESA').reduce((s, e) => s + e.amountCents, 0);
-  function download() {
-    const cell = (v: string) => `"${v.replace(/"/g, '""')}"`;
-    const lines = [SHEET_COLS, ...data].map((r) => r.map(cell).join(';'));
-    // BOM + ";" para o Excel em português abrir com acentos e colunas certas.
-    const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = file;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    onDone(`Arquivo ${file} enviado para a pasta Downloads (${rows.length} lançamentos).`);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  async function download() {
+    setBusy(true); setErr(null);
+    try {
+      const name = await downloadFile(`/api/finance/planilha?mes=${mes}`, file);
+      onDone(`Arquivo ${name} salvo na pasta Downloads (${rows.length} lançamentos).`);
+    } catch (e) {
+      setErr((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
   }
   return (
     <Modal title={`Planilha de ${monthName(mes)}`} onClose={onClose}>
       <div className="form">
         <p className="muted" style={{ margin: 0 }}>
-          Arquivo <b>{file}</b> (CSV), abre no Excel, no Google Planilhas ou no LibreOffice. {rows.length} lançamentos, uma linha por conta, valores de despesa com sinal de menos.
+          Arquivo <b>{file}</b> (Excel, no modelo da ClubGraf: logo, resumo do mês, filtro em cada coluna, total e aba por categoria). Abre também no Google Planilhas e no LibreOffice. {rows.length} lançamentos.
         </p>
         <div className="sheet-wrap" role="region" aria-label="Prévia da planilha" tabIndex={0}>
           <table className="sheet">
@@ -537,10 +538,11 @@ function SheetPreview({ mes, rows, onClose, onDone }: { mes: string; rows: Entry
           <span>Pago <b className="num">{brl(outC)}</b></span>
           <span>Saldo <b className="num">{signed(inC - outC)}</b></span>
         </div>
+        {err && <div className="alert error" role="alert">{err}</div>}
         {IS_MOCK && <div className="alert info" role="note">No protótipo o arquivo não é baixado. No CRM instalado, o botão salva o arquivo na pasta Downloads do computador.</div>}
         <div className="actions">
           <button type="button" className="btn" onClick={onClose}>Fechar</button>
-          {!IS_MOCK && <button type="button" className="btn primary" onClick={download}><Download size={16} /> Baixar {file}</button>}
+          {!IS_MOCK && <button type="button" className="btn primary" onClick={download} disabled={busy}><Download size={16} /> {busy ? 'Gerando...' : 'Baixar planilha (Excel)'}</button>}
         </div>
       </div>
     </Modal>

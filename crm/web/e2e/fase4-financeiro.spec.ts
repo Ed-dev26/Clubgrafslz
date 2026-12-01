@@ -139,7 +139,7 @@ test('planilha do mês mostra a prévia com as colunas antes de baixar', async (
   for (const c of ['Vencimento', 'Pago em', 'Tipo', 'Descrição', 'Categoria', 'Cliente', 'Pedido', 'Forma', 'Situação', 'Valor (R$)']) {
     await expect(previa.getByRole('columnheader', { name: c })).toBeVisible();
   }
-  await expect(page.getByRole('dialog')).toContainText(/financeiro-\d{4}-\d{2}\.csv/);
+  await expect(page.getByRole('dialog')).toContainText(/financeiro-clubgraf-\d{4}-\d{2}\.xlsx/);
   await expect(page.getByRole('note')).toContainText('No protótipo o arquivo não é baixado');
   await expect(page.getByRole('status')).toHaveCount(0); // não diz "baixada" sem ter baixado
 });

@@ -153,3 +153,18 @@ Problemas da tela de financeiro antiga, encontrados ao montar e testar o protót
 Testes automáticos do financeiro: 11 testes (`e2e/fase4-financeiro.spec.ts`), no computador e no celular.
 
 _Fase 4 aprovada pelo Edvan em 01/12/2026._
+
+### Fase 4 ligada ao banco real (depois da aprovação)
+
+| # | O que estava errado | Como ficou |
+|---|---|---|
+| 77 | O servidor devolvia as datas com hora (horário de Londres): um vencimento podia aparecer um dia antes na tela. | Datas saem como dia/mês/ano no horário de São Luís e são gravadas ao meio-dia. |
+| 78 | Dois cliques em "Recebi" (ou dois PCs ao mesmo tempo) podiam dar baixa duas vezes. | Só a primeira baixa vale; a segunda recebe "já foi pago, atualize a tela". |
+| 79 | Dois estornos ao mesmo tempo davam erro 500 em vez de uma mensagem clara. | O lançamento fica travado; o segundo recebe "já estornado". |
+| 80 | Dois recebimentos do mesmo pedido ao mesmo tempo podiam passar do valor do pedido. | O pedido fica travado enquanto o recebimento é gravado. |
+| 81 | Os dados de exemplo usavam categorias fora da lista ("Contas", "Pessoal", "Insumos"). | Mesmas categorias da tela. |
+| 82 | Conta repetida no dia 31 iria para 3 de março em fevereiro. | Vai para o último dia do mês (28/02). |
+| 83 | A planilha era um CSV simples. | Excel no modelo da ClubGraf aprovado pelo Edvan: logo, resumo com fórmulas, filtro, total, aba por categoria, pronto para imprimir. Baixar fica registrado na auditoria. |
+| 84 | A biblioteca do Excel (exceljs) traz o pacote "uuid" com um alerta moderado de segurança. | Avaliado: o alerta só vale quando o programa passa um "buffer" para o uuid, o que o CRM não faz. Fica anotado para atualizar quando sair versão nova. |
+
+Testes automáticos do financeiro no servidor: 11 testes (`server/test/fase4.test.ts`), incluindo cliques ao mesmo tempo. Conferido também no navegador com o servidor real: recebimento ligado a pedido, baixa de conta vencida e planilha Excel baixada e aberta.

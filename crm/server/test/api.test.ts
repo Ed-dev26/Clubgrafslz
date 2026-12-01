@@ -123,7 +123,7 @@ describe('clientes e LGPD', () => {
 describe('financeiro', () => {
   it('estorno cria lançamento contrário e o original continua', async () => {
     const { cookie } = await login(emails.fin);
-    const e = (await call(cookie, 'POST', '/api/finance/entries', { kind: 'RECEITA', description: `Teste ${tag}`, category: 'Vendas', amountCents: 5000, dueDate: new Date().toISOString(), paid: true, method: 'PIX' })).json();
+    const e = (await call(cookie, 'POST', '/api/finance/entries', { kind: 'RECEITA', description: `Teste ${tag}`, category: 'Vendas', amountCents: 5000, dueDate: new Date().toISOString().slice(0, 10), paid: true, method: 'PIX' })).json().rows[0];
     const r = await call(cookie, 'POST', `/api/finance/entries/${e.id}/reverse`, { reason: 'Lançado em duplicidade' });
     expect(r.statusCode).toBe(200);
     expect(r.json().kind).toBe('DESPESA');
@@ -138,7 +138,7 @@ describe('financeiro', () => {
   });
   it('valor zero ou negativo é recusado', async () => {
     const { cookie } = await login(emails.fin);
-    const r = await call(cookie, 'POST', '/api/finance/entries', { kind: 'DESPESA', description: 'x teste', category: 'x', amountCents: -10, dueDate: new Date().toISOString() });
+    const r = await call(cookie, 'POST', '/api/finance/entries', { kind: 'DESPESA', description: 'x teste', category: 'Aluguel', amountCents: -10, dueDate: new Date().toISOString().slice(0, 10) });
     expect(r.statusCode).toBe(400);
   });
 });
