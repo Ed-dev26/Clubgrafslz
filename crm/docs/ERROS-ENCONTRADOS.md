@@ -38,4 +38,13 @@ Testes automáticos de telas (Playwright) criados: 13 testes, rodando no computa
 
 Verificado: o código do protótipo e os usuários de demonstração não entram na versão real (build de produção conferido).
 
-_Aguardando aprovação do protótipo._
+Protótipo aprovado pelo Edvan em 01/12/2026.
+
+### Fase 1 ligada ao banco real
+
+| # | O que estava errado | Como foi corrigido |
+|---|---|---|
+| 20 | Login: um usuário desativado recebia "Usuário desativado" mesmo com a senha errada. Assim, qualquer pessoa descobria quais e-mails existem no sistema. | O aviso de desativado só aparece depois da senha certa. Com senha errada, a mensagem é a mesma de um e-mail que não existe. |
+| 21 | Painel: o faturamento comparava o mês atual (incompleto) com o mês passado inteiro. No dia 1º sempre mostrava queda de quase 100%. | Compara com o mesmo período do mês passado (do dia 1 até o mesmo dia). |
+
+Testes novos no servidor (`test/fase1.test.ts`): painel por perfil, primeiro acesso, sair, 30 min parado, usuário desativado e comparação com o mês passado. Conferido também com o CRM real rodando no navegador (computador e celular).

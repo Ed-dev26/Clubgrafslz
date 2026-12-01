@@ -29,7 +29,6 @@ export async function authRoutes(app: FastifyInstance) {
         await audit(prisma, req, 'login_falhou', 'user', null, undefined, { email: body.email });
         throw generic;
       }
-      if (!user.active) throw new AppError(403, 'Usuário desativado. Fale com o administrador.');
       if (user.lockedUntil && user.lockedUntil > new Date()) {
         const min = Math.ceil((user.lockedUntil.getTime() - Date.now()) / 60000);
         throw new AppError(423, `Muitas tentativas. Tente de novo em ${min} min.`);
@@ -46,6 +45,8 @@ export async function authRoutes(app: FastifyInstance) {
         await audit(prisma, req, lock ? 'usuario_bloqueado' : 'login_falhou', 'user', user.id);
         throw lock ? new AppError(423, `Muitas tentativas. Acesso bloqueado por ${LOCK_MINUTES} min.`) : generic;
       }
+      // Só depois da senha certa: assim ninguém descobre quais e-mails existem testando senhas erradas.
+      if (!user.active) throw new AppError(403, 'Usuário desativado. Fale com o administrador.');
 
       const token = newToken();
       await prisma.$transaction(async (tx) => {

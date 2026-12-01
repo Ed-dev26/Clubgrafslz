@@ -87,7 +87,7 @@ export function Dashboard() {
                   {Math.abs(growth).toFixed(1).replace('.', ',')}%
                 </span>
               )}
-              <span>vs. mês passado ({brlShort(data.prevRevenue!)})</span>
+              <span>vs. mesmo período do mês passado ({brlShort(data.prevRevenue!)})</span>
             </div>
           </div>
           <Stat label="Resultado do mês" value={<span style={data.balance! < 0 ? { color: 'var(--danger)' } : undefined}>{brl(data.balance!)}</span>}

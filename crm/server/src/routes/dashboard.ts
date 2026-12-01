@@ -11,6 +11,9 @@ export async function dashboardRoutes(app: FastifyInstance) {
     const start = monthStart(now);
     const next = monthStart(now, 1);
     const prevStart = monthStart(now, -1);
+    // Compara com o MESMO PERÍODO do mês passado (dia 1 até hoje), senão no começo do mês sempre parece queda.
+    const prevEnd = new Date(prevStart.getFullYear(), prevStart.getMonth(), now.getDate(), now.getHours(), now.getMinutes(), now.getSeconds());
+    const prevUntil = prevEnd < start ? prevEnd : start;
 
     const byStatus = await prisma.order.groupBy({ by: ['status'], _count: true, where: { status: { notIn: ['ENTREGUE', 'CANCELADO'] } } });
     const late = await prisma.order.count({ where: { dueDate: { lt: now }, status: { notIn: ['ENTREGUE', 'CANCELADO'] } } });
@@ -25,7 +28,7 @@ export async function dashboardRoutes(app: FastifyInstance) {
       (await prisma.financialEntry.aggregate({ _sum: { amountCents: true }, where: { kind, status: 'PENDENTE' } }))._sum.amountCents ?? 0;
 
     const [revenue, expenses, prevRevenue, receivable, payable] = await Promise.all([
-      sumPaid('RECEITA', start, next), sumPaid('DESPESA', start, next), sumPaid('RECEITA', prevStart, start), sumOpen('RECEITA'), sumOpen('DESPESA'),
+      sumPaid('RECEITA', start, next), sumPaid('DESPESA', start, next), sumPaid('RECEITA', prevStart, prevUntil), sumOpen('RECEITA'), sumOpen('DESPESA'),
     ]);
 
     const months = [];
