@@ -87,12 +87,15 @@ model Customer {
   legalBasis        LegalBasis   @default(CONTRATO)
   marketingConsent  Boolean      @default(false)
   consentAt         DateTime?
+  /// Como conheceu a ClubGraf (Instagram, Indicação...). Vazio = não informado.
+  origin            String?
   anonymizedAt      DateTime?
   createdAt         DateTime     @default(now())
   updatedAt         DateTime     @updatedAt
   orders            Order[]
   entries           FinancialEntry[]
   lgpdRequests      LgpdRequest[]
+  repurchaseMarks   RepurchaseMark[]
 
   @@index([phoneTailHash])
   @@map("customers")
@@ -115,6 +118,7 @@ model Product {
   updatedAt   DateTime    @default(now()) @updatedAt
   items       OrderItem[]
   priceChanges ProductPriceChange[]
+  repurchaseMarks RepurchaseMark[]
 
   @@map("products")
 }
@@ -329,4 +333,20 @@ model LgpdRequest {
 
   @@index([status, prazo])
   @@map("lgpd_requests")
+}
+
+/// Lembrete de recompra: o que a equipe fez com o aviso de um cliente + produto.
+/// OFERECI esconde o aviso até "until" (15 dias); NAO esconde de vez.
+model RepurchaseMark {
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  action     String
+  until      DateTime?
+  at         DateTime @default(now())
+  userName   String?
+
+  @@id([customerId, productId])
+  @@map("repurchase_marks")
 }

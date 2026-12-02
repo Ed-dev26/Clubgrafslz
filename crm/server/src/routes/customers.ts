@@ -9,6 +9,7 @@ import { anonymizeCustomer } from '../lib/anonymize.js';
 import { can } from '../lib/permissions.js';
 import { isValidCNPJ, isValidCPF, onlyDigits } from '../lib/documents.js';
 import { requirePermission } from '../auth.js';
+import { ORIGINS } from '../data/origins.js';
 
 const input = z.object({
   type: z.enum(['PF', 'PJ']),
@@ -19,6 +20,8 @@ const input = z.object({
   city: z.string().trim().max(80).optional().or(z.literal('')),
   legalBasis: z.enum(['CONTRATO', 'OBRIGACAO_LEGAL', 'CONSENTIMENTO', 'LEGITIMO_INTERESSE']).default('CONTRATO'),
   marketingConsent: z.boolean().default(false),
+  // Não enviado = continua como está; vazio = "não informado".
+  origin: z.preprocess((v) => (v === '' ? null : v), z.enum(ORIGINS, { message: 'Escolha como o cliente conheceu a ClubGraf.' }).nullable().optional()),
 });
 
 function maskDoc(c: Customer) {
@@ -39,6 +42,7 @@ export function presentCustomer(c: Customer, req: FastifyRequest) {
     city: c.city,
     legalBasis: c.legalBasis,
     marketingConsent: c.marketingConsent,
+    origin: c.origin,
     anonymized: !!c.anonymizedAt,
     createdAt: c.createdAt,
   };
@@ -118,15 +122,42 @@ export async function customerRoutes(app: FastifyInstance) {
     };
   });
 
+  // De onde vêm os clientes: quantos de cada origem, quantos novos em 90 dias e, para quem vê o financeiro, quanto compraram.
+  app.get('/api/customers/origens', { preHandler: requirePermission('clientes:ver') }, async (req) => {
+    const since = new Date(Date.now() - 90 * 86400000);
+    const live = { anonymizedAt: null };
+    const [all, recent] = await Promise.all([
+      prisma.customer.groupBy({ by: ['origin'], where: live, _count: { _all: true } }),
+      prisma.customer.groupBy({ by: ['origin'], where: { ...live, createdAt: { gte: since } }, _count: { _all: true } }),
+    ]);
+    const showMoney = can(req.user!.role, 'financeiro:ver');
+    const spent = new Map<string | null, number>();
+    if (showMoney) {
+      const rows = await prisma.$queryRaw<{ origin: string | null; cents: bigint }[]>`
+        SELECT c.origin, COALESCE(SUM(o."totalCents"), 0)::bigint AS cents
+        FROM customers c JOIN orders o ON o."customerId" = c.id
+        WHERE c."anonymizedAt" IS NULL AND o.status <> 'CANCELADO'
+        GROUP BY c.origin`;
+      for (const r of rows) spent.set(r.origin, Number(r.cents));
+    }
+    const newBy = new Map(recent.map((r) => [r.origin, r._count._all]));
+    const rows = all
+      .map((r) => ({ origin: r.origin, customers: r._count._all, newLast90: newBy.get(r.origin) ?? 0, ...(showMoney ? { spentCents: spent.get(r.origin) ?? 0 } : {}) }))
+      .sort((a, b) => (a.origin === null ? 1 : b.origin === null ? -1 : b.customers - a.customers || a.origin.localeCompare(b.origin)));
+    return { total: rows.reduce((t, r) => t + r.customers, 0), rows };
+  });
+
   app.get('/api/customers/:id', { preHandler: requirePermission('clientes:ver') }, async (req) => {
     const { id } = z.object({ id: z.string().uuid() }).parse(req.params);
     const c = await prisma.customer.findUnique({
       where: { id },
-      include: { orders: { orderBy: { createdAt: 'desc' }, take: 20 } },
+      include: { orders: { orderBy: { createdAt: 'desc' }, take: 20, include: { items: { include: { product: { select: { name: true } } } } } } },
     });
     if (!c) throw notFound('Cliente');
     if (can(req.user!.role, 'clientes:dados_completos')) await audit(prisma, req, 'cliente_visualizado', 'customer', id);
-    return { ...presentCustomer(c, req), orders: c.orders };
+    // Cada pedido vem com os itens: dá para ver o que o cliente levou e repetir com um toque.
+    const orders = c.orders.map(({ items, ...o }) => ({ ...o, items: items.map((i) => ({ productId: i.productId, quantity: i.quantity, name: i.product.name })) }));
+    return { ...presentCustomer(c, req), orders };
   });
 
   app.post('/api/customers', { preHandler: requirePermission('clientes:editar') }, async (req) => {
@@ -138,7 +169,7 @@ export async function customerRoutes(app: FastifyInstance) {
         data: {
           type: data.type, name: data.name, email: data.email || null, city: data.city || null,
           legalBasis: data.legalBasis, marketingConsent: data.marketingConsent,
-          consentAt: data.marketingConsent ? new Date() : null, ...prot,
+          consentAt: data.marketingConsent ? new Date() : null, origin: data.origin ?? null, ...prot,
         },
       });
       await audit(tx, req, 'cliente_criado', 'customer', c.id, undefined, c);
@@ -164,7 +195,8 @@ export async function customerRoutes(app: FastifyInstance) {
         data: {
           type: data.type, name: data.name, email: data.email || null, city: data.city || null,
           legalBasis: data.legalBasis, marketingConsent: data.marketingConsent,
-          consentAt: data.marketingConsent && !before.marketingConsent ? new Date() : before.consentAt, ...prot,
+          consentAt: data.marketingConsent && !before.marketingConsent ? new Date() : before.consentAt,
+          ...(data.origin !== undefined ? { origin: data.origin } : {}), ...prot,
         },
       });
       await audit(tx, req, 'cliente_alterado', 'customer', id, before, c);
@@ -185,7 +217,7 @@ export async function customerRoutes(app: FastifyInstance) {
         documento: c.documentEnc ? decrypt(c.documentEnc) : null,
         telefone: c.phoneEnc ? decrypt(c.phoneEnc) : null,
         email: c.email, cidade: c.city, baseLegal: c.legalBasis,
-        consentimentoMarketing: c.marketingConsent, consentimentoEm: c.consentAt, cadastradoEm: c.createdAt,
+        consentimentoMarketing: c.marketingConsent, consentimentoEm: c.consentAt, comoConheceu: c.origin, cadastradoEm: c.createdAt,
       },
       pedidos: c.orders,
       lancamentos: c.entries,

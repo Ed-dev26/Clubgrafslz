@@ -90,3 +90,11 @@ describe('lista dos produtos reais', () => {
     expect(new Set(srv.map((p) => p.name.toLowerCase())).size).toBe(46);
   });
 });
+
+describe('lista de origens', () => {
+  it('servidor e tela usam a mesma lista de "como conheceu"', async () => {
+    const { ORIGINS: srv } = await import('../src/data/origins.js');
+    const { ORIGINS: web } = await import('../../web/src/lib/origins.js');
+    expect([...srv]).toEqual([...web]);
+  });
+});
