@@ -74,6 +74,13 @@ export async function handle(req: Request, env: Env, now = Date.now()): Promise<
     return json({ ok: true }, 201);
   }
 
+  // LGPD: o CRM pede para apagar quando o cliente é anonimizado.
+  if (req.method === 'DELETE' && !pdf) {
+    if (!authorized(req, env)) return json({ erro: 'não autorizado' }, 401);
+    await removeDoc(env, base);
+    return json({ ok: true });
+  }
+
   if (req.method !== 'GET' && req.method !== 'HEAD') return json({ erro: 'método não permitido' }, 405);
   const obj = await env.CAIXA.get(`${base}/${pdf ? 'doc.pdf' : 'page.html'}`);
   if (!obj) return html(NOT_FOUND, 404);

@@ -33,6 +33,7 @@ Registro contínuo de como o CRM foi feito: ferramentas, etapas, testes e corre�
 | 02/12/2026 | Produtos ligados ao banco, com importação dos 46 produtos no instalador | b39470c |
 | 02/12/2026 | Pacote 3 "Cliente volta" ligado ao banco | e071f14 |
 | 02/12/2026 | Recibo de pagamento ligado ao banco | c3c2007 |
+| 02/12/2026 | Gerador de orçamento ligado ao banco, PDF pelo Edge, Gmail, caixa na nuvem e fila de envios | 886833b |
 
 ## 2. Ferramentas usadas
 
@@ -146,12 +147,15 @@ Registro contínuo de como o CRM foi feito: ferramentas, etapas, testes e corre�
 - **Pacote 3 "Cliente volta":** origem do cliente (só da lista, também no banco), painel de origens (valor só para o financeiro), histórico do cliente com itens para repetir, lembrete de recompra (só pedidos entregues; LGPD: oferecer só com autorização; marcar só o que está na lista; auditoria). Erros 170 a 174. Testes: 13 do servidor + 1 de lista.
 - **Recibo:** número sequencial sem buracos, mesmo número se nada mudou, recibo novo que substitui quando há novo pagamento ou estorno, baixa só pelo Financeiro (vai para o Financeiro e a auditoria), recibo não pode ser alterado no banco, nome e CPF não ficam no recibo (vêm do cadastro criptografado), envio por link pela caixa na nuvem ou na fila. Erros 175 a 180. Testes: 10 do servidor.
 
+- **Orçamento:** versões que não podem ser alteradas (mesmo orçamento = mesma versão), PDF pelo Microsoft Edge do PC servidor, e-mail pelo Gmail com PDF anexado, WhatsApp com mensagem pronta, link pela caixa na nuvem (Cloudflare Worker + R2, código em `crm/nuvem`), fila automática sem internet, "cliente abriu", LGPD (CPF mascarado, apagar da nuvem ao anonimizar). Um só pacote de documentos para tela, PDF e link. Erros 181 a 191. Testes: 9 de orçamento + 6 da caixa na nuvem + 2 novos de recibo (PDF e link).
+- **Falta configurar com o Edvan:** conta grátis da Cloudflare (`crm/nuvem/LEIA-ME.md`) e senha de app do Gmail (INSTALACAO.md, Parte 4). Sem elas tudo funciona, e os envios por link ficam na fila.
+
 ## 5. Números até agora
 
 | | Quantidade |
 |---|---|
-| Erros e problemas corrigidos | 180 registrados (1 pendente: scripts do Windows, a validar na instalação) |
-| Testes do servidor | 139 (login, painel, clientes, pedidos, financeiro, usuários, auditoria, backup, LGPD, segurança, Sentry, unidades, produtos, cliente volta, recibos) |
+| Erros e problemas corrigidos | 191 registrados (1 pendente: scripts do Windows, a validar na instalação) |
+| Testes do servidor | 156 (login, painel, clientes, pedidos, financeiro, usuários, auditoria, backup, LGPD, segurança, Sentry, unidades, produtos, cliente volta, recibos, orçamentos, caixa na nuvem) |
 | Testes das telas | 105 testes × 2 aparelhos = 208 execuções (2 puladas de propósito) |
 | Cenários de protótipo | 8 (novo: internet caiu) |
 

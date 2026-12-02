@@ -67,6 +67,14 @@ describe('caixa na nuvem', () => {
     expect(t.store.size).toBe(0);
   });
 
+  it('LGPD: o CRM apaga um link na hora (só com a chave)', async () => {
+    const t = setup();
+    await t.put();
+    expect((await t.call('DELETE', `/o/${TOKEN}`, undefined, null)).status).toBe(401);
+    expect((await t.call('DELETE', `/o/${TOKEN}`)).status).toBe(200);
+    expect(t.store.size).toBe(0);
+  });
+
   it('limpeza diária apaga só o que venceu', async () => {
     const t = setup();
     await t.put();

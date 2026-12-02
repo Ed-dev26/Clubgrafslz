@@ -539,7 +539,7 @@ function Encarregado() {
   const [copied, setCopied] = useState(false);
   useEffect(() => { if (data) setF(data); }, [data]);
   const contato = data?.contato || '(contato)';
-  const aviso = `Aviso de privacidade da ClubGraf: usamos seu nome, telefone e, quando precisa, CPF/CNPJ só para fazer seu pedido, emitir recibo e falar com você sobre ele. Promoções só se você autorizar. Seus dados ficam guardados com segurança e não são vendidos nem passados para ninguém. Para ver, corrigir ou apagar seus dados, fale com ${data?.nome ?? 'a gráfica'}: ${contato}.`;
+  const aviso = `Aviso de privacidade da ClubGraf: usamos seu nome, telefone e, quando precisa, CPF/CNPJ só para fazer seu pedido, emitir recibo e falar com você sobre ele. Promoções só se você autorizar. Seus dados ficam guardados com segurança e não são vendidos nem passados para ninguém. Orçamentos e recibos enviados por link ficam 30 dias num armazenamento seguro na internet (com o CPF mascarado) e depois são apagados. Para ver, corrigir ou apagar seus dados, fale com ${data?.nome ?? 'a gráfica'}: ${contato}.`;
   async function save(e: FormEvent) {
     e.preventDefault();
     if (!f) return;

@@ -11,7 +11,7 @@ import { prisma } from './db.js';
 import { decrypt } from './crypto.js';
 import { docs, type QuoteData, type ReceiptData } from './docs.js';
 import { htmlToPdf } from './pdf.js';
-import { cloudReady, fetchOpened, linkFor, publishDoc, type DocKind } from './cloudbox.js';
+import { cloudReady, deleteDoc, fetchOpened, linkFor, publishDoc, type DocKind } from './cloudbox.js';
 import { mailReady, sendMail } from './mailer.js';
 
 const brl = (c: number) => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -116,6 +116,16 @@ export async function syncOpened(): Promise<number> {
   return n;
 }
 
+/** LGPD: apaga da caixa na nuvem os documentos de clientes anonimizados. Sem internet, tenta de novo depois. */
+export async function processPurges(): Promise<number> {
+  if (!cloudReady()) return 0;
+  let n = 0;
+  for (const p of await prisma.cloudPurge.findMany({ where: { done: null }, take: 200 })) {
+    if (await deleteDoc(p.key)) { await prisma.cloudPurge.update({ where: { key: p.key }, data: { done: new Date() } }); n++; }
+  }
+  return n;
+}
+
 /** Liga a fila no servidor (a cada 5 minutos). Não roda nos testes. */
 export function startOutbox(log: (msg: string) => void) {
   let busy = false;
@@ -125,6 +135,7 @@ export function startOutbox(log: (msg: string) => void) {
     try {
       const r = await processQueue();
       if (r.sent) log(`Fila de envios: ${r.sent} enviado(s), ${r.left} aguardando.`);
+      await processPurges();
       await syncOpened();
     } catch (e) {
       log(`Fila de envios: erro (${(e as Error).message}). Tento de novo em 5 minutos.`);

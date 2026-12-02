@@ -446,3 +446,12 @@ model QuoteSend {
   @@index([status])
   @@map("quote_sends")
 }
+
+/// LGPD: links da caixa na nuvem que precisam ser apagados (cliente anonimizado). "done" = já apagado lá.
+model CloudPurge {
+  key  String    @id
+  at   DateTime  @default(now())
+  done DateTime?
+
+  @@map("cloud_purges")
+}

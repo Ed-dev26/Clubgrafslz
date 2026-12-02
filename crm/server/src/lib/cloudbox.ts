@@ -45,3 +45,14 @@ export async function fetchOpened(tokens: { kind: DocKind; token: string }[]): P
     return {};
   }
 }
+
+/** Apaga um link da caixa (LGPD). true = apagado (ou já não existia). */
+export async function deleteDoc(key: string): Promise<boolean> {
+  if (!cloudReady()) return false;
+  try {
+    const r = await fetch(`${base()}/${key}`, { method: 'DELETE', headers: auth(), signal: AbortSignal.timeout(10_000) });
+    return r.ok;
+  } catch {
+    return false;
+  }
+}

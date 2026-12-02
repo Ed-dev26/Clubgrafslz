@@ -11,7 +11,7 @@ import { prisma } from '../src/lib/db.js';
 import { env } from '../src/env.js';
 import { hashPassword } from '../src/lib/password.js';
 import { setTransport } from '../src/lib/mailer.js';
-import { processQueue, syncOpened } from '../src/lib/outbox.js';
+import { processPurges, processQueue, syncOpened } from '../src/lib/outbox.js';
 import { docs } from '../src/lib/docs.js';
 import { startFakeCloud } from './helpers/nuvem.js';
 
@@ -169,6 +169,23 @@ describe('envio sem internet (caixa e Gmail não configurados)', () => {
       const after = (await call('at', 'GET', `/api/orders/${id}/quote`)).json();
       expect(after.sends.find((s: { link: string }) => s.link === link).openedAt).not.toBeNull();
     });
+
+    it('LGPD: cliente anonimizado tem os links apagados da nuvem', async () => {
+      const keys = [...cloud.store.keys()].filter((k) => k.startsWith('o/') && k.endsWith('page.html'));
+      expect(keys.length).toBeGreaterThan(0);
+      const c = await call('at', 'POST', '/api/customers', { type: 'PF', name: `Some Orc ${tag}`, phone: '98987770000', legalBasis: 'CONTRATO' });
+      const oid = (await prisma.order.create({ data: { customerId: c.json().id, totalCents: 1000, subtotalCents: 1000, items: { create: [{ productId: product, quantity: 1, unitPriceCents: 1000 }] } } })).id;
+      const sent = (await call('at', 'POST', `/api/orders/${oid}/quote/send`, { channel: 'whatsapp', settings: settings() })).json();
+      expect(sent.status).toBe('ENVIADO');
+      expect((await fetch(sent.link)).status).toBe(200);
+      const adm = await prisma.user.create({ data: { name: 'adm Orc', email: `adm-${tag}@orc.local`, role: 'ADMIN', passwordHash: await hashPassword(PASS), mustChangePassword: false } });
+      const lr = await app.inject({ method: 'POST', url: '/api/auth/login', remoteAddress: `10.10.3.${n}`, headers: { 'x-crm': '1' }, payload: { email: adm.email, password: PASS } });
+      const cookie = `crm_sessao=${lr.cookies.find((x) => x.name === 'crm_sessao')!.value}`;
+      expect((await app.inject({ method: 'POST', url: `/api/customers/${c.json().id}/anonymize`, headers: { cookie, 'x-crm': '1' } })).statusCode).toBe(200);
+      await processPurges();
+      expect((await fetch(sent.link)).status).toBe(404);
+      expect(await prisma.cloudPurge.count({ where: { done: null, key: { endsWith: sent.link.split('/').pop() } } })).toBe(0);
+    }, 60_000);
 
     it('envio na hora: WhatsApp com mensagem pronta e link', async () => {
       const x = (await call('at', 'POST', `/api/orders/${id}/quote/send`, { channel: 'whatsapp', settings: settings({ shippingCents: 2000 }) })).json();

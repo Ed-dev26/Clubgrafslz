@@ -25,7 +25,7 @@ Dados fiscais (pedidos e valores) são mantidos pelo prazo legal de 5 anos.
 ## Modelo de aviso de privacidade
 
 > **Como a ClubGraf usa seus dados**
-> Usamos seu nome, telefone, e-mail, CPF/CNPJ e endereço apenas para fazer, entregar e cobrar seu pedido e emitir recibos. Só enviamos promoções se você autorizar. Seus dados ficam protegidos no nosso sistema e não são vendidos nem repassados. Você pode pedir uma cópia, correção ou exclusão dos seus dados a qualquer momento pelo WhatsApp da loja ou pelo e-mail [contato]. Encarregado de dados: [nome].
+> Usamos seu nome, telefone, e-mail, CPF/CNPJ e endereço apenas para fazer, entregar e cobrar seu pedido e emitir recibos. Só enviamos promoções se você autorizar. Seus dados ficam protegidos no nosso sistema e não são vendidos nem repassados. Orçamentos e recibos enviados por link ficam 30 dias num armazenamento seguro na internet (com o CPF mascarado) e depois são apagados. Você pode pedir uma cópia, correção ou exclusão dos seus dados a qualquer momento pelo WhatsApp da loja ou pelo e-mail [contato]. Encarregado de dados: [nome].
 
 ## Roteiro de incidente (vazamento ou perda de dados)
 

@@ -19,6 +19,7 @@ import { productRoutes } from './routes/products.js';
 import { repurchaseRoutes } from './routes/repurchase.js';
 import { receiptRoutes } from './routes/receipts.js';
 import { quoteRoutes } from './routes/quotes.js';
+import { processPurges } from './lib/outbox.js';
 import { financeRoutes } from './routes/finance.js';
 import { dashboardRoutes } from './routes/dashboard.js';
 import { userRoutes } from './routes/users.js';
@@ -52,6 +53,11 @@ export async function buildApp(opts: FastifyServerOptions = {}) {
   await app.register(rateLimit, { max: 300, timeWindow: '1 minute' });
 
   registerAuthHooks(app);
+
+  // LGPD: depois de anonimizar um cliente, apaga já os documentos dele da caixa na nuvem (sem internet, a fila tenta depois).
+  app.addHook('onResponse', async (req, reply) => {
+    if (reply.statusCode === 200 && req.method === 'POST' && /\/(anonymize|anonimizar|concluir)$/.test(req.url.split('?')[0]!)) void processPurges().catch(() => undefined);
+  });
 
   // Erros: mensagem clara para o usuário e um código para achar o detalhe no log.
   app.setErrorHandler((err, req, reply) => {

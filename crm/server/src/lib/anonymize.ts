@@ -24,6 +24,14 @@ export async function anonymizeCustomer(tx: Tx, req: FastifyRequest | null, id: 
     },
   });
   await tx.lgpdRequest.updateMany({ where: { customerId: id }, data: { titular: name } });
+  // Orçamentos e recibos dele que ainda estão na caixa na nuvem: entram na lista para apagar já.
+  const now = new Date();
+  const [qv, rc] = await Promise.all([
+    tx.quoteVersion.findMany({ where: { order: { customerId: id }, expiresAt: { gt: now } }, select: { token: true } }),
+    tx.receipt.findMany({ where: { order: { customerId: id }, expiresAt: { gt: now } }, select: { token: true } }),
+  ]);
+  const keys = [...qv.map((v) => `o/${v.token}`), ...rc.map((r) => `r/${r.token}`)];
+  if (keys.length) await tx.cloudPurge.createMany({ data: keys.map((key) => ({ key })), skipDuplicates: true });
   const [{ n }] = await tx.$queryRaw<{ n: number }[]>`SELECT lgpd_redigir_auditoria(${id}) AS n`;
   // O novo registro não guarda o nome antigo: só o motivo e quantos registros antigos foram limpos.
   await audit(tx, req, 'lgpd_anonimizacao', 'customer', id, undefined, { motivo, registrosLimpos: n });
