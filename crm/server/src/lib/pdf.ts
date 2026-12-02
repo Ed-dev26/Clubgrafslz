@@ -54,7 +54,8 @@ async function render(html: string, timeoutMs: number): Promise<Buffer> {
       // Perfil separado: não mexe no Edge que a equipe usa.
       `--user-data-dir=${join(dir, 'perfil')}`,
       '--no-pdf-header-footer', `--print-to-pdf=${out}`,
-      ...(process.platform !== 'win32' && process.getuid?.() === 0 ? ['--no-sandbox'] : []),
+      // Linux só roda nos testes (CI bloqueia o sandbox do Chrome); o HTML é sempre nosso, nunca de fora.
+      ...(process.platform !== 'win32' ? ['--no-sandbox'] : []),
       pathToFileURL(src).href,
     ];
     await new Promise<void>((ok, fail) => {
