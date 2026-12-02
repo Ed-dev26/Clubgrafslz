@@ -24,7 +24,7 @@ interface Order {
   items: { quantity: number; unitPriceCents?: number; product: { name: string } }[];
 }
 type OrderDetail = Order & { history: { at: string; userName: string; from: string | null; to: string; note?: string | null }[] };
-interface Product { id: string; name: string; category: string; priceCents: number; leadDays: number }
+interface Product { id: string; name: string; category: string; priceCents: number | null; leadDays: number }
 
 const COLORS: Record<string, string> = { ORCAMENTO: '#6B7390', ARTE: '#7A5AF8', APROVACAO: '#F79009', PRODUCAO: '#1F4BFF', PRONTO: '#12B76A', ENTREGUE: '#0B1433', CANCELADO: '#F04438' };
 const startOfToday = () => new Date(new Date().toDateString());
@@ -393,7 +393,7 @@ function NewOrder({ onClose, onSaved }: { onClose: () => void; onSaved: (o: Orde
                 <option value="">Escolha...</option>
                 {byCategory.map(([cat, list]) => (
                   <optgroup key={cat} label={cat}>
-                    {list.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                    {list.map((p) => <option key={p.id} value={p.id} disabled={p.priceCents === null}>{p.name}{p.priceCents === null ? ' (sem preço)' : ''}</option>)}
                   </optgroup>
                 ))}
               </select>
@@ -403,7 +403,7 @@ function NewOrder({ onClose, onSaved }: { onClose: () => void; onSaved: (o: Orde
             {prod(it.productId) && (
               <div className="item-info">
                 <b>{prod(it.productId)!.name}</b>
-                <span className="num">{brl(prod(it.productId)!.priceCents)} cada · {brl(prod(it.productId)!.priceCents * it.quantity)}</span>
+                <span className="num">{brl(prod(it.productId)!.priceCents ?? 0)} cada · {brl((prod(it.productId)!.priceCents ?? 0) * it.quantity)}</span>
               </div>
             )}
           </div>

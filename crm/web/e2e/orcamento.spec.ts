@@ -12,6 +12,7 @@ const test = base.extend<{ semErrosJs: void }>({
 
 async function entrar(page: Page, quem: string, cenario = 'normal') {
   await page.addInitScript((c) => { try { localStorage.setItem('crm-mock-cenario', c); } catch { /* */ } }, cenario);
+  await page.addInitScript(() => { try { sessionStorage.setItem('crm-mock-precos-teste', JSON.stringify({ 'Banner em Lona com acabamento': [5990, 2400, 2, 'Lona fosca 440g com ilhós'] })); } catch { /* */ } });
   await page.goto('./');
   await page.getByRole('button', { name: quem, exact: true }).click();
   await page.locator('form').getByRole('button', { name: 'Entrar' }).click();
@@ -33,7 +34,7 @@ async function abrirOrcamento(page: Page, isMobile: boolean, cliente?: { novo: s
     await page.getByLabel('Cliente').fill('thiago nogueira');
     await page.getByRole('option', { name: 'Thiago Nogueira Lima' }).click();
   }
-  await page.locator('#ped-prod-0').selectOption({ label: 'Banner em Lona' });
+  await page.locator('#ped-prod-0').selectOption({ label: 'Banner em Lona com acabamento' });
   await page.getByLabel('Qtd.').fill('2');
   await page.getByRole('button', { name: 'Criar pedido' }).click();
   const aviso = page.getByText(/Pedido #\d+ criado como Orçamento\./);
@@ -54,7 +55,7 @@ test('prévia no modelo da ClubGraf com os dados do pedido e CPF mascarado', asy
   await expect(folha(page).getByText('Thiago Nogueira Lima')).toBeVisible();
   await expect(folha(page).getByText('***.982.247-**')).toBeVisible();
   await expect(folha(page).getByText('52998224725')).toHaveCount(0);
-  await expect(folha(page).getByText('Banner em Lona')).toBeVisible();
+  await expect(folha(page).getByText('Banner em Lona com acabamento')).toBeVisible();
   await expect(folha(page).locator('[data-q=total]')).toHaveText('R$ 119,80');
   await expect(page.getByTestId('orc-total')).toHaveText('R$ 119,80');
 });

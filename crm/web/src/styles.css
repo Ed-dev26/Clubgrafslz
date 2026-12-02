@@ -600,7 +600,8 @@ textarea.input { height: auto; padding-top: 10px; resize: vertical; font: inheri
 .chips-row button.on { background: var(--primary); border-color: var(--primary); color: #fff; }
 .products-table tr.off td { opacity: 0.6; }
 .products-table td:first-child { min-width: 220px; }
-.products-table .act-btns { display: flex; gap: 2px; justify-content: flex-end; }
+.products-table .act-btns { display: flex; gap: 6px; justify-content: flex-end; align-items: center; }
+.products-table tr.clickable { cursor: pointer; }
 .prod-margin { background: var(--card-2); border-radius: 10px; padding: 10px 12px; font-size: 13.5px; display: flex; gap: 6px; align-items: center; }
 .prod-margin.bad { background: rgba(240, 68, 56, 0.1); color: var(--danger); }
 .prod-history summary { cursor: pointer; font-weight: 600; }

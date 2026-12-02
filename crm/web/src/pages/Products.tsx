@@ -7,14 +7,16 @@ import { useAuth } from '../lib/auth';
 import { brl, dateTime } from '../lib/format';
 import { parseMoney } from '../lib/finance';
 import { Badge, ErrorBox, Loading, Modal, PageHead } from '../components/ui';
+import { PRODUCT_CATEGORIES } from '../lib/realProducts';
 
 interface Product {
   id: string; name: string; category: string; unit: string; description: string | null;
-  priceCents: number; costCents?: number; leadDays: number; active: boolean; usedIn: number; updatedAt: string;
-  priceHistory: { at: string; by: string; fromCents: number; toCents: number }[];
+  priceCents: number | null; costCents?: number | null; leadDays: number; active: boolean; usedIn: number; updatedAt: string;
+  priceHistory: { at: string; by: string; fromCents: number | null; toCents: number | null }[];
 }
 const UNITS: [string, string][] = [['UN', 'Unidade'], ['M²', 'Metro quadrado'], ['ML', 'Metro linear'], ['MIL', 'Milheiro'], ['CX', 'Caixa'], ['PCT', 'Pacote'], ['KIT', 'Kit'], ['HR', 'Hora']];
-const CATEGORIES = ['Camisas e Bonés', 'Impressão e Fotos', 'Cartão de Visita', 'Adesivos e Etiquetas', 'Banners e Placas', 'Blocos e Cardápios', 'Brindes', 'Serviços', 'Outros'];
+const CATEGORIES = PRODUCT_CATEGORIES;
+const brlN = (c: number | null) => (c === null ? '—' : brl(c));
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const margin = (p: number, c: number) => (p > 0 ? Math.round(((p - c) / p) * 100) : 0);
 const money = (c: number) => (c / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
@@ -32,16 +34,18 @@ export function Products() {
   const [busca, setBusca] = useState('');
   const [cat, setCat] = useState('');
   const [inativos, setInativos] = useState(false);
+  const [semPreco, setSemPreco] = useState(false);
   const [editing, setEditing] = useState<Product | 'new' | { copy: Product } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const edit = can('produtos:editar');
   const showCost = can('financeiro:ver');
 
-  const rows = useMemo(() => (data ?? []).filter((p) => (inativos || p.active) && (!cat || p.category === cat)
-    && (!busca.trim() || norm(`${p.name} ${p.category} ${p.description ?? ''}`).includes(norm(busca.trim())))), [data, busca, cat, inativos]);
+  const rows = useMemo(() => (data ?? []).filter((p) => (inativos || p.active) && (!cat || p.category === cat) && (!semPreco || p.priceCents === null)
+    && (!busca.trim() || norm(`${p.name} ${p.category} ${p.description ?? ''}`).includes(norm(busca.trim())))), [data, busca, cat, inativos, semPreco]);
   const cats = useMemo(() => [...new Set((data ?? []).filter((p) => inativos || p.active).map((p) => p.category))].sort(), [data, inativos]);
   const off = (data ?? []).filter((p) => !p.active).length;
-  const loss = (data ?? []).filter((p) => p.active && p.costCents !== undefined && p.costCents > p.priceCents);
+  const loss = (data ?? []).filter((p) => p.active && p.priceCents !== null && p.costCents != null && p.costCents > p.priceCents);
+  const noPrice = (data ?? []).filter((p) => p.active && p.priceCents === null).length;
 
   function saved(msg: string) { setEditing(null); setNotice(msg); reload(); }
 
@@ -58,6 +62,12 @@ export function Products() {
       {showCost && loss.length > 0 && (
         <div className="alert error" role="alert" style={{ marginBottom: 14, display: 'flex', gap: 8, alignItems: 'center' }}>
           <AlertTriangle size={16} /> {loss.length === 1 ? `${loss[0]!.name} está com preço abaixo do custo.` : `${loss.length} produtos estão com preço abaixo do custo.`}
+        </div>
+      )}
+      {noPrice > 0 && (
+        <div className="alert warn" role="status" style={{ marginBottom: 14 }}>
+          <span><b>{noPrice} {noPrice === 1 ? 'produto está' : 'produtos estão'} sem preço.</b> {edit ? 'Toque em Editar para preencher.' : 'Peça ao administrador para preencher.'} Sem preço, o produto não entra em pedido novo.</span>
+          <button className="btn sm" style={{ marginLeft: 'auto' }} aria-pressed={semPreco} onClick={() => setSemPreco((v) => !v)}>{semPreco ? 'Ver todos' : 'Ver só os sem preço'}</button>
         </div>
       )}
       {error && <ErrorBox message={error} onRetry={reload} />}
@@ -81,19 +91,19 @@ export function Products() {
                 <thead><tr><th>Produto</th><th>Categoria</th><th className="right">Preço</th>{showCost && <th className="right">Custo</th>}{showCost && <th>Margem</th>}<th className="right">Prazo</th>{edit && <th aria-label="Ações" />}</tr></thead>
                 <tbody>
                   {rows.map((p) => (
-                    <tr key={p.id} className={p.active ? '' : 'off'}>
+                    <tr key={p.id} className={`${p.active ? '' : 'off'}${edit ? ' clickable' : ''}`} onClick={edit ? (e) => { if (!(e.target as HTMLElement).closest('button')) setEditing(p); } : undefined}>
                       <td>
                         <div className="cell-main">{p.name} {!p.active && <Badge>Desativado</Badge>}</div>
                         {p.description && <div className="cell-sub">{p.description}</div>}
                       </td>
                       <td className="col-cat">{p.category}</td>
-                      <td className="right num"><b>{brl(p.priceCents)}</b><span className="cell-sub"> /{p.unit}</span></td>
-                      {showCost && <td className="right num col-cost">{brl(p.costCents ?? 0)}</td>}
-                      {showCost && <td className="col-margin"><MarginBadge price={p.priceCents} cost={p.costCents ?? 0} /></td>}
+                      <td className="right num">{p.priceCents === null ? <Badge tone="warn">Sem preço</Badge> : <><b>{brl(p.priceCents)}</b><span className="cell-sub"> /{p.unit}</span></>}</td>
+                      {showCost && <td className="right num col-cost">{brlN(p.costCents ?? null)}</td>}
+                      {showCost && <td className="col-margin">{p.priceCents !== null && p.costCents != null ? <MarginBadge price={p.priceCents} cost={p.costCents} /> : <span className="cell-sub">—</span>}</td>}
                       <td className="right num col-lead">{p.leadDays} {p.leadDays === 1 ? 'dia' : 'dias'}</td>
                       {edit && (
                         <td className="right col-act"><div className="act-btns">
-                          <button className="icon-btn" title="Editar" aria-label={`Editar ${p.name}`} onClick={() => setEditing(p)}><Pencil size={16} /></button>
+                          <button className="btn sm" aria-label={`Editar ${p.name}`} onClick={() => setEditing(p)}><Pencil size={14} /> Editar</button>
                           <button className="icon-btn" title="Duplicar" aria-label={`Duplicar ${p.name}`} onClick={() => setEditing({ copy: p })}><Copy size={16} /></button>
                         </div></td>
                       )}
@@ -122,22 +132,22 @@ function ProductForm({ product, showCost, onClose, onSaved }: { product: Product
   const isNew = !product?.id;
   const [f, setF] = useState({
     name: product?.name ?? '', category: product?.category ?? '', unit: product?.unit ?? 'UN', description: product?.description ?? '',
-    price: product ? money(product.priceCents) : '', cost: product?.costCents !== undefined ? money(product.costCents) : '', lead: String(product?.leadDays ?? 3),
+    price: product?.priceCents != null ? money(product.priceCents) : '', cost: product?.costCents != null ? money(product.costCents) : '', lead: String(product?.leadDays ?? 3),
   });
   const [touched, setTouched] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<'off' | 'on' | 'delete' | null>(null);
-  const price = parseMoney(f.price), cost = f.cost.trim() ? parseMoney(f.cost) : 0;
+  const price = f.price.trim() ? parseMoney(f.price) : null, cost = f.cost.trim() ? parseMoney(f.cost) : null;
   const problems: Record<string, string | null> = {
     name: f.name.trim().length < 3 ? 'Informe o nome (pelo menos 3 letras).' : null,
     category: !f.category ? 'Escolha a categoria.' : null,
-    price: !(price > 0) ? 'Informe o preço, ex.: 59,90' : null,
-    cost: Number.isNaN(cost) ? 'Custo inválido, ex.: 24,00' : null,
+    price: price !== null && !(price > 0) ? 'Preço inválido, ex.: 59,90' : null,
+    cost: cost !== null && Number.isNaN(cost) ? 'Custo inválido, ex.: 24,00' : null,
     lead: !/^\d{1,2}$/.test(f.lead) || Number(f.lead) > 60 ? 'De 0 a 60 dias.' : null,
   };
   const show = (k: string) => (touched ? problems[k] : null);
-  const priceChanged = product && !isNew && price > 0 && price !== product.priceCents;
+  const priceChanged = product && !isNew && product.priceCents !== null && price !== null && price > 0 && price !== product.priceCents;
 
   async function send(body: Record<string, unknown>, method: 'POST' | 'PUT') {
     setBusy(true); setErr(null);
@@ -146,7 +156,7 @@ function ProductForm({ product, showCost, onClose, onSaved }: { product: Product
       return true;
     } catch (e) { setErr((e as Error).message); return false; } finally { setBusy(false); }
   }
-  const payload = () => ({ name: f.name, category: f.category, unit: f.unit, description: f.description, priceCents: price, ...(showCost || isNew ? { costCents: cost } : { costCents: product?.costCents ?? 0 }), leadDays: Number(f.lead) });
+  const payload = () => ({ name: f.name, category: f.category, unit: f.unit, description: f.description, priceCents: price, ...(showCost || isNew ? { costCents: cost } : { costCents: product?.costCents ?? null }), leadDays: Number(f.lead) });
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -200,7 +210,8 @@ function ProductForm({ product, showCost, onClose, onSaved }: { product: Product
             </div>
           )}
         </div>
-        {showCost && price > 0 && !Number.isNaN(cost) && (
+        {price === null && <small className="cell-sub">Sem preço o produto fica cadastrado, mas não entra em pedido novo.</small>}
+        {showCost && price !== null && price > 0 && cost !== null && !Number.isNaN(cost) && (
           <div className={`prod-margin${cost > price ? ' bad' : ''}`} role="status">
             {cost > price ? <><AlertTriangle size={15} /> Preço abaixo do custo: cada venda dá {brl(cost - price)} de prejuízo.</>
               : <>Margem de <b>{margin(price, cost)}%</b> · lucro de {brl(price - cost)} por {f.unit}.</>}
@@ -221,7 +232,7 @@ function ProductForm({ product, showCost, onClose, onSaved }: { product: Product
         {!isNew && product!.priceHistory.length > 0 && (
           <details className="prod-history">
             <summary>Histórico de preço ({product!.priceHistory.length})</summary>
-            <ul>{[...product!.priceHistory].reverse().map((h, i) => <li key={i}>{brl(h.fromCents)} → <b>{brl(h.toCents)}</b> <span className="cell-sub">· {dateTime(h.at)} · {h.by}</span></li>)}</ul>
+            <ul>{[...product!.priceHistory].reverse().map((h, i) => <li key={i}>{brlN(h.fromCents)} → <b>{brlN(h.toCents)}</b> <span className="cell-sub">· {dateTime(h.at)} · {h.by}</span></li>)}</ul>
           </details>
         )}
         {err && <div className="alert error" role="alert">{err}</div>}

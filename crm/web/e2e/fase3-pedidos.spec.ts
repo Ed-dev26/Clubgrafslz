@@ -12,6 +12,7 @@ const test = base.extend<{ semErrosJs: void }>({
 
 async function abrirPedidos(page: Page, quem: string, cenario = 'normal') {
   await page.addInitScript((c) => { try { localStorage.setItem('crm-mock-cenario', c); } catch { /* */ } }, cenario);
+  await page.addInitScript(() => { try { sessionStorage.setItem('crm-mock-precos-teste', JSON.stringify({ 'Banner em Lona com acabamento': [5990, 2400, 2, 'Lona fosca 440g com ilhós'] })); } catch { /* */ } });
   await page.goto('./');
   await page.getByRole('button', { name: quem, exact: true }).click();
   await page.locator('form').getByRole('button', { name: 'Entrar' }).click();
@@ -31,7 +32,7 @@ test('cria pedido com cliente, produtos, prazo sugerido e desconto', async ({ pa
   await page.getByRole('button', { name: 'Novo pedido' }).click();
   await page.getByLabel('Cliente').fill('thiago nogueira');
   await page.getByRole('option', { name: 'Thiago Nogueira Lima' }).click();
-  await page.locator('#ped-prod-0').selectOption({ label: 'Banner em Lona' });
+  await page.locator('#ped-prod-0').selectOption({ label: 'Banner em Lona com acabamento' });
   await page.getByLabel('Qtd.').fill('2');
   await expect(page.getByText(/Sugerido pelo produto que demora mais \(2 dias\)/)).toBeVisible();
   await page.getByLabel('Desconto (R$)').fill('19,80');
@@ -50,7 +51,7 @@ test('desconto maior que o pedido é recusado', async ({ page }) => {
   await page.getByRole('button', { name: 'Novo pedido' }).click();
   await page.getByLabel('Cliente').fill('thiago');
   await page.getByRole('option', { name: 'Thiago Nogueira Lima' }).click();
-  await page.locator('#ped-prod-0').selectOption({ label: 'Banner em Lona' });
+  await page.locator('#ped-prod-0').selectOption({ label: 'Banner em Lona com acabamento' });
   await page.getByLabel('Desconto (R$)').fill('100');
   await page.getByLabel('Motivo do desconto').fill('teste');
   await page.getByRole('button', { name: 'Criar pedido' }).click();
@@ -127,7 +128,7 @@ test('sistema novo convida a criar o primeiro pedido', async ({ page }) => {
 test('cliente que falta: campo fica destacado e com aviso', async ({ page }) => {
   await abrirPedidos(page, 'Atendimento');
   await page.getByRole('button', { name: 'Novo pedido' }).click();
-  await page.locator('#ped-prod-0').selectOption({ label: 'Banner em Lona' });
+  await page.locator('#ped-prod-0').selectOption({ label: 'Banner em Lona com acabamento' });
   await page.getByRole('button', { name: 'Criar pedido' }).click();
   const campo = page.locator('#ped-cliente');
   await expect(campo).toHaveAttribute('aria-invalid', 'true');
@@ -140,7 +141,7 @@ test('cliente que falta: campo fica destacado e com aviso', async ({ page }) => 
 test('cadastro rápido de cliente dentro do pedido mantém o que já foi preenchido', async ({ page }) => {
   await abrirPedidos(page, 'Atendimento');
   await page.getByRole('button', { name: 'Novo pedido' }).click();
-  await page.locator('#ped-prod-0').selectOption({ label: 'Banner em Lona' });
+  await page.locator('#ped-prod-0').selectOption({ label: 'Banner em Lona com acabamento' });
   await page.getByLabel('Qtd.').fill('3');
   await page.getByLabel('Observações').fill('Entregar na loja');
   await page.locator('#ped-cliente').fill('Padaria Pão Quente');
@@ -164,7 +165,7 @@ test('cadastro rápido de cliente dentro do pedido mantém o que já foi preench
 test('nome do produto aparece inteiro, com preço, abaixo da escolha', async ({ page }) => {
   await abrirPedidos(page, 'Atendimento');
   await page.getByRole('button', { name: 'Novo pedido' }).click();
-  await page.locator('#ped-prod-0').selectOption({ index: 1 });
+  await page.locator('#ped-prod-0').selectOption({ label: 'Banner em Lona com acabamento' });
   const info = page.locator('.item-info').first();
   await expect(info).toBeVisible();
   const nome = await info.locator('b').innerText();

@@ -4,16 +4,17 @@ import type { Scenario } from './config';
 import { mockCustomerList } from './customers';
 import { allowedMoves, FLOW } from '../lib/orderFlow';
 import { productStore } from './products';
+import { REAL_PRODUCTS } from '../lib/realProducts';
 
-export const MOCK_PRODUCTS = [
-  ['Camiseta Personalizada', 'Camisas e Bonés', 4990, 2200, 5], ['Nome e Número em Camisa de Clube', 'Camisas e Bonés', 3500, 1200, 3],
-  ['Boné Personalizado', 'Camisas e Bonés', 3990, 1800, 5], ['Impressão de Fotos A4 até A1', 'Impressão e Fotos', 990, 300, 1],
-  ['Revelação de Fotografias (20 un.)', 'Impressão e Fotos', 2490, 900, 1], ['Cartão de Visita (500 un.)', 'Cartão de Visita', 6990, 2500, 3],
-  ['Cartão de Visita (1000 un.)', 'Cartão de Visita', 9990, 3600, 3], ['Adesivos Personalizados (100 un.)', 'Adesivos e Etiquetas', 3990, 1300, 3],
-  ['Etiquetas Escolares (cartela)', 'Adesivos e Etiquetas', 2490, 700, 2], ['Banner em Lona', 'Banners e Placas', 5990, 2400, 2],
-  ['Placa em PVC/ACM', 'Banners e Placas', 8990, 4000, 4], ['Panfletos e Folders (1000 un.)', 'Blocos e Cardápios', 14990, 6500, 4],
-  ['Cardápio (5 un.)', 'Blocos e Cardápios', 7990, 3000, 3], ['Agenda Capa Dura', 'Blocos e Cardápios', 6990, 3100, 7],
-].map(([name, category, priceCents, costCents, leadDays], i) => ({ id: `p${i + 1}`, name: name as string, category: category as string, priceCents: priceCents as number, costCents: costCents as number, leadDays: leadDays as number, active: true }));
+// Pedidos de exemplo usam os produtos reais da gráfica com preços inventados (só no histórico falso do protótipo).
+const SAMPLE: Record<string, [number, number, number]> = {
+  'Lonas e Banners': [6990, 2800, 2], 'Adesivos': [8990, 3200, 3], 'Placas e Displays': [12990, 5200, 4], 'Plotagem e Impressão': [990, 300, 1],
+  'Blocos, Agendas e Cadernos': [4990, 2000, 5], 'Camisas e Bonés': [4590, 2100, 5], 'Brindes': [2990, 1200, 4], 'Cartões e Panfletos': [11990, 4800, 3],
+};
+export const MOCK_PRODUCTS = REAL_PRODUCTS.map((p, i) => {
+  const [price, cost, lead] = SAMPLE[p.category] ?? [5000, 2000, 3];
+  return { id: `p${i + 1}`, name: p.name, category: p.category, priceCents: price + (i % 5) * 500, costCents: cost, leadDays: lead, active: true };
+});
 
 const LABEL: Record<string, string> = { ORCAMENTO: 'Orçamento', ARTE: 'Arte', APROVACAO: 'Aprovação', PRODUCAO: 'Produção', PRONTO: 'Pronto', ENTREGUE: 'Entregue', CANCELADO: 'Cancelado' };
 
@@ -112,6 +113,7 @@ export function ordersApi(route: string, method: string, query: URLSearchParams,
     const items: Item[] = raw.map((i) => {
       const p = productStore().find((x) => x.id === i.productId && x.active);
       if (!p) throw new ApiError(400, 'Produto inválido ou inativo.');
+      if (p.priceCents === null) throw new ApiError(400, `${p.name} ainda não tem preço. Cadastre o preço em Produtos.`);
       if (!Number.isInteger(i.quantity) || i.quantity < 1) throw new ApiError(400, 'Quantidade precisa ser 1 ou mais.');
       return { productId: p.id, quantity: i.quantity, unitPriceCents: p.priceCents, product: { name: p.name } };
     });

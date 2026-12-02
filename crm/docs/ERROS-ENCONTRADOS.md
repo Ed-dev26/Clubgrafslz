@@ -274,3 +274,13 @@ Testes automáticos: 13 testes no servidor (`server/test/fase6.test.ts`), inclui
 | 143 | Achado pelos testes: o filtro de categoria e o campo Categoria do formulário tinham o mesmo nome para o leitor de tela. | O filtro se chama "Filtrar por categoria". |
 | 144 | Mudar um preço não deixava rastro e não ficava claro se mudava pedidos antigos. | Histórico de preço no produto (quem, quando, de quanto para quanto) e aviso de que pedidos antigos continuam com o preço antigo. |
 | 145 | Preço abaixo do custo passava sem aviso. | Aviso no formulário com o prejuízo por unidade e alerta vermelho na lista. |
+
+## Produtos reais da ClubGraf (protótipo)
+
+| # | O que estava errado | Como ficou |
+|---|---|---|
+| 146 | (Achado pelo Edvan.) A tela mostrava 14 produtos fictícios; ele perguntou se iam aparecer na instalação. | Os fictícios saíram. Ficaram só os 46 produtos reais que ele mandou. A instalação real começa vazia e recebe só essa lista. |
+| 147 | (Pedido do Edvan.) Para editar, era preciso achar o ícone pequeno do lápis. | Cada produto tem um botão "Editar" visível, e tocar na linha também abre a edição. |
+| 148 | A lista real veio sem preço, e um produto sem preço entraria no pedido como R$ 0,00. | Preço e custo podem ficar em branco. O produto aparece com "Sem preço", há um aviso com o total de produtos sem preço e um botão "Ver só os sem preço". No pedido novo ele aparece desligado, com "(sem preço)", e o sistema recusa se alguém tentar. |
+| 149 | Achado pelos testes: o teste de pedido escolhia "o primeiro produto da lista", que agora pode estar sem preço. | Os testes escolhem um produto pelo nome, com preço preenchido. |
+| 150 | Achado pelos testes: buscar "bone" trazia também todos os produtos da categoria "Camisas e Bonés". | Está certo (a busca olha também a categoria); o teste foi ajustado para buscar "boné truck". |
