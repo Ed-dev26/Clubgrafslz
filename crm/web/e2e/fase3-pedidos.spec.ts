@@ -181,3 +181,29 @@ test('administrador também tem o cadastro rápido', async ({ page }) => {
   await page.getByRole('button', { name: 'Novo pedido' }).click();
   await expect(page.getByRole('button', { name: 'Cadastrar cliente novo' })).toBeVisible();
 });
+
+test('quantidade: apagar o 1 e digitar outro número troca de verdade (não vira 12)', async ({ page }) => {
+  await abrirPedidos(page, 'Atendimento');
+  await page.getByRole('button', { name: 'Novo pedido' }).click();
+  await page.locator('#ped-prod-0').selectOption({ label: 'Banner em Lona com acabamento' });
+  const qtd = page.getByLabel('Qtd.');
+  // Como no celular: toca no fim do campo, apaga e digita.
+  await qtd.click();
+  await page.keyboard.press('End');
+  await page.keyboard.press('Backspace');
+  await expect(qtd).toHaveValue('');
+  await page.keyboard.type('2');
+  await expect(qtd).toHaveValue('2');
+  // Tocar de novo seleciona o número: digitar troca de uma vez.
+  await page.getByLabel('Desconto (R$)').click();
+  await qtd.click();
+  await page.keyboard.type('3');
+  await expect(qtd).toHaveValue('3');
+  await expect(page.locator('.modal')).toContainText('R$ 179,70');
+  // Letras não entram; vazio ao sair volta para 1.
+  await page.keyboard.press('Backspace');
+  await page.keyboard.type('a');
+  await expect(qtd).toHaveValue('');
+  await page.getByLabel('Desconto (R$)').click();
+  await expect(qtd).toHaveValue('1');
+});

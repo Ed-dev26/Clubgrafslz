@@ -336,6 +336,7 @@ export function NewOrder({ onClose, onSaved, initial }: { onClose: () => void; o
   const problems: string[] = [];
   if (!customer) problems.push('Escolha o cliente.');
   if (!items.some((i) => i.productId)) problems.push('Adicione pelo menos um produto.');
+  if (items.some((i) => i.productId && !i.quantity)) problems.push('Informe a quantidade de cada produto.');
   if (discountCents < 0 || discountCents > subtotal) problems.push('O desconto não pode ser maior que o valor do pedido.');
   if (discountCents > 0 && !discountReason.trim()) problems.push('Informe o motivo do desconto.');
   if (dueValue && dueValue < today) problems.push('O prazo não pode ser uma data que já passou.');
@@ -464,7 +465,11 @@ export function NewOrder({ onClose, onSaved, initial }: { onClose: () => void; o
                 </small>
               )}
             </div>
-            <div className="field"><label htmlFor={`ped-qtd-${i}`}>Qtd.</label><input id={`ped-qtd-${i}`} className="input num" type="number" min={1} max={100000} value={it.quantity} onChange={(e) => setItems((s) => s.map((x, j) => (j === i ? { ...x, quantity: Math.max(1, Math.floor(Number(e.target.value) || 1)) } : x)))} /></div>
+            <div className="field"><label htmlFor={`ped-qtd-${i}`}>Qtd.</label><input id={`ped-qtd-${i}`} className="input num" inputMode="numeric" enterKeyHint="done" autoComplete="off"
+              // O campo pode ficar vazio enquanto digita (0 = vazio); ao sair dele, vazio volta para 1. Tocar seleciona o número para trocar de uma vez.
+              value={it.quantity || ''} onFocus={(e) => e.currentTarget.select()}
+              onChange={(e) => { const q = Math.min(100000, Number(e.target.value.replace(/\D/g, '').slice(0, 6)) || 0); setItems((s) => s.map((x, j) => (j === i ? { ...x, quantity: q } : x))); }}
+              onBlur={() => setItems((s) => s.map((x, j) => (j === i && !x.quantity ? { ...x, quantity: 1 } : x)))} /></div>
             <button type="button" className="icon-btn" disabled={items.length === 1} onClick={() => setItems((s) => s.filter((_, j) => j !== i))} aria-label={`Remover item ${i + 1}`}><Trash2 size={16} /></button>
             {prod(it.productId) && (
               <div className="item-info">
