@@ -35,6 +35,8 @@ function generate(scenario: Scenario): MockEntry[] {
   // Receitas que vêm dos pedidos: entregue = pago; em andamento = sinal de 50% pago + restante a receber no prazo.
   for (const o of mockOrderList(scenario)) {
     if (o.status === 'CANCELADO' || o.status === 'ORCAMENTO') continue;
+    // Pedido criado na tela (id com data e hora) não ganha pagamento inventado: quem dá baixa é a pessoa.
+    if (/^o\d{10,}$/.test(o.id)) continue;
     const created = ymdOf(o.createdAt);
     const base = { customer: { name: o.customer.name }, order: { id: o.id, number: o.number } };
     if (o.status === 'ENTREGUE' && r() < 0.6) {
@@ -227,4 +229,29 @@ export function financeApi(route: string, method: string, q: URLSearchParams, bo
     return c;
   }
   throw new ApiError(404, 'Esta parte ainda não existe no protótipo.');
+}
+
+/** Recebimentos já pagos de um pedido (sem os estornados). Usado pelo recibo. */
+export function orderPaidEntries(scenario: Scenario, orderId: string) {
+  return load(scenario).filter((e) => e.kind === 'RECEITA' && e.order?.id === orderId && e.status === 'PAGO' && !e.reversedBy && !e.reversalOfId)
+    .sort((a, b) => (a.paidAt ?? '').localeCompare(b.paidAt ?? '') || a.id.localeCompare(b.id, undefined, { numeric: true }));
+}
+
+/** Dá baixa no que falta do pedido: paga os lançamentos pendentes dele e, se ainda faltar, lança a diferença. */
+export function receiveOrderRest(scenario: Scenario, order: { id: string; number: number; customer: { name: string }; totalCents: number }, method: string, userName: string) {
+  if (!(METHODS as readonly string[]).includes(method)) throw new ApiError(400, 'Informe a forma de pagamento.');
+  const list = load(scenario);
+  const today = todayYmd();
+  const mine = list.filter((e) => e.kind === 'RECEITA' && e.order?.id === order.id && !e.reversedBy && !e.reversalOfId);
+  for (const e of mine) if (e.status === 'PENDENTE') { e.status = 'PAGO'; e.method = method; e.paidAt = today; }
+  const paid = mine.filter((e) => e.status === 'PAGO').reduce((s, e) => s + e.amountCents, 0);
+  const rest = order.totalCents - paid;
+  if (rest > 0) {
+    list.push({
+      id: `f${Date.now()}`, kind: 'RECEITA', status: 'PAGO', description: paid ? `Restante pedido #${order.number}` : `Pedido #${order.number}`, category: 'Vendas',
+      amountCents: rest, method, dueDate: today, paidAt: today, customer: { name: order.customer.name }, order: { id: order.id, number: order.number },
+      reversalOfId: null, reversalNote: null, reversedBy: null, createdByName: userName, createdAt: new Date().toISOString(),
+    });
+  }
+  save(scenario, list);
 }

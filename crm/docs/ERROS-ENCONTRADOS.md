@@ -287,3 +287,13 @@ Testes automáticos: 13 testes no servidor (`server/test/fase6.test.ts`), inclui
 | 151 | (Achado pelo Edvan.) No pedido novo, a lista de produtos abria só com os nomes das categorias e nenhum produto para escolher. Os 46 estão sem preço, e no celular as opções desligadas somem. | A lista mostra só os produtos com preço. Um aviso explica quantos ficaram de fora e leva para Produtos. Se nenhum tem preço, o aviso fica vermelho e diz "Nenhum produto tem preço ainda". |
 | 152 | No celular, a tela Produtos escondia a categoria de cada item; depois de filtrar, não dava para conferir. | A categoria aparece embaixo do nome, em letra menor. |
 | 153 | (Achado pelo Edvan.) Com preço em só 1 produto, a lista do pedido mostrava só esse item e parecia defeito. O aviso ficava no alto do formulário, fora da vista no celular. | A própria lista avisa: "Escolha (só os com preço)" no topo e "45 sem preço não aparecem. Preencha em Produtos." no fim. Embaixo do campo aparece "Só 1 produto tem preço. Os outros 45 estão escondidos...". |
+
+## Recibo de pagamento (protótipo)
+
+| # | O que estava errado | Como ficou |
+|---|---|---|
+| 154 | (Pedido do Edvan.) Não existia recibo de pagamento: depois de entregar o pedido não havia comprovante para o cliente. | Botão "Recibo" no pedido Entregue. O recibo sai no visual da ClubGraf, com número próprio (0001, 0002...), valor por extenso, itens, pagamentos do Financeiro e selo "Pedido quitado" ou "Pagamento parcial". Envio por WhatsApp e e-mail (link de 30 dias) e Imprimir/PDF. |
+| 155 | Achado na prévia: um pedido criado na tela e levado a Entregue ganhava pagamentos inventados pelo protótipo do Financeiro. | Só os pedidos de exemplo têm pagamentos prontos. Pedido novo só tem o que alguém lançou. |
+| 156 | Recibo sem pagamento lançado sairia com R$ 0,00. | Sem pagamento, não sai recibo: aparece o aviso e, para quem é do Financeiro ou Administrador, o botão "Registrar" que dá baixa no Financeiro na hora. O Atendimento vê o aviso para pedir a baixa. |
+| 157 | Se um pagamento mudasse depois de emitido, o recibo antigo ficaria com o valor errado. | Pagamentos mudaram: o próximo recibo ganha número novo e diz "substitui o recibo nº ...". Reabrir sem mudança não gasta número. |
+| 158 | Achado na prévia: o campo da forma de pagamento ficava espremido ao lado do botão. | A forma fica numa linha e o botão ao lado, com o texto em cima. |

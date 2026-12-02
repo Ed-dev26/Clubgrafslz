@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertTriangle, ArrowLeft, ArrowRight, Ban, ChevronRight, ClipboardList, FileText, Plus, Search, Trash2, UserPlus, X } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, ArrowRight, Ban, ChevronRight, ClipboardList, FileText, Plus, ReceiptText, Search, Trash2, UserPlus, X } from 'lucide-react';
 import { maskPhone, onlyDigits, phoneProblem } from '../lib/documents';
 import { api } from '../lib/api';
 import { useApi } from '../lib/useApi';
@@ -9,6 +9,7 @@ import { brl, date, dateTime, STATUS_LABEL } from '../lib/format';
 import { allowedMoves, FLOW, isBack } from '../lib/orderFlow';
 import { Badge, ErrorBox, Loading, Modal, PageHead } from '../components/ui';
 import { QuoteView } from './QuoteView';
+import { ReceiptView } from './ReceiptView';
 
 interface Order {
   id: string;
@@ -145,6 +146,7 @@ function OrderView({ id, showMoney, onClose, onChanged }: { id: string; showMone
   const { me, can } = useAuth();
   const { data, error, reload } = useApi<OrderDetail>(`/api/orders/${id}`);
   const [quote, setQuote] = useState(false);
+  const [receipt, setReceipt] = useState(false);
   const [pending, setPending] = useState<string | null>(null); // etapa que precisa de motivo
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
@@ -176,9 +178,14 @@ function OrderView({ id, showMoney, onClose, onChanged }: { id: string; showMone
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
             <span className="stage-pill" style={{ background: COLORS[data.status] }}>{STATUS_LABEL[data.status]}</span>
             {isLate(data) && <Badge tone="bad">Atrasado</Badge>}
-            {can('pedidos:editar') && data.status !== 'CANCELADO' && (
-              <button className="btn sm" style={{ marginLeft: 'auto' }} onClick={() => setQuote(true)}><FileText size={15} /> Orçamento</button>
-            )}
+            <span style={{ marginLeft: 'auto', display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              {can('pedidos:editar') && data.status !== 'CANCELADO' && (
+                <button className="btn sm" onClick={() => setQuote(true)}><FileText size={15} /> Orçamento</button>
+              )}
+              {can('recibos:emitir') && data.status === 'ENTREGUE' && (
+                <button className="btn sm primary" onClick={() => setReceipt(true)}><ReceiptText size={15} /> Recibo</button>
+              )}
+            </span>
           </div>
           <div className="detail-grid">
             <div><div className="cell-sub">Cliente</div><div><b>{data.customer.name}</b></div></div>
@@ -245,6 +252,7 @@ function OrderView({ id, showMoney, onClose, onChanged }: { id: string; showMone
         </div>
       )}
       {quote && <QuoteView orderId={id} onClose={() => setQuote(false)} />}
+      {receipt && <ReceiptView orderId={id} onClose={() => setReceipt(false)} />}
     </Modal>
   );
 }

@@ -27,6 +27,7 @@ const MATRIX: [string, string[]][] = [
   ['Criar pedidos e dar desconto', ['ADMIN', 'ATENDIMENTO']],
   ['Ver a tabela de preços (produtos)', ['ADMIN', 'FINANCEIRO', 'ATENDIMENTO']],
   ['Cadastrar e alterar produtos e preços', ['ADMIN']],
+  ['Emitir recibo de pagamento (pedido entregue)', ['ADMIN', 'FINANCEIRO', 'ATENDIMENTO']],
   ['Mover pedido na produção', ['ADMIN', 'ATENDIMENTO', 'PRODUCAO']],
   ['Lançar, dar baixa e estornar no financeiro', ['ADMIN', 'FINANCEIRO']],
   ['Gerenciar usuários e ver a auditoria', ['ADMIN']],

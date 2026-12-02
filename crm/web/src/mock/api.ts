@@ -11,6 +11,7 @@ import { financeApi } from './finance';
 import { adminApi } from './admin';
 import { systemApi } from './system';
 import { quotesApi } from './quotes';
+import { receiptsApi } from './receipts';
 import { productsApi } from './products';
 
 const PASSWORD = 'Demo2026clubgraf';
@@ -23,9 +24,9 @@ const USERS = [
 ] as const;
 
 const PERMS: Record<string, string[]> = {
-  ADMIN: ['dashboard:ver', 'dashboard:financeiro', 'clientes:ver', 'clientes:editar', 'clientes:dados_completos', 'clientes:lgpd', 'pedidos:ver', 'pedidos:editar', 'produtos:ver', 'produtos:editar', 'financeiro:ver', 'financeiro:editar', 'financeiro:estornar', 'usuarios:gerenciar', 'auditoria:ver', 'sistema:backup'],
-  FINANCEIRO: ['dashboard:ver', 'dashboard:financeiro', 'clientes:ver', 'clientes:editar', 'clientes:dados_completos', 'pedidos:ver', 'produtos:ver', 'financeiro:ver', 'financeiro:editar', 'financeiro:estornar'],
-  ATENDIMENTO: ['dashboard:ver', 'clientes:ver', 'clientes:editar', 'clientes:dados_completos', 'pedidos:ver', 'pedidos:editar', 'produtos:ver'],
+  ADMIN: ['dashboard:ver', 'dashboard:financeiro', 'clientes:ver', 'clientes:editar', 'clientes:dados_completos', 'clientes:lgpd', 'pedidos:ver', 'pedidos:editar', 'produtos:ver', 'produtos:editar', 'recibos:emitir', 'financeiro:ver', 'financeiro:editar', 'financeiro:estornar', 'usuarios:gerenciar', 'auditoria:ver', 'sistema:backup'],
+  FINANCEIRO: ['dashboard:ver', 'dashboard:financeiro', 'clientes:ver', 'clientes:editar', 'clientes:dados_completos', 'pedidos:ver', 'produtos:ver', 'recibos:emitir', 'financeiro:ver', 'financeiro:editar', 'financeiro:estornar'],
+  ATENDIMENTO: ['dashboard:ver', 'clientes:ver', 'clientes:editar', 'clientes:dados_completos', 'pedidos:ver', 'pedidos:editar', 'produtos:ver', 'recibos:emitir'],
   PRODUCAO: ['dashboard:ver', 'pedidos:ver'],
 };
 
@@ -107,6 +108,9 @@ export async function mockApi<T>(path: string, opts: { method?: string; body?: u
   }
   if (/^\/api\/orders\/[^/]+\/quote/.test(route)) {
     return quotesApi(route, method, (opts.body ?? {}) as Record<string, unknown>, scenario, [...PERMS[me.role]!], me.name) as T;
+  }
+  if (/^\/api\/orders\/[^/]+\/receipt/.test(route)) {
+    return receiptsApi(route, method, (opts.body ?? {}) as Record<string, unknown>, scenario, [...PERMS[me.role]!], me.name) as T;
   }
   if (route.startsWith('/api/products')) {
     return productsApi(route, method, new URLSearchParams(path.split('?')[1] ?? ''), opts.body as never ?? {}, scenario, [...PERMS[me.role]!], me.name) as T;
