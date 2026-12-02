@@ -58,3 +58,28 @@ export async function downloadFile(path: string, fallbackName: string) {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
   return name;
 }
+
+/** Baixa um PDF do servidor (orçamento, recibo) e abre no visualizador do navegador, onde dá para imprimir ou salvar. */
+export async function openPdf(path: string, body?: unknown): Promise<void> {
+  // Abre a aba antes (no clique), senão o navegador bloqueia a janela nova.
+  const tab = window.open('', '_blank');
+  let res: Response;
+  try {
+    res = await fetch(path, {
+      method: body === undefined ? 'GET' : 'POST', credentials: 'same-origin',
+      headers: { 'x-crm': '1', ...(body !== undefined ? { 'content-type': 'application/json' } : {}) },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+  } catch {
+    tab?.close();
+    throw new ApiError(0, 'Sem conexão com o servidor do CRM. Verifique se o PC servidor está ligado e na rede.');
+  }
+  if (!res.ok) {
+    tab?.close();
+    const data = await res.json().catch(() => ({}));
+    throw new ApiError(res.status, data.erro ?? 'Não consegui gerar o PDF.');
+  }
+  const url = URL.createObjectURL(await res.blob());
+  if (tab) tab.location.href = url; else window.location.href = url;
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}

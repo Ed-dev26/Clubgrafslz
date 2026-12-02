@@ -1,7 +1,8 @@
 /** Recibo de pagamento do pedido entregue: prévia no visual da ClubGraf, imprimir/PDF e envio por link (WhatsApp e e-mail). */
 import { useMemo, useRef, useState } from 'react';
 import { CheckCircle2, Clock, Copy, ExternalLink, Eye, FileText, HandCoins, Mail, MessageCircle, Printer, WifiOff } from 'lucide-react';
-import { api } from '../lib/api';
+import { api, openPdf } from '../lib/api';
+import { IS_MOCK } from '../mock/config';
 import { useApi } from '../lib/useApi';
 import { dateTime } from '../lib/format';
 import { METHODS } from '../lib/finance';
@@ -57,7 +58,12 @@ export function ReceiptView({ orderId, onClose }: { orderId: string; onClose: ()
     } catch (e) { setMsg({ tone: 'error', text: (e as Error).message }); } finally { setBusy(null); }
   }
 
-  function print() {
+  async function print() {
+    // CRM instalado: PDF pronto, feito pelo PC servidor (igual ao que o cliente recebe).
+    if (!IS_MOCK) {
+      try { await openPdf(`/api/orders/${orderId}/receipt/pdf`); } catch (e) { setMsg({ tone: 'error', text: (e as Error).message }); }
+      return;
+    }
     const w = frame.current?.contentWindow;
     try { if (!w) throw new Error(); w.focus(); w.print(); } catch { setMsg({ tone: 'warn', text: 'Este navegador bloqueou a impressão aqui. No CRM instalado, o botão baixa o PDF pronto.' }); }
   }

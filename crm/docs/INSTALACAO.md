@@ -56,6 +56,17 @@ São 3 computadores. Um deles vira o **PC servidor** (guarda os dados). Escolha 
 
 Em **Usuários**, crie um login para cada pessoa com o perfil certo. O sistema mostra uma senha provisória: entregue pessoalmente. No primeiro acesso a pessoa cria a própria senha.
 
+## Parte 4: Links e e-mail para o cliente (orçamento e recibo)
+
+Sem esta parte o CRM funciona normal: o PDF sai pelo botão "Imprimir / PDF" (feito pelo Microsoft Edge do PC servidor) e os envios por link ficam "na fila".
+
+1. **Caixa na nuvem (link do WhatsApp):** siga `crm/nuvem/LEIA-ME.md` (conta grátis da Cloudflare, uns 15 minutos).
+2. **E-mail pelo Gmail da gráfica:**
+   - Na conta Google da gráfica, ative a verificação em duas etapas.
+   - Abra https://myaccount.google.com/apppasswords, crie uma senha de app chamada "CRM ClubGraf" e copie a senha.
+   - No arquivo `crm\server\.env`, preencha `GMAIL_USER="clubgrafslz@gmail.com"` e `GMAIL_APP_PASSWORD="a senha de app"`.
+3. Reinicie o CRM. Os envios que estavam na fila saem sozinhos em até 5 minutos.
+
 ## Dia a dia
 
 - O CRM liga sozinho com o PC servidor. Se o PC servidor estiver desligado, os outros não acessam.

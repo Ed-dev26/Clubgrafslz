@@ -18,6 +18,7 @@ import { orderRoutes } from './routes/orders.js';
 import { productRoutes } from './routes/products.js';
 import { repurchaseRoutes } from './routes/repurchase.js';
 import { receiptRoutes } from './routes/receipts.js';
+import { quoteRoutes } from './routes/quotes.js';
 import { financeRoutes } from './routes/finance.js';
 import { dashboardRoutes } from './routes/dashboard.js';
 import { userRoutes } from './routes/users.js';
@@ -77,6 +78,7 @@ export async function buildApp(opts: FastifyServerOptions = {}) {
   await app.register(productRoutes);
   await app.register(repurchaseRoutes);
   await app.register(receiptRoutes);
+  await app.register(quoteRoutes);
   await app.register(financeRoutes);
   await app.register(dashboardRoutes);
   await app.register(userRoutes);

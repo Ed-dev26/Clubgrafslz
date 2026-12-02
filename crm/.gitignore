@@ -7,3 +7,4 @@ logs/
 dist-mock/
 web/e2e-relatorio/
 web/test-results/
+server/generated/

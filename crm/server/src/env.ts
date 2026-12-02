@@ -25,6 +25,11 @@ const schema = z.object({
   // Caixa na nuvem (links de orçamento e recibo para o cliente). Vazias = envios ficam na fila.
   CLOUD_BOX_URL: z.string().url('CLOUD_BOX_URL precisa ser um endereço https://').optional().or(z.literal('')).default(''),
   CLOUD_BOX_KEY: z.string().optional().default(''),
+  // Navegador para gerar PDF. Vazio = acha o Microsoft Edge sozinho.
+  PDF_BROWSER: z.string().optional().default(''),
+  // E-mail pelo Gmail da gráfica (senha de app, não a senha normal). Vazias = envio por e-mail fica na fila.
+  GMAIL_USER: z.string().optional().default(''),
+  GMAIL_APP_PASSWORD: z.string().optional().default(''),
 });
 
 const parsed = schema.safeParse(process.env);

@@ -1,0 +1,13 @@
+# Caixa na nuvem da ClubGraf (Cloudflare Workers + R2, plano grátis).
+# Passo a passo em LEIA-ME.md. A chave (CHAVE) é um segredo: `npx wrangler secret put CHAVE`.
+name = "clubgraf-caixa"
+main = "src/caixa.ts"
+compatibility_date = "2026-11-01"
+
+[[r2_buckets]]
+binding = "CAIXA"
+bucket_name = "clubgraf-caixa"
+
+# Limpeza diária às 3h (horário de São Luís = 6h UTC).
+[triggers]
+crons = ["0 6 * * *"]

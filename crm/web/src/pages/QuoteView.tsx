@@ -2,7 +2,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ScaledSheet } from '../lib/quote/ScaledSheet';
 import { CheckCircle2, Clock, Copy, ExternalLink, Eye, FileText, Mail, MessageCircle, Printer, WifiOff } from 'lucide-react';
-import { api } from '../lib/api';
+import { api, openPdf } from '../lib/api';
+import { IS_MOCK } from '../mock/config';
 import { useApi } from '../lib/useApi';
 import { dateTime, date } from '../lib/format';
 import { ErrorBox, Loading, Modal } from '../components/ui';
@@ -70,7 +71,14 @@ export function QuoteView({ orderId, onClose }: { orderId: string; onClose: () =
     }
   }
 
-  function print() {
+  async function print() {
+    // CRM instalado: PDF pronto, feito pelo PC servidor (igual ao que o cliente recebe).
+    if (!IS_MOCK) {
+      if (!settings) return;
+      setBusy('pdf'); setMsg(null);
+      try { await openPdf(`/api/orders/${orderId}/quote/pdf`, { settings }); } catch (e) { setMsg({ tone: 'error', text: (e as Error).message }); } finally { setBusy(null); }
+      return;
+    }
     const w = frame.current?.contentWindow;
     try {
       if (!w) throw new Error();

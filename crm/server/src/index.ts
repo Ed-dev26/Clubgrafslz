@@ -4,6 +4,7 @@ import { env, isProd } from './env.js';
 import { buildApp } from './app.js';
 import { prisma } from './lib/db.js';
 import { iniciarSentry, encerrarSentry } from './lib/sentry.js';
+import { startOutbox } from './lib/outbox.js';
 
 iniciarSentry();
 
@@ -18,7 +19,11 @@ const app = await buildApp({
   },
 });
 
+// Envios na fila (sem internet) e "cliente abriu": a cada 5 minutos.
+const outbox = startOutbox((m) => app.log.info(m));
+
 const shutdown = async () => {
+  clearInterval(outbox);
   await app.close();
   await prisma.$disconnect();
   await encerrarSentry();

@@ -5,13 +5,12 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { randomBytes } from 'node:crypto';
-import { createServer, type Server } from 'node:http';
-import type { AddressInfo } from 'node:net';
 import type { FastifyInstance } from 'fastify';
 import { buildApp } from '../src/app.js';
 import { prisma } from '../src/lib/db.js';
 import { env } from '../src/env.js';
 import { hashPassword } from '../src/lib/password.js';
+import { startFakeCloud } from './helpers/nuvem.js';
 
 type Who = 'fin' | 'at' | 'prod';
 let app: FastifyInstance;
@@ -44,7 +43,8 @@ function cpf() {
   return d.join('');
 }
 const CPF = cpf();
-const CPF_FMT = CPF.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, '$1.$2.$3-$4');
+// No recibo o CPF sai mascarado (o PDF pode ir para a nuvem), igual ao orçamento.
+const CPF_FMT = `***.${CPF.slice(3, 6)}.${CPF.slice(6, 9)}-**`;
 const receipt = (who: Who, id: string) => call(who, 'GET', `/api/orders/${id}/receipt`);
 
 beforeAll(async () => {
@@ -173,31 +173,31 @@ describe('enviar recibo', () => {
     expect((await call('at', 'POST', `/api/orders/${id}/receipt/send`, { channel: 'sms' })).statusCode).toBe(400);
   });
 
-  it('com a caixa na nuvem: publica com a chave, envia e a fila anterior sai junto', async () => {
-    const got: { auth?: string; url?: string; body?: string }[] = [];
-    const srv: Server = createServer((req, res) => {
-      let body = '';
-      req.on('data', (c) => (body += c));
-      req.on('end', () => { got.push({ auth: req.headers.authorization, url: req.url, body }); res.writeHead(201).end(); });
-    });
-    await new Promise<void>((ok) => srv.listen(0, '127.0.0.1', ok));
-    env.CLOUD_BOX_URL = `http://127.0.0.1:${(srv.address() as AddressInfo).port}`;
-    env.CLOUD_BOX_KEY = 'chave-teste';
+  it('com a caixa na nuvem: publica página e PDF, envia e a fila anterior sai junto', async () => {
+    const cloud = await startFakeCloud('chave-recibo-teste-1234');
+    Object.assign(env, { CLOUD_BOX_URL: cloud.url, CLOUD_BOX_KEY: 'chave-recibo-teste-1234' });
     try {
       const x = (await call('at', 'POST', `/api/orders/${id}/receipt/send`, { channel: 'whatsapp' })).json();
       expect(x.status).toBe('ENVIADO');
       expect(x.waUrl).toMatch(/^https:\/\/wa\.me\/5598981112233\?text=/);
       expect(x.message).toContain(x.link);
       expect(x.sends.every((s: { status: string }) => s.status === 'ENVIADO')).toBe(true);
-      expect(got).toHaveLength(1);
-      expect(got[0]!.auth).toBe('Bearer chave-teste');
-      expect(got[0]!.url).toMatch(/^\/r\/[A-Za-z0-9_-]{22}$/);
-      const sent = JSON.parse(got[0]!.body!);
-      expect(sent.payload.customer).toMatchObject({ name: `Joana Recibo ${tag}`, doc: CPF_FMT });
-      expect(Date.parse(sent.expiresAt) - Date.now()).toBeGreaterThan(29 * 86400000);
+      const page = await (await fetch(x.link)).text();
+      expect(page).toContain(`Olá, Joana!`);
+      expect(page).toContain('Pedido quitado');
+      expect(page).not.toContain(CPF);
+      const pdf = await fetch(`${x.link}/pdf`);
+      expect(Buffer.from(await pdf.arrayBuffer()).subarray(0, 5).toString()).toBe('%PDF-');
     } finally {
-      env.CLOUD_BOX_URL = ''; env.CLOUD_BOX_KEY = '';
-      srv.close();
+      Object.assign(env, { CLOUD_BOX_URL: '', CLOUD_BOX_KEY: '' });
+      await cloud.close();
     }
-  });
+  }, 60_000);
+
+  it('PDF do recibo para baixar ou imprimir', async () => {
+    const r = await call('at', 'GET', `/api/orders/${id}/receipt/pdf`);
+    expect(r.statusCode).toBe(200);
+    expect(r.rawPayload.subarray(0, 5).toString()).toBe('%PDF-');
+    expect(r.headers['content-disposition']).toContain('Recibo');
+  }, 60_000);
 });

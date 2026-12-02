@@ -6,7 +6,7 @@
   "scripts": {
     "postinstall": "prisma generate",
     "dev": "tsx watch src/index.ts",
-    "build": "tsc -p tsconfig.build.json",
+    "build": "npm run docs:build && tsc -p tsconfig.build.json",
     "start": "node dist/index.js",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
@@ -17,7 +17,10 @@
     "backup:verificar": "tsx scripts/verificar-backup.ts",
     "create-admin": "tsx scripts/create-admin.ts",
     "db:grants": "tsx scripts/grants.ts",
-    "produtos:importar": "tsx scripts/importar-produtos.ts"
+    "produtos:importar": "tsx scripts/importar-produtos.ts",
+    "docs:build": "vite build --config ../web/vite.docs.config.ts",
+    "pretest": "npm run docs:build",
+    "nuvem:paginas": "npm run docs:build && tsx scripts/nuvem-paginas.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
@@ -33,10 +36,12 @@
     "dotenv": "^18.0.10",
     "exceljs": "^4.4.0",
     "fastify": "^5.12.8",
+    "nodemailer": "^7.0.13",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
+    "@types/nodemailer": "^8.0.2",
     "prisma": "^6.19.3",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
