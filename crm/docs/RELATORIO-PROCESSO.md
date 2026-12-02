@@ -28,7 +28,11 @@ Registro contínuo de como o CRM foi feito: ferramentas, etapas, testes e corre�
 | 01/12/2026 | Fase 6 aprovada e ligada ao banco | 10d9b8e |
 | 01/12/2026 | Relatório completo, levantamento de 32 relatórios e plano do orçamento (link pela caixa na nuvem, escolhido pelo Edvan) | - |
 | 01/12/2026 | Gerador de orçamento, protótipo | 11546cc, 239a9c7 |
-| 01/12/2026 | Cadastro de produtos, protótipo (pedido do Edvan) | (este envio) |
+| 01/12/2026 | Cadastro de produtos, protótipo (pedido do Edvan) | - |
+| 02/12/2026 | Aprovados: produtos, recibo, Pacote 3 "Cliente volta", orçamento e lista dos 32 relatórios | - |
+| 02/12/2026 | Produtos ligados ao banco, com importação dos 46 produtos no instalador | b39470c |
+| 02/12/2026 | Pacote 3 "Cliente volta" ligado ao banco | e071f14 |
+| 02/12/2026 | Recibo de pagamento ligado ao banco | c3c2007 |
 
 ## 2. Ferramentas usadas
 
@@ -137,12 +141,17 @@ Registro contínuo de como o CRM foi feito: ferramentas, etapas, testes e corre�
 - Recibo de pagamento (pedido entregue, PDF, WhatsApp e e-mail): erros 154 a 158 (5). Testes: 6 de tela (12 execuções). Permissão nova "recibos:emitir" (Administrador, Financeiro, Atendimento); dar baixa só com "financeiro:editar".
 - Pacote 3 "Cliente volta" (origem do cliente, repetir pedido, lembrete de recompra): erros 159 a 164 (6). Testes: 8 de tela (16 execuções).
 
+### No banco real (02/12/2026)
+- **Produtos:** preço e custo opcionais, histórico de preço que não pode ser alterado, regras no próprio banco (preço > 0, prazo 0 a 60, nome sem repetir), custo escondido de quem não vê o financeiro, produto sem preço fora do pedido, apagar só se nunca usado. Importação dos 46 produtos no instalador e na atualização (só se o cadastro estiver vazio). Erros 165 a 169. Testes: 13 do servidor + 1 de lista.
+- **Pacote 3 "Cliente volta":** origem do cliente (só da lista, também no banco), painel de origens (valor só para o financeiro), histórico do cliente com itens para repetir, lembrete de recompra (só pedidos entregues; LGPD: oferecer só com autorização; marcar só o que está na lista; auditoria). Erros 170 a 174. Testes: 13 do servidor + 1 de lista.
+- **Recibo:** número sequencial sem buracos, mesmo número se nada mudou, recibo novo que substitui quando há novo pagamento ou estorno, baixa só pelo Financeiro (vai para o Financeiro e a auditoria), recibo não pode ser alterado no banco, nome e CPF não ficam no recibo (vêm do cadastro criptografado), envio por link pela caixa na nuvem ou na fila. Erros 175 a 180. Testes: 10 do servidor.
+
 ## 5. Números até agora
 
 | | Quantidade |
 |---|---|
-| Erros e problemas corrigidos | 164 registrados (1 pendente: scripts do Windows, a validar na instalação) |
-| Testes do servidor | 101 (login, painel, clientes, pedidos, financeiro, usuários, auditoria, backup, LGPD, segurança, Sentry, unidades) |
+| Erros e problemas corrigidos | 180 registrados (1 pendente: scripts do Windows, a validar na instalação) |
+| Testes do servidor | 139 (login, painel, clientes, pedidos, financeiro, usuários, auditoria, backup, LGPD, segurança, Sentry, unidades, produtos, cliente volta, recibos) |
 | Testes das telas | 105 testes × 2 aparelhos = 208 execuções (2 puladas de propósito) |
 | Cenários de protótipo | 8 (novo: internet caiu) |
 
