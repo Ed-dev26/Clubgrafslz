@@ -22,6 +22,9 @@ const schema = z.object({
   // Sentry (sentry.io): vazio = desligado. Só funciona se o PC servidor tiver internet.
   SENTRY_DSN: z.string().optional().default(''),
   SENTRY_DSN_WEB: z.string().optional().default(''),
+  // Caixa na nuvem (links de orçamento e recibo para o cliente). Vazias = envios ficam na fila.
+  CLOUD_BOX_URL: z.string().url('CLOUD_BOX_URL precisa ser um endereço https://').optional().or(z.literal('')).default(''),
+  CLOUD_BOX_KEY: z.string().optional().default(''),
 });
 
 const parsed = schema.safeParse(process.env);

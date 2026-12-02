@@ -166,6 +166,7 @@ model Order {
   items       OrderItem[]
   entries     FinancialEntry[]
   events      OrderEvent[]
+  receipts    Receipt[]
 
   @@index([status])
   @@index([createdAt])
@@ -349,4 +350,46 @@ model RepurchaseMark {
 
   @@id([customerId, productId])
   @@map("repurchase_marks")
+}
+
+/// Recibo de pagamento (pedido entregue). Numeração própria e sequencial; nunca é alterado nem apagado.
+/// Se os pagamentos do pedido mudarem, sai um recibo novo que diz qual substitui.
+/// Nome e documento do cliente não ficam aqui (vêm do cadastro, criptografado; somem se o cliente for anonimizado).
+model Receipt {
+  id             String        @id @default(uuid())
+  number         Int           @unique @default(autoincrement())
+  orderId        String
+  order          Order         @relation(fields: [orderId], references: [id])
+  issuedAt       DateTime      @default(now())
+  issuedByName   String
+  /// Resumo dos pagamentos no momento da emissão (para saber se mudou).
+  paymentsKey    String
+  paidCents      Int
+  /// Itens, pagamentos e totais do recibo, como foram emitidos.
+  data           Json
+  replacesNumber Int?
+  /// Link do cliente (caixa na nuvem). Vence em 30 dias.
+  token          String        @unique
+  expiresAt      DateTime
+  sends          ReceiptSend[]
+
+  @@index([orderId])
+  @@map("receipts")
+}
+
+model ReceiptSend {
+  id         BigInt   @id @default(autoincrement())
+  receiptId  String
+  receipt    Receipt  @relation(fields: [receiptId], references: [id])
+  at         DateTime @default(now())
+  userName   String
+  channel    String
+  /// Destino mascarado (telefone) ou e-mail.
+  to         String
+  /// ENVIADO ou NA_FILA (sem internet / caixa na nuvem ainda não configurada).
+  status     String
+  openedAt   DateTime?
+
+  @@index([receiptId])
+  @@map("receipt_sends")
 }
