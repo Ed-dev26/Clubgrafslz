@@ -404,13 +404,19 @@ function NewOrder({ onClose, onSaved }: { onClose: () => void; onSaved: (o: Orde
             <div className="field">
               <label htmlFor={`ped-prod-${i}`}>Produto</label>
               <select id={`ped-prod-${i}`} className="input" value={it.productId} onChange={(e) => setItems((s) => s.map((x, j) => (j === i ? { ...x, productId: e.target.value } : x)))}>
-                <option value="">{comPreco ? 'Escolha...' : 'Nenhum produto com preço'}</option>
+                <option value="">{comPreco ? (semPreco ? 'Escolha (só os com preço)...' : 'Escolha...') : 'Nenhum produto com preço'}</option>
                 {byCategory.map(([cat, list]) => (
                   <optgroup key={cat} label={cat}>
                     {list.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
                   </optgroup>
                 ))}
+                {semPreco > 0 && <option value="" disabled>{`${semPreco} sem preço não aparecem. Preencha em Produtos.`}</option>}
               </select>
+              {products.data && semPreco > 0 && comPreco > 0 && (
+                <small className="cell-sub prod-hidden-hint">
+                  {comPreco === 1 ? 'Só 1 produto tem preço' : `Só ${comPreco} produtos têm preço`}. Os outros {semPreco} estão escondidos até você colocar o preço em Produtos.
+                </small>
+              )}
             </div>
             <div className="field"><label htmlFor={`ped-qtd-${i}`}>Qtd.</label><input id={`ped-qtd-${i}`} className="input num" type="number" min={1} max={100000} value={it.quantity} onChange={(e) => setItems((s) => s.map((x, j) => (j === i ? { ...x, quantity: Math.max(1, Math.floor(Number(e.target.value) || 1)) } : x)))} /></div>
             <button type="button" className="icon-btn" disabled={items.length === 1} onClick={() => setItems((s) => s.filter((_, j) => j !== i))} aria-label={`Remover item ${i + 1}`}><Trash2 size={16} /></button>

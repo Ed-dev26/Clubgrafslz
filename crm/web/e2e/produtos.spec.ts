@@ -71,7 +71,8 @@ test('preenche preço, custo e prazo de um produto real e ele entra no pedido no
   await page.getByRole('button', { name: 'Novo pedido' }).click();
   // Sem preço não aparece na lista (no celular, opção desligada confundia); um aviso explica.
   await expect(page.locator('#ped-prod-0 option', { hasText: 'Lona com ilhós' })).toHaveCount(0);
-  await expect(page.locator('#ped-prod-0 option')).toHaveCount(2);
+  await expect(page.locator('#ped-prod-0 option')).toHaveText(['Escolha (só os com preço)...', 'Banner em Lona com acabamento', '45 sem preço não aparecem. Preencha em Produtos.']);
+  await expect(page.getByText('Só 1 produto tem preço. Os outros 45 estão escondidos até você colocar o preço em Produtos.')).toBeVisible();
   await expect(page.getByRole('status').filter({ hasText: '45 produtos ainda não têm preço e não aparecem na lista.' })).toBeVisible();
   await page.keyboard.press('Escape');
   await page.goto('./#/produtos');
@@ -100,7 +101,7 @@ test('sem nenhum preço, o pedido novo explica por que a lista está vazia e lev
   await page.goto('./#/pedidos');
   await page.getByRole('button', { name: 'Novo pedido' }).click();
   await expect(page.getByText('Nenhum produto tem preço ainda.')).toBeVisible();
-  await expect(page.locator('#ped-prod-0 option')).toHaveText(['Nenhum produto com preço']);
+  await expect(page.locator('#ped-prod-0 option')).toHaveText(['Nenhum produto com preço', '46 sem preço não aparecem. Preencha em Produtos.']);
   await page.getByRole('link', { name: 'Produtos', exact: true }).last().click();
   await expect(page.getByRole('heading', { name: 'Produtos' })).toBeVisible();
   await page.getByRole('group', { name: 'Filtrar por categoria' }).getByRole('button', { name: 'Brindes' }).click();

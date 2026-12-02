@@ -133,13 +133,13 @@ Registro contínuo de como o CRM foi feito: ferramentas, etapas, testes e corre�
 - Administrador cadastra e altera; Financeiro e Atendimento só consultam (Atendimento sem custo); Produção não vê.
 - Desativar em vez de apagar quando o produto já foi usado; histórico de preço; aviso de preço abaixo do custo.
 - Erros e melhorias: 140 a 145 (6). Testes: 9 de tela (18 execuções).
-- Produtos reais (46 itens, sem preço, botão Editar): erros 146 a 152 (7). Testes de produtos: 12 de tela (24 execuções).
+- Produtos reais (46 itens, sem preço, botão Editar): erros 146 a 153 (8). Testes de produtos: 12 de tela (24 execuções).
 
 ## 5. Números até agora
 
 | | Quantidade |
 |---|---|
-| Erros e problemas corrigidos | 152 registrados (1 pendente: scripts do Windows, a validar na instalação) |
+| Erros e problemas corrigidos | 153 registrados (1 pendente: scripts do Windows, a validar na instalação) |
 | Testes do servidor | 101 (login, painel, clientes, pedidos, financeiro, usuários, auditoria, backup, LGPD, segurança, Sentry, unidades) |
 | Testes das telas | 91 testes × 2 aparelhos = 180 execuções (2 puladas de propósito) |
 | Cenários de protótipo | 8 (novo: internet caiu) |
