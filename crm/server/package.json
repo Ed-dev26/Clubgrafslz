@@ -16,7 +16,8 @@
     "restore": "tsx scripts/restore.ts",
     "backup:verificar": "tsx scripts/verificar-backup.ts",
     "create-admin": "tsx scripts/create-admin.ts",
-    "db:grants": "tsx scripts/grants.ts"
+    "db:grants": "tsx scripts/grants.ts",
+    "produtos:importar": "tsx scripts/importar-produtos.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

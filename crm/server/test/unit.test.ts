@@ -80,3 +80,13 @@ describe('dinheiro em centavos', () => {
     expect(toCents(0.1 + 0.2)).toBe(30);
   });
 });
+
+describe('lista dos produtos reais', () => {
+  it('servidor e tela usam a mesma lista de 46 produtos, sem nome repetido', async () => {
+    const { REAL_PRODUCTS: srv } = await import('../src/data/realProducts.js');
+    const { REAL_PRODUCTS: web } = await import('../../web/src/lib/realProducts.js');
+    expect(srv).toEqual(web);
+    expect(srv).toHaveLength(46);
+    expect(new Set(srv.map((p) => p.name.toLowerCase())).size).toBe(46);
+  });
+});

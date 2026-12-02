@@ -15,6 +15,7 @@ import { registerAuthHooks } from './auth.js';
 import { authRoutes } from './routes/auth.js';
 import { customerRoutes } from './routes/customers.js';
 import { orderRoutes } from './routes/orders.js';
+import { productRoutes } from './routes/products.js';
 import { financeRoutes } from './routes/finance.js';
 import { dashboardRoutes } from './routes/dashboard.js';
 import { userRoutes } from './routes/users.js';
@@ -71,6 +72,7 @@ export async function buildApp(opts: FastifyServerOptions = {}) {
   await app.register(authRoutes);
   await app.register(customerRoutes);
   await app.register(orderRoutes);
+  await app.register(productRoutes);
   await app.register(financeRoutes);
   await app.register(dashboardRoutes);
   await app.register(userRoutes);

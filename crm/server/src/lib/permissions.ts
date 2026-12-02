@@ -9,7 +9,9 @@ export const PERMISSIONS = [
   'clientes:lgpd',
   'pedidos:ver',
   'pedidos:editar',
+  'produtos:ver',
   'produtos:editar',
+  'recibos:emitir',
   'financeiro:ver',
   'financeiro:editar',
   'financeiro:estornar',
@@ -24,9 +26,9 @@ const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
   ADMIN: PERMISSIONS,
   FINANCEIRO: [
     'dashboard:ver', 'dashboard:financeiro', 'clientes:ver', 'clientes:editar', 'clientes:dados_completos',
-    'pedidos:ver', 'financeiro:ver', 'financeiro:editar', 'financeiro:estornar',
+    'pedidos:ver', 'produtos:ver', 'recibos:emitir', 'financeiro:ver', 'financeiro:editar', 'financeiro:estornar',
   ],
-  ATENDIMENTO: ['dashboard:ver', 'clientes:ver', 'clientes:editar', 'clientes:dados_completos', 'pedidos:ver', 'pedidos:editar'],
+  ATENDIMENTO: ['dashboard:ver', 'clientes:ver', 'clientes:editar', 'clientes:dados_completos', 'pedidos:ver', 'pedidos:editar', 'produtos:ver', 'recibos:emitir'],
   PRODUCAO: ['dashboard:ver', 'pedidos:ver'],
 };
 

@@ -140,7 +140,7 @@ async function main() {
       const customer = pick(customers);
       const items = Array.from({ length: int(1, 3) }, () => {
         const p = pick(products);
-        return { productId: p.id, quantity: int(1, 4), unitPriceCents: p.priceCents, lead: p.leadDays };
+        return { productId: p.id, quantity: int(1, 4), unitPriceCents: p.priceCents ?? 0, lead: p.leadDays };
       });
       const totalCents = items.reduce((acc, it) => acc + it.quantity * it.unitPriceCents, 0);
       const ageDays = (now.getTime() - createdAt.getTime()) / 86400000;

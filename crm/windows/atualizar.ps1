@@ -27,6 +27,7 @@ try {
   Rodar 'npm run build'
   $migrou = $true
   Rodar 'npm run db:migrate'
+  Rodar 'npm run produtos:importar'
   Start-ScheduledTask -TaskName 'ClubGraf CRM'
   Start-Sleep -Seconds 6
   $r = Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:3000/api/health' -TimeoutSec 10

@@ -102,6 +102,7 @@ Push-Location $Crm
 npm ci --no-audit --no-fund; if ($LASTEXITCODE -ne 0) { Falha 'npm ci falhou.' }
 npm run build; if ($LASTEXITCODE -ne 0) { Falha 'Build falhou.' }
 npm run db:migrate; if ($LASTEXITCODE -ne 0) { Falha 'Migração do banco falhou.' }
+npm run produtos:importar; if ($LASTEXITCODE -ne 0) { Falha 'Importar os produtos falhou.' }
 Pop-Location
 Ok 'Sistema pronto.'
 

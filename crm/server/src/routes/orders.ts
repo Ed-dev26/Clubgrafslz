@@ -29,12 +29,6 @@ function view(o: Row, showMoney: boolean) {
 }
 
 export async function orderRoutes(app: FastifyInstance) {
-  app.get('/api/products', { preHandler: requirePermission('pedidos:ver') }, async (req) => {
-    const showCost = can(req.user!.role, 'financeiro:ver');
-    const rows = await prisma.product.findMany({ where: { active: true }, orderBy: [{ category: 'asc' }, { name: 'asc' }] });
-    return rows.map(({ costCents, ...p }) => (showCost ? { ...p, costCents } : p));
-  });
-
   app.get('/api/orders', { preHandler: requirePermission('pedidos:ver') }, async (req) => {
     const q = z
       .object({ status: z.enum(STATUSES).optional(), quadro: z.coerce.boolean().optional(), pagina: z.coerce.number().int().min(1).default(1) })
@@ -85,6 +79,8 @@ export async function orderRoutes(app: FastifyInstance) {
     const products = await prisma.product.findMany({ where: { id: { in: body.items.map((i) => i.productId) }, active: true } });
     const price = new Map(products.map((p) => [p.id, p.priceCents]));
     if (body.items.some((i) => !price.has(i.productId))) throw new AppError(400, 'Produto inválido ou inativo.');
+    const noPrice = products.find((p) => p.priceCents === null);
+    if (noPrice) throw new AppError(400, `${noPrice.name} ainda não tem preço. Cadastre o preço em Produtos.`);
     // O preço vem sempre do cadastro, nunca da tela.
     const items = body.items.map((i) => ({ productId: i.productId, quantity: i.quantity, unitPriceCents: price.get(i.productId)! }));
     const subtotalCents = items.reduce((s, i) => s + i.quantity * i.unitPriceCents, 0);
