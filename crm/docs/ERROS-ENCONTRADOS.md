@@ -297,3 +297,14 @@ Testes automáticos: 13 testes no servidor (`server/test/fase6.test.ts`), inclui
 | 156 | Recibo sem pagamento lançado sairia com R$ 0,00. | Sem pagamento, não sai recibo: aparece o aviso e, para quem é do Financeiro ou Administrador, o botão "Registrar" que dá baixa no Financeiro na hora. O Atendimento vê o aviso para pedir a baixa. |
 | 157 | Se um pagamento mudasse depois de emitido, o recibo antigo ficaria com o valor errado. | Pagamentos mudaram: o próximo recibo ganha número novo e diz "substitui o recibo nº ...". Reabrir sem mudança não gasta número. |
 | 158 | Achado na prévia: o campo da forma de pagamento ficava espremido ao lado do botão. | A forma fica numa linha e o botão ao lado, com o texto em cima. |
+
+## Pacote 3: Cliente volta (protótipo)
+
+| # | O que estava errado | Como ficou |
+|---|---|---|
+| 159 | (Escolha do Edvan, plano comercial.) Não dava para saber de onde vem o cliente. | Campo "Como conheceu a ClubGraf?" no cadastro e no cadastro rápido do pedido. Cartão no painel com quantos clientes de cada origem e, para Financeiro e Administrador, quanto compraram. |
+| 160 | Para repetir um pedido, era preciso montar tudo de novo. | Botão "Repetir" no pedido e no histórico do cliente: abre o pedido novo com o mesmo cliente, itens e quantidades, com o preço de hoje. Produto desativado ou sem preço fica de fora, com aviso. |
+| 161 | O CRM guardava o histórico, mas ninguém lembrava de oferecer de novo. | Cartão "Hora de oferecer de novo" no painel: a partir da 2ª compra do mesmo produto, calcula o ritmo do cliente e avisa 7 dias antes. Botões Oferecer (WhatsApp com mensagem pronta), Criar pedido e Não oferecer mais. Depois de oferecer, o aviso volta em 15 dias se ele não comprar. |
+| 162 | Oferecer promoção a quem não autorizou fere a LGPD. | Sem autorização de promoções, o botão Oferecer fica desligado e o sistema recusa. A mensagem sempre diz como parar de receber (responder SAIR). |
+| 163 | Achado pelos testes: com a busca digitada logo depois de salvar um cliente, uma resposta atrasada do servidor apagava o resultado da busca. | A tela só usa a resposta do pedido mais recente, e "recarregar" busca sempre o endereço atual. Vale para todas as telas. |
+| 164 | Achado pelos testes: com 1.250 clientes, o lembrete de recompra deixava o painel lento (lia o cadastro de novo para cada cliente). | Lê o cadastro uma vez só. |

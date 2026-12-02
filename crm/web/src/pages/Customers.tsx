@@ -1,11 +1,13 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Building2, ChevronLeft, ChevronRight, Download, MessageCircle, Pencil, Plus, Search, ShieldOff, User, UserPlus } from 'lucide-react';
+import { Building2, ChevronLeft, ChevronRight, Download, MessageCircle, Pencil, Plus, RotateCcw, Search, ShieldOff, User, UserPlus } from 'lucide-react';
 import { api } from '../lib/api';
 import { useApi } from '../lib/useApi';
 import { useAuth } from '../lib/auth';
 import { brl, date, doc, phone, STATUS_LABEL } from '../lib/format';
 import { documentProblem, maskDocument, maskPhone, onlyDigits, phoneProblem } from '../lib/documents';
 import { Badge, ErrorBox, Loading, Modal, PageHead } from '../components/ui';
+import { ORIGINS } from '../lib/origins';
+import { NewOrder } from './Orders';
 
 interface Customer {
   id: string;
@@ -18,10 +20,11 @@ interface Customer {
   marketingConsent: boolean;
   anonymized: boolean;
   createdAt: string;
+  origin?: string | null;
   orders?: number;
   spentCents?: number;
 }
-type Detail = Omit<Customer, 'orders'> & { orders: { id: string; number: number; status: string; totalCents: number; createdAt: string }[] };
+type Detail = Omit<Customer, 'orders'> & { orders: { id: string; number: number; status: string; totalCents: number; createdAt: string; items?: { productId: string; quantity: number; name: string }[] }[] };
 
 const PAGE = 20;
 
@@ -132,6 +135,7 @@ function CustomerForm({ customer, onClose, onSaved }: { customer: Customer | nul
     email: customer?.email ?? '',
     city: customer?.city ?? 'São Luís',
     marketingConsent: customer?.marketingConsent ?? false,
+    origin: customer?.origin ?? '',
   });
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [error, setError] = useState<string | null>(null);
@@ -147,7 +151,7 @@ function CustomerForm({ customer, onClose, onSaved }: { customer: Customer | nul
     if (invalid) return;
     setBusy(true);
     try {
-      const body = { ...f, document: onlyDigits(f.document), phone: onlyDigits(f.phone), legalBasis: 'CONTRATO' };
+      const body = { ...f, origin: f.origin || null, document: onlyDigits(f.document), phone: onlyDigits(f.phone), legalBasis: 'CONTRATO' };
       const c = customer
         ? await api<Customer>(`/api/customers/${customer.id}`, { method: 'PUT', body })
         : await api<Customer>('/api/customers', { method: 'POST', body });
@@ -189,6 +193,14 @@ function CustomerForm({ customer, onClose, onSaved }: { customer: Customer | nul
           <div className="field"><label htmlFor="cli-email">E-mail</label><input id="cli-email" className="input" type="email" value={f.email} onChange={(e) => set('email', e.target.value)} /></div>
           <div className="field"><label htmlFor="cli-cidade">Cidade</label><input id="cli-cidade" className="input" value={f.city} onChange={(e) => set('city', e.target.value)} /></div>
         </div>
+        <div className="field">
+          <label htmlFor="cli-origem">Como conheceu a ClubGraf?</label>
+          <select id="cli-origem" className="input" value={f.origin} onChange={(e) => set('origin', e.target.value)}>
+            <option value="">Não perguntei</option>
+            {ORIGINS.map((o) => <option key={o}>{o}</option>)}
+          </select>
+          <small className="cell-sub">Pergunte no primeiro atendimento. Mostra no painel de onde vêm os clientes.</small>
+        </div>
         <label className="check">
           <input type="checkbox" checked={f.marketingConsent} onChange={(e) => set('marketingConsent', e.target.checked)} />
           <span>O cliente autorizou receber promoções pelo WhatsApp (consentimento LGPD). Sem isso, usamos os dados só para o pedido.</span>
@@ -210,6 +222,7 @@ function CustomerDetail({ id, onClose, onEdit, onChanged }: { id: string; onClos
   const [confirming, setConfirming] = useState(false);
   const [typed, setTyped] = useState('');
   const [busy, setBusy] = useState(false);
+  const [repeat, setRepeat] = useState<{ number: number; items: { productId: string; quantity: number }[] } | null>(null);
 
   async function exportData() {
     try {
@@ -255,6 +268,7 @@ function CustomerDetail({ id, onClose, onEdit, onChanged }: { id: string; onClos
             <div><div className="cell-sub">Cidade</div><div>{data.city ?? '-'}</div></div>
             <div><div className="cell-sub">Total comprado</div><div className="num"><b>{brl(spentCents)}</b></div></div>
             <div><div className="cell-sub">Promoções</div><div>{data.marketingConsent ? 'Autorizou' : 'Não autorizou'}</div></div>
+            <div><div className="cell-sub">Como conheceu</div><div>{data.origin ?? <span className="muted">Não informado</span>}</div></div>
           </div>
           {!data.anonymized && (
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
@@ -265,10 +279,16 @@ function CustomerDetail({ id, onClose, onEdit, onChanged }: { id: string; onClos
           <div>
             <div className="cell-sub" style={{ marginBottom: 6 }}>Últimos pedidos</div>
             {data.orders.slice(0, 6).map((o) => (
-              <div className="list-row" key={o.id}>
-                <span className="grow">#{o.number} · {date(o.createdAt)}</span>
+              <div className="list-row cust-order" key={o.id}>
+                <span className="grow">
+                  #{o.number} · {date(o.createdAt)}
+                  {o.items && <span className="cell-sub" style={{ display: 'block' }}>{o.items.map((i) => `${i.quantity}× ${i.name}`).join(', ')}</span>}
+                </span>
                 <Badge tone={o.status === 'ENTREGUE' ? 'good' : o.status === 'CANCELADO' ? 'bad' : 'info'}>{STATUS_LABEL[o.status]}</Badge>
                 <b className="num">{brl(o.totalCents)}</b>
+                {o.items && can('pedidos:editar') && !data.anonymized && (
+                  <button className="btn sm" aria-label={`Repetir pedido ${o.number}`} onClick={() => setRepeat({ number: o.number, items: o.items! })}><RotateCcw size={14} /> Repetir</button>
+                )}
               </div>
             ))}
             {!data.orders.length && <div className="muted">Nenhum pedido ainda.</div>}
@@ -297,6 +317,13 @@ function CustomerDetail({ id, onClose, onEdit, onChanged }: { id: string; onClos
           )}
           {msg && <div className="alert ok" role="status">{msg}</div>}
         </div>
+      )}
+      {repeat && data && (
+        <NewOrder
+          initial={{ customer: { id: data.id, name: data.name }, items: repeat.items, from: repeat.number }}
+          onClose={() => setRepeat(null)}
+          onSaved={(o) => { setRepeat(null); reload(); setMsg(`Pedido #${o.number} criado como Orçamento, repetindo o pedido #${repeat.number}. Ele está em Pedidos.`); }}
+        />
       )}
     </Modal>
   );

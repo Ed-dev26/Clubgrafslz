@@ -4,6 +4,7 @@ import { useApi } from '../lib/useApi';
 import { useAuth } from '../lib/auth';
 import { brl, brlShort, date, dateTime, METHOD_LABEL, monthLabel, STATUS_LABEL } from '../lib/format';
 import { Badge, ErrorBox, Loading, PageHead, Stat } from '../components/ui';
+import { OriginsCard, RepurchaseCard } from './ClientBack';
 
 interface Dash {
   ordersByStatus: Record<string, number>;
@@ -39,7 +40,7 @@ function ChartTooltip({ active, payload, label }: { active?: boolean; payload?: 
 }
 
 export function Dashboard() {
-  const { me } = useAuth();
+  const { me, can } = useAuth();
   const { data, error, loading, reload } = useApi<Dash>('/api/dashboard');
   const today = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
 
@@ -166,6 +167,13 @@ export function Dashboard() {
           )}
         </div>
       </div>
+
+      {can('clientes:ver') && (
+        <div className="grid g-2" style={{ marginBottom: 18, alignItems: 'start' }}>
+          <RepurchaseCard />
+          <OriginsCard />
+        </div>
+      )}
 
       {fin && (
         <div className="grid g-2">

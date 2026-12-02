@@ -1,6 +1,6 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertTriangle, ArrowLeft, ArrowRight, Ban, ChevronRight, ClipboardList, FileText, Plus, ReceiptText, Search, Trash2, UserPlus, X } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, ArrowRight, Ban, ChevronRight, ClipboardList, FileText, Plus, ReceiptText, RotateCcw, Search, Trash2, UserPlus, X } from 'lucide-react';
 import { maskPhone, onlyDigits, phoneProblem } from '../lib/documents';
 import { api } from '../lib/api';
 import { useApi } from '../lib/useApi';
@@ -9,6 +9,7 @@ import { brl, date, dateTime, STATUS_LABEL } from '../lib/format';
 import { allowedMoves, FLOW, isBack } from '../lib/orderFlow';
 import { Badge, ErrorBox, Loading, Modal, PageHead } from '../components/ui';
 import { QuoteView } from './QuoteView';
+import { ORIGINS } from '../lib/origins';
 import { ReceiptView } from './ReceiptView';
 
 interface Order {
@@ -23,8 +24,10 @@ interface Order {
   notes: string | null;
   createdAt: string;
   customer: { id: string; name: string };
-  items: { quantity: number; unitPriceCents?: number; product: { name: string } }[];
+  items: { productId?: string; quantity: number; unitPriceCents?: number; product: { name: string } }[];
 }
+/** Pedido novo já preenchido: repetir um pedido antigo ou atender um lembrete de recompra. */
+export interface OrderStart { customer: { id: string; name: string }; items: { productId: string; quantity: number; name?: string }[]; from?: number; reason?: string }
 type OrderDetail = Order & { history: { at: string; userName: string; from: string | null; to: string; note?: string | null }[] };
 interface Product { id: string; name: string; category: string; priceCents: number | null; leadDays: number }
 
@@ -147,6 +150,7 @@ function OrderView({ id, showMoney, onClose, onChanged }: { id: string; showMone
   const { data, error, reload } = useApi<OrderDetail>(`/api/orders/${id}`);
   const [quote, setQuote] = useState(false);
   const [receipt, setReceipt] = useState(false);
+  const [repeat, setRepeat] = useState(false);
   const [pending, setPending] = useState<string | null>(null); // etapa que precisa de motivo
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
@@ -181,6 +185,9 @@ function OrderView({ id, showMoney, onClose, onChanged }: { id: string; showMone
             <span style={{ marginLeft: 'auto', display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               {can('pedidos:editar') && data.status !== 'CANCELADO' && (
                 <button className="btn sm" onClick={() => setQuote(true)}><FileText size={15} /> Orçamento</button>
+              )}
+              {can('pedidos:editar') && data.items.every((i) => i.productId) && (
+                <button className="btn sm" onClick={() => setRepeat(true)}><RotateCcw size={15} /> Repetir</button>
               )}
               {can('recibos:emitir') && data.status === 'ENTREGUE' && (
                 <button className="btn sm primary" onClick={() => setReceipt(true)}><ReceiptText size={15} /> Recibo</button>
@@ -253,19 +260,36 @@ function OrderView({ id, showMoney, onClose, onChanged }: { id: string; showMone
       )}
       {quote && <QuoteView orderId={id} onClose={() => setQuote(false)} />}
       {receipt && <ReceiptView orderId={id} onClose={() => setReceipt(false)} />}
+      {repeat && data && (
+        <NewOrder
+          initial={{ customer: data.customer, items: data.items.map((i) => ({ productId: i.productId!, quantity: i.quantity, name: i.product.name })), from: data.number }}
+          onClose={() => setRepeat(false)}
+          onSaved={(o) => { setRepeat(false); onClose(); onChanged(`Pedido #${o.number} criado como Orçamento, repetindo o pedido #${data.number}.`); }}
+        />
+      )}
     </Modal>
   );
 }
 
 const toInputDate = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-function NewOrder({ onClose, onSaved }: { onClose: () => void; onSaved: (o: Order) => void }) {
+export function NewOrder({ onClose, onSaved, initial }: { onClose: () => void; onSaved: (o: Order) => void; initial?: OrderStart }) {
   const { can } = useAuth();
   const customers = useApi<{ rows: { id: string; name: string }[] }>('/api/customers?lista=1');
   const products = useApi<Product[]>('/api/products');
-  const [customer, setCustomer] = useState<{ id: string; name: string } | null>(null);
+  const [customer, setCustomer] = useState<{ id: string; name: string } | null>(initial?.customer ?? null);
   const [cq, setCq] = useState('');
-  const [items, setItems] = useState<{ productId: string; quantity: number }[]>([{ productId: '', quantity: 1 }]);
+  const [items, setItems] = useState<{ productId: string; quantity: number }[]>(initial?.items.length ? initial.items.map((i) => ({ productId: i.productId, quantity: i.quantity })) : [{ productId: '', quantity: 1 }]);
+  const [left, setLeft] = useState<string[]>([]);
+  const [checked, setChecked] = useState(!initial);
+  // Ao repetir, só entra o que ainda está ativo e com preço. O resto aparece num aviso.
+  useEffect(() => {
+    if (checked || !products.data || !initial) return;
+    const ok = initial.items.filter((i) => products.data!.some((p) => p.id === i.productId && p.priceCents !== null));
+    setLeft(initial.items.filter((i) => !ok.includes(i)).map((i) => i.name ?? 'produto'));
+    setItems(ok.length ? ok.map((i) => ({ productId: i.productId, quantity: i.quantity })) : [{ productId: '', quantity: 1 }]);
+    setChecked(true);
+  }, [checked, products.data, initial]);
   const [dueTouched, setDueTouched] = useState(false);
   const [due, setDue] = useState('');
   const [notes, setNotes] = useState('');
@@ -274,7 +298,7 @@ function NewOrder({ onClose, onSaved }: { onClose: () => void; onSaved: (o: Orde
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [customerErr, setCustomerErr] = useState(false);
-  const [quick, setQuick] = useState<{ name: string; phone: string; type: 'PF' | 'PJ' } | null>(null);
+  const [quick, setQuick] = useState<{ name: string; phone: string; type: 'PF' | 'PJ'; origin: string } | null>(null);
   const [quickErr, setQuickErr] = useState<string | null>(null);
 
   async function saveQuick() {
@@ -285,7 +309,7 @@ function NewOrder({ onClose, onSaved }: { onClose: () => void; onSaved: (o: Orde
     const pErr = phoneProblem(quick.phone);
     if (pErr) { setQuickErr(pErr); return; }
     try {
-      const c = await api<{ id: string; name: string }>('/api/customers', { method: 'POST', body: { type: quick.type, name: quick.name.trim(), phone: onlyDigits(quick.phone), legalBasis: 'CONTRATO', marketingConsent: false } });
+      const c = await api<{ id: string; name: string }>('/api/customers', { method: 'POST', body: { type: quick.type, name: quick.name.trim(), phone: onlyDigits(quick.phone), origin: quick.origin || null, legalBasis: 'CONTRATO', marketingConsent: false } });
       setCustomer({ id: c.id, name: c.name });
       setQuick(null);
       setCustomerErr(false);
@@ -353,8 +377,15 @@ function NewOrder({ onClose, onSaved }: { onClose: () => void; onSaved: (o: Orde
   const comPreco = (products.data ?? []).length - semPreco;
 
   return (
-    <Modal title="Novo pedido" onClose={onClose}>
+    <Modal title={initial?.from ? `Repetir pedido #${initial.from}` : initial ? 'Novo pedido (recompra)' : 'Novo pedido'} onClose={onClose}>
       <form className="form" onSubmit={submit} noValidate>
+        {initial && (
+          <div className="alert info" role="status">
+            {initial.from ? <>Mesmos itens e quantidades do pedido #{initial.from}.</> : <>{initial.reason ?? 'Pedido preenchido pelo lembrete de recompra.'}</>}
+            {' '}O preço é o de hoje da tabela. Confira e toque em <b>Criar pedido</b>.
+            {left.length > 0 && <div style={{ marginTop: 6 }}><b>Ficou de fora</b> (sem preço ou desativado em Produtos): {left.join(', ')}.</div>}
+          </div>
+        )}
         <div className="field">
           <label htmlFor="ped-cliente">Cliente</label>
           {customer ? (
@@ -371,6 +402,13 @@ function NewOrder({ onClose, onSaved }: { onClose: () => void; onSaved: (o: Orde
               </div>
               <div className="field"><label htmlFor="rapido-nome">Nome</label><input id="rapido-nome" className="input" value={quick.name} onChange={(e) => setQuick({ ...quick, name: e.target.value })} /></div>
               <div className="field"><label htmlFor="rapido-tel">WhatsApp</label><input id="rapido-tel" className="input num" inputMode="tel" placeholder="(98) 98888-7777" value={quick.phone} onChange={(e) => setQuick({ ...quick, phone: maskPhone(e.target.value) })} /></div>
+              <div className="field">
+                <label htmlFor="rapido-origem">Como conheceu a ClubGraf?</label>
+                <select id="rapido-origem" className="input" value={quick.origin} onChange={(e) => setQuick({ ...quick, origin: e.target.value })}>
+                  <option value="">Não perguntei</option>
+                  {ORIGINS.map((o) => <option key={o}>{o}</option>)}
+                </select>
+              </div>
               <small className="cell-sub">CPF, e-mail e o resto você completa depois em Clientes.</small>
               {quickErr && <div className="alert error" role="alert">{quickErr}</div>}
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -389,7 +427,7 @@ function NewOrder({ onClose, onSaved }: { onClose: () => void; onSaved: (o: Orde
               {customerErr && <small className="field-error">{cq.trim() && matches.length ? 'Toque no nome do cliente na lista para escolher.' : 'Escolha o cliente ou cadastre um novo.'}</small>}
               {cq.trim() && !matches.length && customers.data && <small className="cell-sub">Nenhum cliente com esse nome.</small>}
               {can('clientes:editar') && (
-                <button type="button" className="btn sm" style={{ justifySelf: 'start', marginTop: 6 }} onClick={() => setQuick({ name: cq.trim(), phone: '', type: 'PF' })}>
+                <button type="button" className="btn sm" style={{ justifySelf: 'start', marginTop: 6 }} onClick={() => setQuick({ name: cq.trim(), phone: '', type: 'PF', origin: '' })}>
                   <UserPlus size={14} /> Cadastrar cliente novo
                 </button>
               )}

@@ -629,3 +629,19 @@ textarea.input { height: auto; padding-top: 10px; resize: vertical; font: inheri
 .rc-empty { display: grid; place-items: center; align-content: center; gap: 8px; min-height: 260px; color: var(--muted); text-align: center; padding: 20px; border: 1.5px dashed var(--border); border-radius: 14px; }
 .rc-empty p { margin: 0; max-width: 280px; }
 @media (max-width: 760px) { .rc-receive { grid-template-columns: 1fr; } }
+
+/* Cliente volta: recompra e origem */
+.rp-row { display: grid; gap: 8px; padding: 12px 0; border-top: 1px solid var(--border); }
+.rp-row:first-of-type { border-top: 0; }
+.rp-main { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.rp-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.rp-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.rp-actions .icon-btn { margin-left: auto; }
+.origin-row { grid-template-columns: 150px minmax(40px, 1fr) 34px; }
+.origin-row:has(.origin-money) { grid-template-columns: 150px minmax(40px, 1fr) 34px 96px; }
+.origin-money { color: var(--muted); font-weight: 500 !important; }
+@media (max-width: 480px) {
+  .origin-row, .origin-row:has(.origin-money) { grid-template-columns: 1fr 34px 90px; }
+  .origin-row .bar-track { grid-column: 1 / -1; grid-row: 2; }
+}
+.cust-order { flex-wrap: wrap; }

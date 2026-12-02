@@ -2,10 +2,13 @@
 import { ApiError } from '../lib/api';
 import { isValidCNPJ, isValidCPF, onlyDigits } from '../lib/documents';
 import type { Scenario } from './config';
+import { ORIGINS } from '../lib/origins';
+import { mockOrderList } from './orders';
 
 export interface MockCustomer {
   id: string; type: 'PF' | 'PJ'; name: string; document: string | null; phone: string | null; email: string | null;
   city: string | null; legalBasis: string; marketingConsent: boolean; anonymized: boolean; createdAt: string;
+  origin: string | null;
   orders: { id: string; number: number; status: string; totalCents: number; createdAt: string }[];
 }
 
@@ -50,8 +53,15 @@ function generate(count: number): MockCustomer[] {
       phone: r() < 0.92 ? `98${r() < 0.85 ? '9' : '3'}${String(Math.floor(r() * 1e8)).padStart(8, '0')}` : null,
       email: r() < 0.6 ? `${slug(name)}@${pj ? 'empresa.com.br' : 'gmail.com'}` : null,
       city: CITIES[Math.floor(r() * CITIES.length)]!, legalBasis: 'CONTRATO', marketingConsent: r() < 0.4, anonymized: false,
-      createdAt: created.toISOString(), orders,
+      createdAt: created.toISOString(), origin: null, orders,
     });
+  }
+  // Origem do cliente (sorteio separado, para não mudar os outros dados de exemplo). Alguns ficam sem origem, como na vida real.
+  const ro = rand(count + 99);
+  const weights: [string | null, number][] = [['Instagram', 34], ['Indicação de cliente', 24], ['Passou na frente da loja', 14], ['Google', 8], ['WhatsApp', 7], ['App ClubGraf', 4], ['Cardápio web', 3], [null, 6]];
+  for (const c of list) {
+    let x = ro() * 100;
+    c.origin = weights.find(([, w]) => (x -= w) < 0)?.[0] ?? null;
   }
   // Clientes conhecidos, para testar busca e duplicidade.
   if (list.length > 1) list[1] = { ...list[1]!, type: 'PF', name: 'Thiago Nogueira Lima', document: '52998224725', phone: '98981572897', email: 'thiago.nogueira@gmail.com' };
@@ -74,7 +84,13 @@ const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCa
 const spent = (c: MockCustomer) => c.orders.filter((o) => o.status !== 'CANCELADO').reduce((s, o) => s + o.totalCents, 0);
 const present = ({ orders, ...c }: MockCustomer) => ({ ...c, orders: orders.length, spentCents: spent({ orders } as MockCustomer) });
 
-interface Body { type?: 'PF' | 'PJ'; name?: string; document?: string; phone?: string; email?: string; city?: string; marketingConsent?: boolean }
+interface Body { type?: 'PF' | 'PJ'; name?: string; document?: string; phone?: string; email?: string; city?: string; marketingConsent?: boolean; origin?: string | null }
+
+function cleanOrigin(o: unknown): string | null {
+  if (o === undefined || o === null || o === '') return null;
+  if (!(ORIGINS as readonly string[]).includes(String(o))) throw new ApiError(400, 'Origem do cliente inválida.');
+  return String(o);
+}
 
 function validate(b: Body, list: MockCustomer[], selfId?: string) {
   const name = (b.name ?? '').trim();
@@ -118,23 +134,41 @@ export function customersApi(route: string, method: string, query: URLSearchPara
     const c: MockCustomer = {
       id: `c${Date.now()}`, type: body.type ?? 'PF', name: v.name, document: v.doc || null, phone: v.phone || null, email: v.email,
       city: (body.city ?? '').trim() || null, legalBasis: 'CONTRATO', marketingConsent: !!body.marketingConsent, anonymized: false,
-      createdAt: new Date().toISOString(), orders: [],
+      createdAt: new Date().toISOString(), origin: cleanOrigin(body.origin), orders: [],
     };
     list.push(c); save(scenario, list);
     return present(c);
+  }
+
+  if (route === '/api/customers/origens' && method === 'GET') {
+    // De onde vêm os clientes: quantos de cada origem e, para quem vê o financeiro, quanto compraram.
+    const live = list.filter((c) => !c.anonymized);
+    const since = Date.now() - 90 * 86400000;
+    const keys = [...ORIGINS, null];
+    const rows = keys.map((o) => {
+      const cs = live.filter((c) => (c.origin ?? null) === o);
+      return { origin: o, customers: cs.length, newLast90: cs.filter((c) => new Date(c.createdAt).getTime() >= since).length, ...(perms.includes('financeiro:ver') ? { spentCents: cs.reduce((t, c) => t + spent(c), 0) } : {}) };
+    }).filter((r) => r.customers > 0).sort((a, b) => (a.origin === null ? 1 : b.origin === null ? -1 : b.customers - a.customers));
+    return { total: live.length, rows };
   }
 
   const m = route.match(/^\/api\/customers\/([^/]+)(\/export|\/anonymize)?$/);
   const c = m && list.find((x) => x.id === m[1]);
   if (!m || !c) throw new ApiError(404, 'Cliente não encontrado.');
 
-  if (!m[2] && method === 'GET') return { ...c };
+  if (!m[2] && method === 'GET') {
+    // Pedidos do quadro (com itens, dá para repetir) vêm primeiro; depois o histórico antigo do exemplo.
+    const real = mockOrderList(scenario).filter((o) => o.customer.id === c.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      .map((o) => ({ id: o.id, number: o.number, status: o.status, totalCents: o.totalCents, createdAt: o.createdAt, items: o.items.map((i) => ({ productId: i.productId, quantity: i.quantity, name: i.product.name })) }));
+    return { ...c, orders: [...real, ...c.orders] };
+  }
   if (!m[2] && method === 'PUT') {
     need('clientes:editar');
     if (c.anonymized) throw new ApiError(409, 'Cliente anonimizado não pode ser editado.');
     const v = validate(body, list, c.id);
     Object.assign(c, {
       type: body.type ?? c.type, name: v.name, email: v.email, city: (body.city ?? '').trim() || null, marketingConsent: !!body.marketingConsent,
+      ...(body.origin !== undefined ? { origin: cleanOrigin(body.origin) } : {}),
       // Campo não enviado = continua como estava. Enviado vazio = apaga.
       ...(v.doc !== undefined ? { document: v.doc || null } : {}),
       ...(v.phone !== undefined ? { phone: v.phone || null } : {}),
@@ -144,7 +178,7 @@ export function customersApi(route: string, method: string, query: URLSearchPara
   }
   if (m[2] === '/export') {
     need('clientes:lgpd');
-    return { geradoEm: new Date().toISOString(), titular: { nome: c.name, tipo: c.type, documento: c.document, telefone: c.phone, email: c.email, cidade: c.city, baseLegal: c.legalBasis, consentimentoMarketing: c.marketingConsent, cadastradoEm: c.createdAt }, pedidos: c.orders };
+    return { geradoEm: new Date().toISOString(), titular: { nome: c.name, tipo: c.type, documento: c.document, telefone: c.phone, email: c.email, cidade: c.city, comoConheceu: c.origin, baseLegal: c.legalBasis, consentimentoMarketing: c.marketingConsent, cadastradoEm: c.createdAt }, pedidos: c.orders };
   }
   if (m[2] === '/anonymize' && method === 'POST') {
     need('clientes:lgpd');
@@ -174,4 +208,9 @@ export function mockCustomerStats(scenario: Scenario) {
     comConsentimento: all.filter((c) => !c.anonymized && c.marketingConsent).length,
     anonimizados: all.filter((c) => c.anonymized).length,
   };
+}
+
+/** Cadastro completo de todos os clientes, carregado uma vez (recompra). */
+export function mockCustomersFull(scenario: Scenario) {
+  return load(scenario);
 }

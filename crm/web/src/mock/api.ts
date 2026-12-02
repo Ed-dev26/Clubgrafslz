@@ -12,6 +12,7 @@ import { adminApi } from './admin';
 import { systemApi } from './system';
 import { quotesApi } from './quotes';
 import { receiptsApi } from './receipts';
+import { repurchaseApi } from './repurchase';
 import { productsApi } from './products';
 
 const PASSWORD = 'Demo2026clubgraf';
@@ -102,6 +103,9 @@ export async function mockApi<T>(path: string, opts: { method?: string; body?: u
       return { ordersByStatus: d.ordersByStatus, lateOrders: d.lateOrders, ordersMonth: d.ordersMonth } as T;
     }
     return d as T;
+  }
+  if (route.startsWith('/api/repurchase')) {
+    return repurchaseApi(route, method, scenario, [...PERMS[me.role]!], me.name) as T;
   }
   if (route.startsWith('/api/customers')) {
     return customersApi(route, method, new URLSearchParams(path.split('?')[1] ?? ''), opts.body as never ?? {}, scenario, [...PERMS[me.role]!]) as T;
