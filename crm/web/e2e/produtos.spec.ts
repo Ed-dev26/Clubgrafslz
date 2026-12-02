@@ -69,7 +69,10 @@ test('cada produto tem botão Editar; tocar na linha também abre', async ({ pag
 test('preenche preço, custo e prazo de um produto real e ele entra no pedido novo', async ({ page }) => {
   await entrar(page, 'Administrador', '#/pedidos');
   await page.getByRole('button', { name: 'Novo pedido' }).click();
-  await expect(page.locator('#ped-prod-0 option', { hasText: 'Lona com ilhós (sem preço)' })).toBeDisabled();
+  // Sem preço não aparece na lista (no celular, opção desligada confundia); um aviso explica.
+  await expect(page.locator('#ped-prod-0 option', { hasText: 'Lona com ilhós' })).toHaveCount(0);
+  await expect(page.locator('#ped-prod-0 option')).toHaveCount(2);
+  await expect(page.getByRole('status').filter({ hasText: '45 produtos ainda não têm preço e não aparecem na lista.' })).toBeVisible();
   await page.keyboard.press('Escape');
   await page.goto('./#/produtos');
   await editar(page, 'Lona com ilhós');
@@ -85,6 +88,24 @@ test('preenche preço, custo e prazo de um produto real e ele entra no pedido no
   await page.goto('./#/pedidos');
   await page.getByRole('button', { name: 'Novo pedido' }).click();
   await expect(page.locator('#ped-prod-0 option', { hasText: /^Lona com ilhós$/ })).toBeEnabled();
+  await expect(page.getByRole('status').filter({ hasText: '44 produtos ainda não têm preço' })).toBeVisible();
+});
+
+test('sem nenhum preço, o pedido novo explica por que a lista está vazia e leva a Produtos', async ({ page }) => {
+  // Igual ao que o Edvan viu: nenhum dos 46 produtos tem preço ainda.
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Administrador', exact: true }).click();
+  await page.locator('form').getByRole('button', { name: 'Entrar' }).click();
+  await expect(page.getByRole('heading', { name: /Olá/ })).toBeVisible();
+  await page.goto('./#/pedidos');
+  await page.getByRole('button', { name: 'Novo pedido' }).click();
+  await expect(page.getByText('Nenhum produto tem preço ainda.')).toBeVisible();
+  await expect(page.locator('#ped-prod-0 option')).toHaveText(['Nenhum produto com preço']);
+  await page.getByRole('link', { name: 'Produtos', exact: true }).last().click();
+  await expect(page.getByRole('heading', { name: 'Produtos' })).toBeVisible();
+  await page.getByRole('group', { name: 'Filtrar por categoria' }).getByRole('button', { name: 'Brindes' }).click();
+  await expect(tabela(page).locator('tbody tr')).toHaveCount(3);
+  await expect(tabela(page).locator('tbody tr').first()).toContainText('Brindes');
 });
 
 test('cadastra produto novo', async ({ page }) => {

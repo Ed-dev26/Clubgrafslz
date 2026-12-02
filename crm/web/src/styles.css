@@ -613,7 +613,8 @@ textarea.input { height: auto; padding-top: 10px; resize: vertical; font: inheri
   .products-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 12px 8px; border-bottom: 1px solid var(--border); }
   .products-table td { border: 0; padding: 0; min-width: 0 !important; }
   .products-table td:first-child { grid-column: 1 / -1; }
-  .products-table .col-cat, .products-table .col-cost { display: none; }
+  .products-table .col-cost { display: none; }
+  .products-table .col-cat { grid-column: 1 / -1; font-size: 12.5px; color: var(--muted); margin-top: -2px; }
   .products-table td.right { text-align: left; }
   .products-table .col-margin, .products-table .col-act { justify-self: end; }
   .chips-row { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; max-width: 100%; }

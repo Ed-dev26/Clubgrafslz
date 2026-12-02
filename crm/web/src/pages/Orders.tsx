@@ -1,4 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { AlertTriangle, ArrowLeft, ArrowRight, Ban, ChevronRight, ClipboardList, FileText, Plus, Search, Trash2, UserPlus, X } from 'lucide-react';
 import { maskPhone, onlyDigits, phoneProblem } from '../lib/documents';
 import { api } from '../lib/api';
@@ -336,9 +337,12 @@ function NewOrder({ onClose, onSaved }: { onClose: () => void; onSaved: (o: Orde
 
   const byCategory = useMemo(() => {
     const m = new Map<string, Product[]>();
-    for (const p of products.data ?? []) m.set(p.category, [...(m.get(p.category) ?? []), p]);
+    // Só entra no pedido produto com preço. Os sem preço ficam fora da lista (no celular, opção desligada some ou confunde).
+    for (const p of products.data ?? []) if (p.priceCents !== null) m.set(p.category, [...(m.get(p.category) ?? []), p]);
     return [...m.entries()];
   }, [products.data]);
+  const semPreco = (products.data ?? []).filter((p) => p.priceCents === null).length;
+  const comPreco = (products.data ?? []).length - semPreco;
 
   return (
     <Modal title="Novo pedido" onClose={onClose}>
@@ -385,15 +389,25 @@ function NewOrder({ onClose, onSaved }: { onClose: () => void; onSaved: (o: Orde
           )}
         </div>
 
+        {products.data && semPreco > 0 && (
+          <div className={`alert ${comPreco ? 'warn' : 'error'}`} role="status" style={{ marginBottom: 10 }}>
+            <span>
+              {comPreco
+                ? <>{semPreco} {semPreco === 1 ? 'produto ainda não tem preço e não aparece' : 'produtos ainda não têm preço e não aparecem'} na lista.</>
+                : <><b>Nenhum produto tem preço ainda.</b> Por isso a lista de produtos está vazia.</>}
+              {' '}{can('produtos:editar') ? <>Preencha em <Link to="/produtos">Produtos</Link> (botão Editar).</> : 'Peça ao administrador para preencher os preços em Produtos.'}
+            </span>
+          </div>
+        )}
         {items.map((it, i) => (
           <div key={i} className="item-row">
             <div className="field">
               <label htmlFor={`ped-prod-${i}`}>Produto</label>
               <select id={`ped-prod-${i}`} className="input" value={it.productId} onChange={(e) => setItems((s) => s.map((x, j) => (j === i ? { ...x, productId: e.target.value } : x)))}>
-                <option value="">Escolha...</option>
+                <option value="">{comPreco ? 'Escolha...' : 'Nenhum produto com preço'}</option>
                 {byCategory.map(([cat, list]) => (
                   <optgroup key={cat} label={cat}>
-                    {list.map((p) => <option key={p.id} value={p.id} disabled={p.priceCents === null}>{p.name}{p.priceCents === null ? ' (sem preço)' : ''}</option>)}
+                    {list.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
                   </optgroup>
                 ))}
               </select>
