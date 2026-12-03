@@ -172,6 +172,8 @@ model Order {
   delivery    OrderDelivery?
   confirmations OrderConfirmation[]
   quoteSettings QuoteSetting?
+  salesLead   SalesLead?
+  salesFollowUps SalesFollowUp[]
 
   @@index([status])
   @@index([createdAt])
@@ -508,4 +510,32 @@ model OrderConfirmation {
   @@index([orderId])
   @@index([status])
   @@map("order_confirmations")
+}
+
+/// Pacote Vendas: cobrança de resposta do orçamento (1ª aos 2 dias, 2ª aos 5, última aos 10). Uma por etapa; só cresce.
+model SalesFollowUp {
+  id       BigInt   @id @default(autoincrement())
+  orderId  String
+  order    Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  step     Int
+  at       DateTime @default(now())
+  userName String
+
+  @@unique([orderId, step])
+  @@map("sales_follow_ups")
+}
+
+/// Pacote Vendas: situação do orçamento no funil. "Em conversa" para as cobranças; perdido guarda o motivo.
+/// O texto livre do motivo (lostNote) é apagado se o cliente for anonimizado (LGPD).
+model SalesLead {
+  orderId    String    @id
+  order      Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  talkingAt  DateTime?
+  talkingBy  String?
+  lostReason String?
+  lostNote   String?
+  lostAt     DateTime?
+  lostBy     String?
+
+  @@map("sales_leads")
 }

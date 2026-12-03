@@ -8,7 +8,7 @@ import type { Scenario } from './config';
 import { mockOrderList, ordersApi, type MockOrder } from './orders';
 import { mockCustomerById, mockCustomerList } from './customers';
 import { paymentRule } from '../lib/payment';
-import { FOLLOW_STEPS, LOSS_REASONS, type LossReason } from '../lib/sales';
+import { FOLLOW_STEPS, LOSS_REASONS, followMessage, type LossReason } from '../lib/sales';
 
 interface Follow { step: number; at: string; by: string }
 interface Rec { sentAt?: string; talkingAt?: string; follows: Follow[]; lost?: { reason: LossReason; note: string | null; at: string; by: string } }
@@ -56,15 +56,6 @@ function load(scenario: Scenario): Store {
 function save(s: Store) { try { sessionStorage.setItem(KEY, JSON.stringify(s)); } catch { /* ignora */ } }
 
 export type Stage = 'A_ENVIAR' | 'AGUARDANDO' | 'CONVERSA' | 'APROVADO' | 'PERDIDO';
-
-function firstName(c: { type: string; name: string }) { return c.type === 'PF' ? c.name.split(' ')[0]! : c.name; }
-
-export function followMessage(step: number, c: { type: string; name: string }, number: number, totalCents: number) {
-  const n = firstName(c);
-  if (step === 1) return `Olá, ${n}! Tudo bem? Passando para saber se deu para ver o orçamento nº ${number} da ClubGraf, de ${brl(totalCents)}. Posso ajudar com alguma dúvida?`;
-  if (step === 2) return `Olá, ${n}! O orçamento nº ${number} continua separado para você. Se precisar, ajusto a quantidade ou o prazo para caber no que você precisa.`;
-  return `Olá, ${n}! Vou encerrar o orçamento nº ${number} por aqui. Se ainda precisar, é só me chamar que faço um novo na hora.`;
-}
 
 function cardOf(o: MockOrder, rec: Rec | undefined, scenario: Scenario, quotes: ReturnType<typeof readQuotes>) {
   const c = mockCustomerById(scenario, o.customer.id);

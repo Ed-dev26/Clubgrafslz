@@ -18,7 +18,7 @@ if (app === owner) {
   await q(`REVOKE ALL ON ALL TABLES IN SCHEMA public FROM ${role}`);
   await q(`GRANT USAGE ON SCHEMA public TO ${role}`);
   await q(`GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA public TO ${role}`);
-  await q(`REVOKE UPDATE ON audit_log, order_events, backup_runs, product_price_changes, receipts, quote_versions FROM ${role}`);
+  await q(`REVOKE UPDATE ON audit_log, order_events, backup_runs, product_price_changes, receipts, quote_versions, sales_follow_ups FROM ${role}`);
   // LGPD: o sistema só consegue apagar dados pessoais da auditoria por esta função (ver migração backup_lgpd).
   await q(`GRANT EXECUTE ON FUNCTION lgpd_redigir_auditoria(text) TO ${role}`);
   // Produto só é apagado se nunca entrou em pedido (a chave estrangeira impede o resto).

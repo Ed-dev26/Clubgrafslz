@@ -156,21 +156,21 @@ Registro contínuo de como o CRM foi feito: ferramentas, etapas, testes e corre�
 - **Verificação de ponta a ponta (03/12/2026, pedido do Edvan):** servidor de produção + PostgreSQL + tela de produção + caixa na nuvem (o mesmo código do Worker), com 4 perfis. Passos conferidos: todas as telas abrem; cadastrar produto, cliente e pedido; orçamento (prévia, WhatsApp, link, PDF); etapas do pedido; ordem de serviço; pedido confirmado (WhatsApp, e-mail na fila, link, PDF); comprovante de entrega; recibo (baixa, WhatsApp, link, PDF); os 3 links do cliente com página e PDF; planilha do mês (.xlsx); painel e lembrete de recompra; resposta LGPD; auditoria; backup; permissões de Produção e Atendimento; anonimizar apagando os 3 links da nuvem. Resultado: tudo certo, nenhum erro do servidor nem da tela. Achado e corrigido: o aviso dizia "sem internet" quando, na verdade, faltava configurar a caixa na nuvem ou o Gmail (erro 197).
 - **Falta configurar com o Edvan:** conta grátis da Cloudflare (`crm/nuvem/LEIA-ME.md`) e senha de app do Gmail (INSTALACAO.md, Parte 4). Sem elas tudo funciona, e os envios por link ficam na fila.
 
-### Pacote Vendas (protótipo, 03/12/2026, aguardando aprovação)
+### Pacote Vendas (aprovado em 03/12/2026, no banco real)
 Saiu da pesquisa comercial (página "CRM ClubGraf: plano comercial") e das respostas da gráfica.
 - Tela nova **Vendas** (Administrador e Atendimento): funil A enviar → Aguardando resposta → Em conversa → Aprovado → Perdido, com o total em R$ por etapa, taxa de fechamento e valor perdido em 30 dias.
 - **Cobrar hoje**: lembrete com 2, 5 e 10 dias sem resposta, mensagem pronta (dá para editar) e abertura do WhatsApp; a cobrança fica registrada.
 - **Motivo de perda** obrigatório (preço, prazo, comprou em outro lugar, desistiu, sem resposta, outro) e gráfico "Por que perdemos".
 - **Regra de pagamento**: 50% na encomenda e 50% na retirada; abaixo de R$ 150 tudo adiantado. Aparece ao aprovar, no orçamento e no pedido. Produção só começa com o sinal pago (gerente libera com motivo).
 - Testes: `e2e/vendas.spec.ts` (6 testes × computador e celular = 12). Erros 198 a 200.
-- No banco real falta: tabela de cobranças e de motivo de perda, data de envio do orçamento (já existe em QuoteSend), regra no servidor (`defaultSettings` e PATCH de status).
+- **No banco real (03/12):** tabelas `sales_follow_ups` (uma cobrança por etapa; o sistema não consegue alterar) e `sales_leads` (Em conversa e motivo de perda). A data de envio vem do primeiro envio do orçamento. Rota `/api/sales` (Administrador e Atendimento; Produção recebe 403). Regra de pagamento no servidor: condição padrão do orçamento e correção para 100% abaixo de R$ 150 (salvar, PDF e envio). Trava do sinal no servidor: Aprovação → Produção confere as receitas pagas e não estornadas do pedido; só o Administrador libera, com motivo no histórico e na auditoria. O pedido mostra quanto falta de sinal. LGPD: o detalhe do motivo de perda é apagado ao anonimizar. Testes: `test/vendas.test.ts` (9). Erros 201 a 205. Verificação no sistema real pela tela (servidor instalado + PostgreSQL): orçamento abaixo de R$ 150 sai 100% adiantado, funil abre, cobrança abre o WhatsApp, perda com motivo, aprovação com o sinal, Atendimento travado sem sinal, gerente libera com motivo no histórico, Produção sem acesso. Sem erros de tela nem do servidor.
 
 ## 5. Números até agora
 
 | | Quantidade |
 |---|---|
-| Erros e problemas corrigidos | 197 registrados (1 pendente: scripts do Windows, a validar na instalação) |
-| Testes do servidor | 169 (documentos do pedido, login, painel, clientes, pedidos, financeiro, usuários, auditoria, backup, LGPD, segurança, Sentry, unidades, produtos, cliente volta, recibos, orçamentos, caixa na nuvem) |
+| Erros e problemas corrigidos | 205 registrados (1 pendente: scripts do Windows, a validar na instalação) |
+| Testes do servidor | 178 (vendas, documentos do pedido, login, painel, clientes, pedidos, financeiro, usuários, auditoria, backup, LGPD, segurança, Sentry, unidades, produtos, cliente volta, recibos, orçamentos, caixa na nuvem) |
 | Testes das telas | 111 testes × 2 aparelhos = 222 execuções (2 puladas de propósito) |
 | Verificação de ponta a ponta no sistema real | 38 passos, 4 perfis, sem erros |
 | Cenários de protótipo | 8 (novo: internet caiu) |

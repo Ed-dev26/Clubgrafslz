@@ -118,6 +118,12 @@ describe('etapas', () => {
 
   it('Produção começa, termina e volta para produção, mas não entrega nem cancela', async () => {
     await mover('at', 'APROVACAO');
+    // Pacote Vendas: sem o sinal pago o pedido não entra em Produção (abaixo de R$ 150 é tudo adiantado).
+    const travado = await mover('prod', 'PRODUCAO');
+    expect(travado.statusCode).toBe(409);
+    expect(travado.json().erro).toMatch(/^Falta receber o sinal: R\$\s?119,80 \(100% adiantado\).*peça ao gerente/);
+    const by = (await prisma.user.findFirstOrThrow({ where: { email: `at-${tag}@fase3.local` } })).id;
+    await prisma.financialEntry.create({ data: { kind: 'RECEITA', status: 'PAGO', description: 'Pedido adiantado', category: 'Vendas', amountCents: 11980, method: 'PIX', dueDate: new Date(), paidAt: new Date(), orderId: id, createdById: by } });
     expect((await mover('prod', 'PRODUCAO')).statusCode).toBe(200);
     expect((await mover('prod', 'PRONTO')).statusCode).toBe(200);
     expect((await mover('prod', 'ENTREGUE')).statusCode).toBe(403);
