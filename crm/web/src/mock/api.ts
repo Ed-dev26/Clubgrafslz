@@ -13,6 +13,7 @@ import { systemApi } from './system';
 import { quotesApi } from './quotes';
 import { receiptsApi } from './receipts';
 import { repurchaseApi } from './repurchase';
+import { salesApi } from './sales';
 import { productsApi } from './products';
 import { lgpdReportApi, orderDocsApi } from './orderdocs';
 
@@ -104,6 +105,9 @@ export async function mockApi<T>(path: string, opts: { method?: string; body?: u
       return { ordersByStatus: d.ordersByStatus, lateOrders: d.lateOrders, ordersMonth: d.ordersMonth } as T;
     }
     return d as T;
+  }
+  if (route.startsWith('/api/sales')) {
+    return salesApi(route, method, (opts.body ?? {}) as Record<string, unknown>, scenario, [...PERMS[me.role]!], me.name) as T;
   }
   if (route.startsWith('/api/repurchase')) {
     return repurchaseApi(route, method, scenario, [...PERMS[me.role]!], me.name) as T;

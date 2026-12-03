@@ -2,6 +2,7 @@
 import { ApiError } from '../lib/api';
 import { CATEGORIES, METHODS, sameDayIn, todayYmd } from '../lib/finance';
 import type { Scenario } from './config';
+import { paymentRule } from '../lib/payment';
 import { mockOrderList } from './orders';
 
 export interface MockEntry {
@@ -43,8 +44,16 @@ function generate(scenario: Scenario): MockEntry[] {
       add({ ...base, kind: 'RECEITA', status: 'PAGO', description: `Pedido #${o.number}`, category: 'Vendas', amountCents: o.totalCents, dueDate: created, paidAt: ymdOf(o.updatedAt), method: pick(METHODS) });
       continue;
     }
-    const half = Math.round(o.totalCents / 2);
-    add({ ...base, kind: 'RECEITA', status: 'PAGO', description: `Sinal 50% pedido #${o.number}`, category: 'Sinal de pedido', amountCents: half, dueDate: created, paidAt: created, method: pick(METHODS) });
+    // Regra da gráfica: abaixo de R$ 150 é tudo adiantado. Metade dos pedidos em Aprovação ainda não pagou o sinal (mostra a trava da Produção).
+    const rule = paymentRule(o.totalCents);
+    const noDeposit = o.status === 'APROVACAO' && o.number % 2 === 0;
+    if (rule.condition === '100' && !noDeposit) {
+      add({ ...base, kind: 'RECEITA', status: 'PAGO', description: `Pedido #${o.number} (adiantado)`, category: 'Vendas', amountCents: o.totalCents, dueDate: created, paidAt: created, method: pick(METHODS) });
+      continue;
+    }
+    const half = rule.condition === '100' ? o.totalCents : rule.depositCents;
+    add({ ...base, kind: 'RECEITA', status: noDeposit ? 'PENDENTE' : 'PAGO', description: rule.condition === '100' ? `Pedido #${o.number} (adiantado)` : `Sinal 50% pedido #${o.number}`, category: rule.condition === '100' ? 'Vendas' : 'Sinal de pedido', amountCents: half, dueDate: created, paidAt: noDeposit ? null : created, method: noDeposit ? null : pick(METHODS) });
+    if (half >= o.totalCents) continue;
     const due = o.dueDate ? ymdOf(o.dueDate) : shift(created, 5);
     const paidRest = o.status === 'ENTREGUE';
     add({ ...base, kind: 'RECEITA', status: paidRest ? 'PAGO' : 'PENDENTE', description: `Restante pedido #${o.number}`, category: 'Vendas', amountCents: o.totalCents - half, dueDate: due, paidAt: paidRest ? due : null, method: paidRest ? pick(METHODS) : null });

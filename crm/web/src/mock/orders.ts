@@ -5,6 +5,8 @@ import { mockCustomerList } from './customers';
 import { allowedMoves, FLOW } from '../lib/orderFlow';
 import { productStore } from './products';
 import { REAL_PRODUCTS } from '../lib/realProducts';
+import { orderPaidEntries } from './finance';
+import { paymentRule } from '../lib/payment';
 
 // Pedidos de exemplo usam os produtos reais da gráfica com preços inventados (só no histórico falso do protótipo).
 const SAMPLE: Record<string, [number, number, number]> = {
@@ -82,6 +84,13 @@ function save(scenario: Scenario, list: MockOrder[]) {
 
 const brl = (c: number) => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const summary = ({ history, ...o }: MockOrder) => o;
+
+/** Quanto o pedido precisa ter pago antes da Produção, e quanto falta. */
+export function depositGate(scenario: Scenario, o: Pick<MockOrder, 'id' | 'totalCents'>) {
+  const rule = paymentRule(o.totalCents);
+  const paid = orderPaidEntries(scenario, o.id).reduce((t, e) => t + e.amountCents, 0);
+  return { rule, paidCents: paid, missingCents: Math.max(0, rule.depositCents - paid) };
+}
 /** Produção não vê valores (igual ao painel). */
 function forRole<T extends Partial<MockOrder>>(o: T, perms: string[]): T {
   if (perms.includes('pedidos:editar')) return o;
@@ -90,7 +99,7 @@ function forRole<T extends Partial<MockOrder>>(o: T, perms: string[]): T {
   return { ...rest, items: (o.items ?? []).map(({ unitPriceCents, ...i }) => { void unitPriceCents; return i; }) } as unknown as T;
 }
 
-interface Body { customerId?: string; dueDate?: string; notes?: string; discountCents?: number; discountReason?: string; items?: { productId: string; quantity: number }[]; status?: string; reason?: string }
+interface Body { customerId?: string; dueDate?: string; notes?: string; discountCents?: number; discountReason?: string; items?: { productId: string; quantity: number }[]; status?: string; reason?: string; release?: string }
 
 export function ordersApi(route: string, method: string, query: URLSearchParams, body: Body, scenario: Scenario, perms: string[], userName: string) {
   const need = (p: string) => { if (!perms.includes(p)) throw new ApiError(403, 'Seu perfil não tem acesso a esta função.'); };
@@ -136,7 +145,7 @@ export function ordersApi(route: string, method: string, query: URLSearchParams,
   const m = route.match(/^\/api\/orders\/([^/]+)(\/status)?$/);
   const o = m && list.find((x) => x.id === m[1]);
   if (!m || !o) throw new ApiError(404, 'Pedido não encontrado.');
-  if (!m[2] && method === 'GET') return forRole({ ...o }, perms);
+  if (!m[2] && method === 'GET') return forRole({ ...o, deposit: perms.includes('pedidos:editar') ? depositGate(scenario, o) : undefined }, perms);
   if (m[2] && method === 'PATCH') {
     const to = body.status ?? '';
     if (o.status === 'ENTREGUE' || o.status === 'CANCELADO') throw new ApiError(409, 'Pedido encerrado não muda de etapa.');
@@ -149,11 +158,23 @@ export function ordersApi(route: string, method: string, query: URLSearchParams,
     if (to === 'CANCELADO' && reason.length < 3) throw new ApiError(400, 'Informe o motivo do cancelamento.');
     const back = FLOW.indexOf(to as (typeof FLOW)[number]) < FLOW.indexOf(o.status as (typeof FLOW)[number]);
     if (back && reason.length < 3) throw new ApiError(400, 'Informe por que o pedido está voltando de etapa.');
-    o.history.push({ at: new Date().toISOString(), userName, from: o.status, to, note: reason || null });
+    // Trava do sinal: só entra em Produção com a entrada paga (50%, ou 100% abaixo de R$ 150).
+    // O gerente (Administrador) pode liberar sem sinal, com motivo; o evento Aprovação → Produção continua no histórico.
+    let note = reason || null;
+    if (o.status === 'APROVACAO' && to === 'PRODUCAO') {
+      const g = depositGate(scenario, o);
+      if (g.missingCents > 0) {
+        const release = (body.release ?? '').trim();
+        if (!release) throw new ApiError(409, `Falta receber o sinal: ${brl(g.missingCents)} (${g.rule.short}). Registre o pagamento no Financeiro antes de produzir${perms.includes('usuarios:gerenciar') ? ', ou libere sem sinal informando o motivo.' : ', ou peça ao gerente para liberar.'}`);
+        if (!perms.includes('usuarios:gerenciar')) throw new ApiError(403, 'Só o gerente (Administrador) pode liberar a produção sem o sinal.');
+        if (release.length < 3) throw new ApiError(400, 'Informe o motivo para liberar sem o sinal.');
+        note = `Liberado sem sinal: ${release}`;
+      }
+    }
+    o.history.push({ at: new Date().toISOString(), userName, from: o.status, to, note });
     o.status = to; o.updatedAt = new Date().toISOString();
     save(scenario, list);
     return forRole(summary(o), perms);
   }
-  void brl;
   throw new ApiError(404, 'Esta parte ainda não existe no protótipo.');
 }

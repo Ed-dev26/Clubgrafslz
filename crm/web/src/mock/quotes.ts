@@ -9,6 +9,7 @@ import { productStore } from './products';
 import { mockCustomerById } from './customers';
 import { buildQuote, defaultSettings, LINK_DAYS, METHODS, quoteKey, type QuoteSettings } from '../lib/quote/build';
 import { quoteTotals, type QuoteData } from '../lib/quote/html';
+import { paymentRule } from '../lib/payment';
 
 export interface PublishedQuote { data: QuoteData; expiresAt: string; openedAt: string | null; createdAt: string }
 interface Version { version: number; at: string; by: string; totalCents: number; key: string; token: string; expiresAt: string }
@@ -57,6 +58,11 @@ function cleanSettings(b: Partial<QuoteSettings> | undefined, base: QuoteSetting
   if (notes.some((n) => n.length > 240)) throw new ApiError(400, 'Cada observação pode ter até 240 letras.');
   return { validDays: Number(s.validDays), deadline, condition: s.condition, method: s.method, shippingCents: ship, notes };
 }
+/** Regra da gráfica: abaixo de R$ 150 é tudo adiantado; o servidor corrige mesmo se a tela mandar 50%. */
+function applyRule(s: QuoteSettings, o: { items: { quantity: number; unitPriceCents: number }[]; discountCents: number }): QuoteSettings {
+  const t = o.items.reduce((a, i) => a + i.quantity * i.unitPriceCents, 0) - o.discountCents + s.shippingCents;
+  return paymentRule(t).condition === '100' ? { ...s, condition: '100' } : s;
+}
 
 export function quotesApi(route: string, method: string, body: Record<string, unknown>, scenario: Scenario, perms: string[], userName: string) {
   if (!perms.includes('pedidos:editar')) throw new ApiError(403, 'Seu perfil não tem acesso a orçamentos.');
@@ -88,7 +94,7 @@ export function quotesApi(route: string, method: string, body: Record<string, un
 
   if (!m[2] && method === 'GET') { seedExpiredExample(buildQuote(order, customer, rec.settings, 1, new Date().toISOString())); return view(); }
   if (!m[2] && method === 'PUT') {
-    rec.settings = cleanSettings(body as Partial<QuoteSettings>, rec.settings);
+    rec.settings = applyRule(cleanSettings(body as Partial<QuoteSettings>, rec.settings), order);
     all[order.id] = rec; saveStore(scenario, all);
     return view();
   }
@@ -97,7 +103,7 @@ export function quotesApi(route: string, method: string, body: Record<string, un
     if (!channel) throw new ApiError(400, 'Escolha WhatsApp ou e-mail.');
     if (channel === 'whatsapp' && !c.phone) throw new ApiError(400, 'O cliente não tem WhatsApp no cadastro. Cadastre o número em Clientes.');
     if (channel === 'email' && !c.email) throw new ApiError(400, 'O cliente não tem e-mail no cadastro. Cadastre o e-mail em Clientes.');
-    rec.settings = cleanSettings(body.settings as Partial<QuoteSettings>, rec.settings);
+    rec.settings = applyRule(cleanSettings(body.settings as Partial<QuoteSettings>, rec.settings), order);
     const now = new Date().toISOString();
     const last = rec.versions.at(-1);
     const draft = buildQuote(order, customer, rec.settings, (last?.version ?? 0) + 1, now);

@@ -11,6 +11,24 @@ const test = base.extend<{ semErrosJs: void }>({
 });
 test.use({ timezoneId: 'America/Fortaleza', locale: 'pt-BR' });
 
+/** Pedido novo não tem sinal pago: o gerente libera a Produção com motivo (trava do Pacote Vendas). */
+async function liberarSeTravado(page: Page, n: string) {
+  const liberar = page.getByLabel('Liberar a produção sem o sinal');
+  await expect(page.getByRole('dialog', { name: `Pedido #${n}` }).locator('.stage-pill', { hasText: 'Produção' }).or(liberar)).toBeVisible();
+  if (await liberar.isVisible()) {
+    await liberar.fill('Teste: libera sem sinal');
+    await page.getByRole('button', { name: 'Liberar e mandar para Produção' }).click();
+  }
+}
+/** Só o gerente libera sem sinal: prepara o pedido como Administrador e volta como a pessoa do teste. */
+async function trocarUsuario(page: Page, quem: string) {
+  await page.evaluate(() => { try { const s = JSON.parse(sessionStorage.getItem('crm-mock-estado') ?? '{}'); s.userId = null; sessionStorage.setItem('crm-mock-estado', JSON.stringify(s)); } catch { /* */ } });
+  await page.goto('./');
+  await page.getByRole('button', { name: quem, exact: true }).click();
+  await page.locator('form').getByRole('button', { name: 'Entrar' }).click();
+  await expect(page.getByRole('heading', { name: /Olá/ })).toBeVisible();
+}
+
 async function entrar(page: Page, quem: string, cenario = 'normal') {
   await page.addInitScript((c) => { try { localStorage.setItem('crm-mock-cenario', c); } catch { /* */ } }, cenario);
   await page.addInitScript(() => { try { sessionStorage.setItem('crm-mock-precos-teste', JSON.stringify({ 'Banner em Lona com acabamento': [5990, 2400, 2, 'Lona fosca 440g com ilhós'] })); } catch { /* */ } });
@@ -37,6 +55,7 @@ async function pedidoEntregue(page: Page, isMobile: boolean) {
   await page.getByRole('button', { name: new RegExp(`^Abrir pedido ${n} de`) }).click();
   for (const st of ['Arte', 'Aprovação', 'Produção', 'Pronto']) {
     await page.getByRole('button', { name: `Avançar para ${st}` }).click();
+    if (st === 'Produção') await liberarSeTravado(page, n);
     await expect(page.getByRole('dialog', { name: `Pedido #${n}` }).locator('.stage-pill')).toHaveText(st);
   }
   // Antes de finalizar, não tem recibo.
@@ -46,6 +65,11 @@ async function pedidoEntregue(page: Page, isMobile: boolean) {
   return n;
 }
 const folha = (page: Page) => page.frameLocator('.quote-preview iframe');
+async function reabrir(page: Page, isMobile: boolean, n: string, etapa: string) {
+  await page.goto('./#/pedidos');
+  if (isMobile) await page.getByRole('tab', { name: new RegExp(etapa) }).click();
+  await page.getByRole('button', { name: new RegExp(`^Abrir pedido ${n} de`) }).click();
+}
 async function abrirRecibo(page: Page, n: string) {
   await page.getByRole('button', { name: 'Recibo', exact: true }).click();
   await expect(page.getByRole('dialog', { name: `Recibo do pedido #${n}` })).toBeVisible();
@@ -137,8 +161,10 @@ test('envio por WhatsApp e página do cliente com o PDF', async ({ page, isMobil
 });
 
 test('Atendimento vê o recibo, mas quem dá baixa é o Financeiro', async ({ page, isMobile }) => {
-  await entrar(page, 'Atendimento');
+  await entrar(page, 'Administrador');
   const n = await pedidoEntregue(page, isMobile);
+  await trocarUsuario(page, 'Atendimento');
+  await reabrir(page, isMobile, n, 'Entregue');
   await abrirRecibo(page, n);
   await expect(page.getByText('Peça ao Financeiro para dar baixa.')).toBeVisible();
   await expect(page.getByRole('button', { name: /Registrar R\$/ })).toHaveCount(0);

@@ -650,3 +650,32 @@ textarea.input { height: auto; padding-top: 10px; resize: vertical; font: inheri
 
 /* Documentos do pedido (Leva 1) */
 .doc-tabs { margin-bottom: 14px; flex-wrap: wrap; }
+
+/* Pacote Vendas: funil de orçamentos */
+.kanban.funnel { grid-template-columns: repeat(5, minmax(180px, 1fr)); }
+.funnel-sum { font-weight: 700; font-size: 15px; margin: -4px 0 10px; color: var(--text); }
+.kcard.due { border-color: rgba(247, 144, 9, 0.6); }
+.kcard .badge + .badge, .kcard .card-actions { margin-top: 6px; }
+.card-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.card-actions .btn.sm { padding: 5px 9px; font-size: 12.5px; }
+.sales-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin-bottom: 10px; }
+.due-list { display: grid; }
+.due-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 0; border-top: 1px solid var(--border); }
+.due-row .grow { flex: 1 1 200px; }
+.due-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.reason-pick { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.reason-pick legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
+.chip-btn { border: 1px solid var(--border); background: var(--card); color: var(--text); border-radius: 999px; padding: 8px 14px; font: inherit; font-size: 14px; cursor: pointer; }
+.chip-btn.on { background: var(--danger); border-color: var(--danger); color: #fff; }
+.chip-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.pay-rule { border: 1px solid var(--border); background: var(--card-2); border-radius: 12px; padding: 12px; display: grid; gap: 6px; }
+.pay-split { display: flex; flex-wrap: wrap; gap: 10px 24px; }
+.pay-split > div { display: grid; }
+.pay-split b { font-size: 18px; }
+@media (max-width: 820px) {
+  .kanban.funnel { grid-template-columns: 1fr; }
+  .due-actions { width: 100%; }
+}
+.bar-row.loss-row { grid-template-columns: minmax(90px, 170px) 1fr auto; }
+.bar-row.loss-row .val { white-space: nowrap; }
+@media (max-width: 820px) { .bar-row.loss-row { grid-template-columns: 1fr auto; } .bar-row.loss-row .bar-track { grid-column: 1 / -1; grid-row: 2; } }

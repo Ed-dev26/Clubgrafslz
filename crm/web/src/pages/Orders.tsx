@@ -29,7 +29,7 @@ interface Order {
 }
 /** Pedido novo já preenchido: repetir um pedido antigo ou atender um lembrete de recompra. */
 export interface OrderStart { customer: { id: string; name: string }; items: { productId: string; quantity: number; name?: string }[]; from?: number; reason?: string }
-type OrderDetail = Order & { history: { at: string; userName: string; from: string | null; to: string; note?: string | null }[] };
+type OrderDetail = Order & { deposit?: { rule: { short: string; label: string; depositCents: number }; paidCents: number; missingCents: number }; history: { at: string; userName: string; from: string | null; to: string; note?: string | null }[] };
 interface Product { id: string; name: string; category: string; priceCents: number | null; leadDays: number }
 
 const COLORS: Record<string, string> = { ORCAMENTO: '#6B7390', ARTE: '#7A5AF8', APROVACAO: '#F79009', PRODUCAO: '#1F4BFF', PRONTO: '#12B76A', ENTREGUE: '#0B1433', CANCELADO: '#F04438' };
@@ -155,22 +155,25 @@ function OrderView({ id, showMoney, onClose, onChanged }: { id: string; showMone
   const [repeat, setRepeat] = useState(false);
   const [pending, setPending] = useState<string | null>(null); // etapa que precisa de motivo
   const [reason, setReason] = useState('');
+  const [release, setRelease] = useState<string | null>(null); // gerente liberando produção sem sinal
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const moves = data ? allowedMoves(data.status, me?.permissions ?? []) : [];
 
-  async function move(to: string, why?: string) {
+  async function move(to: string, why?: string, releaseWhy?: string) {
     if (!data) return;
     setBusy(true);
     setMsg(null);
     try {
-      await api(`/api/orders/${id}/status`, { method: 'PATCH', body: { status: to, reason: why } });
+      await api(`/api/orders/${id}/status`, { method: 'PATCH', body: { status: to, reason: why, release: releaseWhy } });
       setPending(null);
       setReason('');
+      setRelease(null);
       reload();
       onChanged(`Pedido #${data.number} foi para ${STATUS_LABEL[to]}.`);
     } catch (e) {
       setMsg((e as Error).message);
+      if (to === 'PRODUCAO' && can('usuarios:gerenciar') && /sinal/i.test((e as Error).message)) setRelease('');
     } finally {
       setBusy(false);
     }
@@ -220,6 +223,14 @@ function OrderView({ id, showMoney, onClose, onChanged }: { id: string; showMone
               </div>
             )}
           </div>
+          {showMoney && data.deposit && ['ORCAMENTO', 'ARTE', 'APROVACAO'].includes(data.status) && (
+            <div className={`alert ${data.deposit.missingCents > 0 ? 'warn' : 'info'}`} data-testid="sinal-pedido">
+              <b>Pagamento: {data.deposit.rule.label}.</b>{' '}
+              {data.deposit.missingCents > 0
+                ? <>Falta receber {brl(data.deposit.missingCents)} de sinal para entrar em Produção.</>
+                : <>Sinal pago ({brl(data.deposit.paidCents)}). Pode entrar em Produção.</>}
+            </div>
+          )}
           {data.notes && <div><div className="cell-sub">Observações</div><div className="wrap">{data.notes}</div></div>}
 
           {moves.length > 0 && !pending && (
@@ -246,6 +257,16 @@ function OrderView({ id, showMoney, onClose, onChanged }: { id: string; showMone
             </div>
           )}
           {msg && <div className="alert error" role="alert">{msg}</div>}
+          {release !== null && (
+            <div className="confirm-box">
+              <label htmlFor="liberar-motivo" style={{ fontWeight: 600 }}>Liberar a produção sem o sinal</label>
+              <input id="liberar-motivo" className="input" value={release} onChange={(e) => setRelease(e.target.value)} placeholder="Ex.: cliente antigo, paga na retirada" />
+              <div style={{ display: 'flex', gap: 10, marginTop: 10, flexWrap: 'wrap' }}>
+                <button className="btn sm" onClick={() => setRelease(null)}>Não liberar</button>
+                <button className="btn sm primary" disabled={release.trim().length < 3 || busy} onClick={() => move('PRODUCAO', undefined, release.trim())}>Liberar e mandar para Produção</button>
+              </div>
+            </div>
+          )}
 
           <div>
             <div className="cell-sub" style={{ marginBottom: 6 }}>Histórico</div>

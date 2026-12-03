@@ -10,6 +10,7 @@ import { dateTime, date } from '../lib/format';
 import { ErrorBox, Loading, Modal } from '../components/ui';
 import { buildQuote, METHODS, quoteKey, VALID_DAYS, type QuoteCustomer, type QuoteOrder, type QuoteSettings } from '../lib/quote/build';
 import { quoteFileName, quoteHtml, quoteTotals } from '../lib/quote/html';
+import { FULL_UPFRONT_BELOW_CENTS, paymentRule } from '../lib/payment';
 
 interface SendRow { at: string; by: string; channel: 'whatsapp' | 'email'; to: string; version: number; status: 'ENVIADO' | 'NA_FILA'; link: string; openedAt: string | null; expiresAt: string | null }
 interface QuoteInfo {
@@ -46,6 +47,11 @@ export function QuoteView({ orderId, onClose }: { orderId: string; onClose: () =
   }, [data, s]);
 
   const settings: QuoteSettings | null = s && { ...s, shippingCents: toCents(ship), notes: notesText.split('\n').map((n) => n.trim()).filter(Boolean) };
+  // Regra da gráfica: abaixo de R$ 150 o pedido é pago todo adiantado (a tela não deixa escolher 50%).
+  if (settings && q) {
+    const t = q.order.items.reduce((a, i) => a + i.quantity * i.unitPriceCents, 0) - q.order.discountCents + settings.shippingCents;
+    if (paymentRule(t).condition === '100') settings.condition = '100';
+  }
   const last = q?.versions.at(-1);
   const preview = useMemo(() => {
     if (!q || !settings) return null;
@@ -129,10 +135,11 @@ export function QuoteView({ orderId, onClose }: { orderId: string; onClose: () =
             <div className="row2">
               <div className="field">
                 <label htmlFor="orc-cond">Condição</label>
-                <select id="orc-cond" className="input" value={settings.condition} onChange={(e) => setS({ ...s!, condition: e.target.value as '50' | '100' })}>
-                  <option value="50">50% de sinal + 50% na retirada</option>
-                  <option value="100">100% à vista</option>
+                <select id="orc-cond" className="input" value={preview.total < FULL_UPFRONT_BELOW_CENTS ? '100' : settings.condition} onChange={(e) => setS({ ...s!, condition: e.target.value as '50' | '100' })}>
+                  <option value="50" disabled={preview.total < FULL_UPFRONT_BELOW_CENTS}>50% na encomenda + 50% na retirada</option>
+                  <option value="100">100% adiantado</option>
                 </select>
+                {preview.total < FULL_UPFRONT_BELOW_CENTS && <small className="cell-sub" data-testid="regra-100">Pedido abaixo de R$ 150: a gráfica cobra o valor todo adiantado.</small>}
               </div>
               <div className="field">
                 <label htmlFor="orc-forma">Forma de pagamento</label>

@@ -1,5 +1,6 @@
 /** Monta o orçamento a partir do pedido, do cliente e das escolhas da tela. Usado pela prévia e pelo envio. */
 import { DEFAULT_NOTES, type QuoteData } from './html';
+import { paymentRule } from '../payment';
 
 export interface QuoteSettings {
   validDays: number;
@@ -26,8 +27,10 @@ export const LINK_DAYS = 30;
 
 const dBR = (iso: string) => new Date(iso).toLocaleDateString('pt-BR', { timeZone: 'America/Fortaleza' });
 
-export function defaultSettings(o: Pick<QuoteOrder, 'dueDate'>): QuoteSettings {
-  return { validDays: 7, deadline: o.dueDate && new Date(o.dueDate) >= new Date(new Date().toDateString()) ? `Até ${dBR(o.dueDate)}` : '2 a 5 dias úteis', condition: '50', method: 'PIX', shippingCents: 0, notes: [...DEFAULT_NOTES] };
+/** Condição padrão segue a regra da gráfica: 50% + 50%, ou tudo adiantado abaixo de R$ 150. */
+export function defaultSettings(o: Pick<QuoteOrder, 'dueDate'> & Partial<Pick<QuoteOrder, 'items' | 'discountCents'>>): QuoteSettings {
+  const total = (o.items ?? []).reduce((t, i) => t + i.quantity * i.unitPriceCents, 0) - (o.discountCents ?? 0);
+  return { validDays: 7, deadline: o.dueDate && new Date(o.dueDate) >= new Date(new Date().toDateString()) ? `Até ${dBR(o.dueDate)}` : '2 a 5 dias úteis', condition: o.items ? paymentRule(total).condition : '50', method: 'PIX', shippingCents: 0, notes: [...DEFAULT_NOTES] };
 }
 
 /** CNPJ aparece inteiro (é da empresa). CPF aparece mascarado: o PDF pode ir para a nuvem. */
