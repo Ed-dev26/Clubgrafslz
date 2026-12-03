@@ -1,8 +1,31 @@
 {
-  "cli": { "version": ">= 16.0.0", "appVersionSource": "remote" },
-  "build": {
-    "preview": { "android": { "buildType": "apk" }, "distribution": "internal" },
-    "production": { "android": { "buildType": "app-bundle" }, "autoIncrement": true }
+  "cli": {
+    "version": ">= 16.0.0",
+    "appVersionSource": "remote"
   },
-  "submit": { "production": {} }
+  "build": {
+    "preview": {
+      "android": {
+        "buildType": "apk"
+      },
+      "distribution": "internal",
+      "env": {
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true",
+        "EXPO_PUBLIC_SENTRY_DSN": "https://b2ef112ab57711cf004cdc1ccdaa47cf@o4512523086004225.ingest.de.sentry.io/4512523160256592"
+      }
+    },
+    "production": {
+      "android": {
+        "buildType": "app-bundle"
+      },
+      "autoIncrement": true,
+      "env": {
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true",
+        "EXPO_PUBLIC_SENTRY_DSN": "https://b2ef112ab57711cf004cdc1ccdaa47cf@o4512523086004225.ingest.de.sentry.io/4512523160256592"
+      }
+    }
+  },
+  "submit": {
+    "production": {}
+  }
 }

@@ -5,10 +5,11 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StoreProvider } from '../src/store';
 import { colors } from '../src/theme';
+import { envolverApp, registrarErro } from '../src/sentry';
 
 export { AppErrorBoundary as ErrorBoundary } from '../src/ErrorBoundary';
 
-export default function RootLayout() {
+function RootLayout() {
   const [fatal, setFatal] = useState<Error | null>(null);
   useEffect(() => {
     // Erros fora da renderização (ex.: ao tocar num botão) também aparecem na tela em vez de fechar o app.
@@ -16,6 +17,7 @@ export default function RootLayout() {
     if (!EU?.setGlobalHandler) return;
     const prev = EU.getGlobalHandler?.();
     EU.setGlobalHandler((e: Error, isFatal?: boolean) => {
+      if (isFatal) registrarErro(e); // os não fatais o Sentry já captura sozinho
       setFatal(e);
       if (!isFatal && prev) prev(e, isFatal);
     });
@@ -34,3 +36,5 @@ export default function RootLayout() {
     </SafeAreaProvider>
   );
 }
+
+export default envolverApp(RootLayout);
