@@ -120,6 +120,9 @@ export function salesApi(route: string, method: string, body: Record<string, unk
         lostCents: lost.reduce((t, c) => t + c.totalCents, 0), lostCount: lost.length,
         rate: approved.length + lost.length ? approved.length / (approved.length + lost.length) : null,
         dueCount: open.filter((c) => c.dueStep).length,
+        // Descontos dos pedidos criados nos últimos 30 dias (mostra quanto se dá por mês).
+        discountCents: orders.filter((o) => Date.parse(o.createdAt) >= since && o.status !== 'CANCELADO').reduce((t, o) => t + o.discountCents, 0),
+        discountCount: orders.filter((o) => Date.parse(o.createdAt) >= since && o.status !== 'CANCELADO' && o.discountCents > 0).length,
       },
     };
   }

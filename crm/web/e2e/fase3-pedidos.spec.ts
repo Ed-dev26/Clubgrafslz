@@ -33,13 +33,17 @@ test('cria pedido com cliente, produtos, prazo sugerido e desconto', async ({ pa
   await page.getByLabel('Cliente').fill('thiago nogueira');
   await page.getByRole('option', { name: 'Thiago Nogueira Lima' }).click();
   await page.locator('#ped-prod-0').selectOption({ label: 'Banner em Lona com acabamento' });
+  await page.locator('#ped-larg-0').fill('1'); await page.locator('#ped-alt-0').fill('1'); // lona é vendida por m²
   await page.getByLabel('Qtd.').fill('2');
   await expect(page.getByText(/Sugerido pelo produto que demora mais \(2 dias\)/)).toBeVisible();
+  // Atendimento dá até 5% (Pacote Preço certo); acima disso só o gerente.
   await page.getByLabel('Desconto (R$)').fill('19,80');
+  await expect(page.getByText('Acima de 5% (R$ 5,99) só o gerente pode dar.')).toBeVisible();
+  await page.getByLabel('Desconto (R$)').fill('5,00');
   await page.getByRole('button', { name: 'Criar pedido' }).click();
   await expect(page.getByRole('alert')).toContainText('Informe o motivo do desconto.');
   await page.getByLabel('Motivo do desconto').fill('Cliente fiel');
-  await expect(page.locator('.modal .totals .total')).toContainText('R$ 100,00');
+  await expect(page.locator('.modal .totals .total')).toContainText('R$ 114,80');
   await page.getByRole('button', { name: 'Criar pedido' }).click();
   await expect(page.getByText(/Pedido #\d+ criado como Orçamento\./)).toBeVisible();
   const col = await verEtapa(page, 'Orçamento', isMobile);
@@ -52,6 +56,7 @@ test('desconto maior que o pedido é recusado', async ({ page }) => {
   await page.getByLabel('Cliente').fill('thiago');
   await page.getByRole('option', { name: 'Thiago Nogueira Lima' }).click();
   await page.locator('#ped-prod-0').selectOption({ label: 'Banner em Lona com acabamento' });
+  await page.locator('#ped-larg-0').fill('1'); await page.locator('#ped-alt-0').fill('1'); // lona é vendida por m²
   await page.getByLabel('Desconto (R$)').fill('100');
   await page.getByLabel('Motivo do desconto').fill('teste');
   await page.getByRole('button', { name: 'Criar pedido' }).click();
@@ -129,6 +134,7 @@ test('cliente que falta: campo fica destacado e com aviso', async ({ page }) => 
   await abrirPedidos(page, 'Atendimento');
   await page.getByRole('button', { name: 'Novo pedido' }).click();
   await page.locator('#ped-prod-0').selectOption({ label: 'Banner em Lona com acabamento' });
+  await page.locator('#ped-larg-0').fill('1'); await page.locator('#ped-alt-0').fill('1'); // lona é vendida por m²
   await page.getByRole('button', { name: 'Criar pedido' }).click();
   const campo = page.locator('#ped-cliente');
   await expect(campo).toHaveAttribute('aria-invalid', 'true');
@@ -142,6 +148,7 @@ test('cadastro rápido de cliente dentro do pedido mantém o que já foi preench
   await abrirPedidos(page, 'Atendimento');
   await page.getByRole('button', { name: 'Novo pedido' }).click();
   await page.locator('#ped-prod-0').selectOption({ label: 'Banner em Lona com acabamento' });
+  await page.locator('#ped-larg-0').fill('1'); await page.locator('#ped-alt-0').fill('1'); // lona é vendida por m²
   await page.getByLabel('Qtd.').fill('3');
   await page.getByLabel('Observações').fill('Entregar na loja');
   await page.locator('#ped-cliente').fill('Padaria Pão Quente');
@@ -166,6 +173,7 @@ test('nome do produto aparece inteiro, com preço, abaixo da escolha', async ({ 
   await abrirPedidos(page, 'Atendimento');
   await page.getByRole('button', { name: 'Novo pedido' }).click();
   await page.locator('#ped-prod-0').selectOption({ label: 'Banner em Lona com acabamento' });
+  await page.locator('#ped-larg-0').fill('1'); await page.locator('#ped-alt-0').fill('1'); // lona é vendida por m²
   const info = page.locator('.item-info').first();
   await expect(info).toBeVisible();
   const nome = await info.locator('b').innerText();
@@ -186,6 +194,7 @@ test('quantidade: apagar o 1 e digitar outro número troca de verdade (não vira
   await abrirPedidos(page, 'Atendimento');
   await page.getByRole('button', { name: 'Novo pedido' }).click();
   await page.locator('#ped-prod-0').selectOption({ label: 'Banner em Lona com acabamento' });
+  await page.locator('#ped-larg-0').fill('1'); await page.locator('#ped-alt-0').fill('1'); // lona é vendida por m²
   const qtd = page.getByLabel('Qtd.');
   // Como no celular: toca no fim do campo, apaga e digita.
   await qtd.click();

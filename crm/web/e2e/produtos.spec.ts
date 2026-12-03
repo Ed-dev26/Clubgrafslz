@@ -156,6 +156,7 @@ test('produto usado em pedido só pode ser desativado; reativar devolve', async 
   await page.getByLabel('Cliente').fill('thiago nogueira');
   await page.getByRole('option', { name: 'Thiago Nogueira Lima' }).click();
   await page.locator('#ped-prod-0').selectOption({ label: 'Banner em Lona com acabamento' });
+  await page.locator('#ped-larg-0').fill('1'); await page.locator('#ped-alt-0').fill('1'); // lona é vendida por m²
   await page.getByRole('button', { name: 'Criar pedido' }).click();
   await expect(page.getByText(/Pedido #\d+ criado como Orçamento\./)).toBeVisible();
   void isMobile;
@@ -205,6 +206,7 @@ test('unidade e descrição padrão do produto saem no orçamento', async ({ pag
   await page.getByLabel('Cliente').fill('thiago nogueira');
   await page.getByRole('option', { name: 'Thiago Nogueira Lima' }).click();
   await page.locator('#ped-prod-0').selectOption({ label: 'Banner em Lona com acabamento' });
+  await page.locator('#ped-larg-0').fill('1'); await page.locator('#ped-alt-0').fill('1'); // lona é vendida por m²
   await page.getByRole('button', { name: 'Criar pedido' }).click();
   const aviso = page.getByText(/Pedido #\d+ criado como Orçamento\./);
   await expect(aviso).toBeVisible();

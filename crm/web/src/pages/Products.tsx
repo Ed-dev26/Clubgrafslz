@@ -1,6 +1,6 @@
 /** Cadastro de produtos: tabela de preços, custo e margem, prazo de produção e descrição que sai no orçamento. */
 import { useMemo, useState, type FormEvent } from 'react';
-import { AlertTriangle, Copy, Package, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { AlertTriangle, Calculator, Copy, Package, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { api } from '../lib/api';
 import { useApi } from '../lib/useApi';
 import { useAuth } from '../lib/auth';
@@ -8,6 +8,7 @@ import { brl, dateTime } from '../lib/format';
 import { parseMoney } from '../lib/finance';
 import { Badge, ErrorBox, Loading, Modal, PageHead } from '../components/ui';
 import { PRODUCT_CATEGORIES } from '../lib/realProducts';
+import { AreaCalculator } from './AreaCalculator';
 
 interface Product {
   id: string; name: string; category: string; unit: string; description: string | null;
@@ -37,6 +38,7 @@ export function Products() {
   const [semPreco, setSemPreco] = useState(false);
   const [editing, setEditing] = useState<Product | 'new' | { copy: Product } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [calc, setCalc] = useState(false);
   const edit = can('produtos:editar');
   const showCost = can('financeiro:ver');
 
@@ -56,8 +58,10 @@ export function Products() {
           <Search size={16} />
           <input className="input" type="search" aria-label="Buscar produto" placeholder="Nome, categoria ou descrição" value={busca} onChange={(e) => setBusca(e.target.value)} />
         </div>
+        <button className="btn" onClick={() => setCalc(true)} disabled={!data}><Calculator size={16} /> Calcular m²</button>
         {edit && <button className="btn primary" onClick={() => setEditing('new')}><Plus size={16} /> Novo produto</button>}
       </PageHead>
+      {calc && data && <AreaCalculator products={data} showCost={showCost} onClose={() => setCalc(false)} />}
       {notice && <div className="alert ok" role="status" style={{ marginBottom: 14 }}>{notice}</div>}
       {showCost && loss.length > 0 && (
         <div className="alert error" role="alert" style={{ marginBottom: 14, display: 'flex', gap: 8, alignItems: 'center' }}>

@@ -11,6 +11,7 @@ import { Badge, ErrorBox, Loading, Modal, PageHead } from '../components/ui';
 import { QuoteView } from './QuoteView';
 import { ORIGINS } from '../lib/origins';
 import { ReceiptView } from './ReceiptView';
+import { areaLabel, calcArea, discountFor, discountLimit, isM2, metersLabel, MIN_M2_CENTS, parseMeters, STD_DISCOUNT_PCT } from '../lib/area';
 import { OrderDocs } from './OrderDocs';
 
 interface Order {
@@ -25,12 +26,14 @@ interface Order {
   notes: string | null;
   createdAt: string;
   customer: { id: string; name: string };
-  items: { productId?: string; quantity: number; unitPriceCents?: number; product: { name: string } }[];
+  items: { productId?: string; quantity: number; unitPriceCents?: number; product: { name: string }; widthCm?: number; heightCm?: number }[];
 }
 /** Pedido novo já preenchido: repetir um pedido antigo ou atender um lembrete de recompra. */
-export interface OrderStart { customer: { id: string; name: string }; items: { productId: string; quantity: number; name?: string }[]; from?: number; reason?: string }
+export interface OrderStart { customer: { id: string; name: string }; items: { productId: string; quantity: number; name?: string; widthCm?: number; heightCm?: number }[]; from?: number; reason?: string }
 type OrderDetail = Order & { deposit?: { rule: { short: string; label: string; depositCents: number }; paidCents: number; missingCents: number }; history: { at: string; userName: string; from: string | null; to: string; note?: string | null }[] };
-interface Product { id: string; name: string; category: string; priceCents: number | null; leadDays: number }
+interface Product { id: string; name: string; category: string; unit?: string; priceCents: number | null; costCents?: number | null; leadDays: number }
+type ItemState = { productId: string; quantity: number; w?: string; h?: string };
+const cmToField = (cm?: number) => (cm ? metersLabel(cm) : '');
 
 const COLORS: Record<string, string> = { ORCAMENTO: '#6B7390', ARTE: '#7A5AF8', APROVACAO: '#F79009', PRODUCAO: '#1F4BFF', PRONTO: '#12B76A', ENTREGUE: '#0B1433', CANCELADO: '#F04438' };
 const startOfToday = () => new Date(new Date().toDateString());
@@ -289,7 +292,7 @@ function OrderView({ id, showMoney, onClose, onChanged }: { id: string; showMone
       {docs && <OrderDocs orderId={id} onClose={() => { setDocs(false); reload(); }} onChanged={onChanged} />}
       {repeat && data && (
         <NewOrder
-          initial={{ customer: data.customer, items: data.items.map((i) => ({ productId: i.productId!, quantity: i.quantity, name: i.product.name })), from: data.number }}
+          initial={{ customer: data.customer, items: data.items.map((i) => ({ productId: i.productId!, quantity: i.quantity, name: i.product.name, widthCm: i.widthCm, heightCm: i.heightCm })), from: data.number }}
           onClose={() => setRepeat(false)}
           onSaved={(o) => { setRepeat(false); onClose(); onChanged(`Pedido #${o.number} criado como Orçamento, repetindo o pedido #${data.number}.`); }}
         />
@@ -306,7 +309,7 @@ export function NewOrder({ onClose, onSaved, initial }: { onClose: () => void; o
   const products = useApi<Product[]>('/api/products');
   const [customer, setCustomer] = useState<{ id: string; name: string } | null>(initial?.customer ?? null);
   const [cq, setCq] = useState('');
-  const [items, setItems] = useState<{ productId: string; quantity: number }[]>(initial?.items.length ? initial.items.map((i) => ({ productId: i.productId, quantity: i.quantity })) : [{ productId: '', quantity: 1 }]);
+  const [items, setItems] = useState<ItemState[]>(initial?.items.length ? initial.items.map((i) => ({ productId: i.productId, quantity: i.quantity, w: cmToField(i.widthCm), h: cmToField(i.heightCm) })) : [{ productId: '', quantity: 1 }]);
   const [left, setLeft] = useState<string[]>([]);
   const [checked, setChecked] = useState(!initial);
   // Ao repetir, só entra o que ainda está ativo e com preço. O resto aparece num aviso.
@@ -314,7 +317,7 @@ export function NewOrder({ onClose, onSaved, initial }: { onClose: () => void; o
     if (checked || !products.data || !initial) return;
     const ok = initial.items.filter((i) => products.data!.some((p) => p.id === i.productId && p.priceCents !== null));
     setLeft(initial.items.filter((i) => !ok.includes(i)).map((i) => i.name ?? 'produto'));
-    setItems(ok.length ? ok.map((i) => ({ productId: i.productId, quantity: i.quantity })) : [{ productId: '', quantity: 1 }]);
+    setItems(ok.length ? ok.map((i) => ({ productId: i.productId, quantity: i.quantity, w: cmToField(i.widthCm), h: cmToField(i.heightCm) })) : [{ productId: '', quantity: 1 }]);
     setChecked(true);
   }, [checked, products.data, initial]);
   const [dueTouched, setDueTouched] = useState(false);
@@ -347,7 +350,17 @@ export function NewOrder({ onClose, onSaved, initial }: { onClose: () => void; o
   }
 
   const prod = (id: string) => products.data?.find((p) => p.id === id);
-  const subtotal = items.reduce((s, i) => s + (prod(i.productId)?.priceCents ?? 0) * i.quantity, 0);
+  /** Linha do pedido: produto por m² usa largura × altura (mínimo de R$ 39); os outros, preço × quantidade. */
+  const line = (i: ItemState) => {
+    const p = prod(i.productId);
+    if (!p || p.priceCents === null) return { cents: 0, calc: null, needsSize: false };
+    if (!isM2(p.unit)) return { cents: p.priceCents * i.quantity, calc: null, needsSize: false };
+    const w = parseMeters(i.w ?? ''), h = parseMeters(i.h ?? '');
+    if (!w || !h || !i.quantity) return { cents: 0, calc: null, needsSize: true };
+    const calc = calcArea(w, h, i.quantity, p.priceCents, p.costCents ?? null);
+    return { cents: calc.lineCents, calc, needsSize: false };
+  };
+  const subtotal = items.reduce((s, i) => s + line(i).cents, 0);
   const discountCents = Math.round(Number(discount.replace(/\./g, '').replace(',', '.') || 0) * 100);
   const total = Math.max(0, subtotal - discountCents);
   const lead = Math.max(0, ...items.map((i) => prod(i.productId)?.leadDays ?? 0));
@@ -366,6 +379,10 @@ export function NewOrder({ onClose, onSaved, initial }: { onClose: () => void; o
   if (items.some((i) => i.productId && !i.quantity)) problems.push('Informe a quantidade de cada produto.');
   if (discountCents < 0 || discountCents > subtotal) problems.push('O desconto não pode ser maior que o valor do pedido.');
   if (discountCents > 0 && !discountReason.trim()) problems.push('Informe o motivo do desconto.');
+  const overLimit = discountCents > discountLimit(subtotal) && !can('usuarios:gerenciar');
+  if (overLimit) problems.push(`Desconto acima de ${STD_DISCOUNT_PCT}% só com o gerente.`);
+  const noSize = items.find((i) => line(i).needsSize);
+  if (noSize) problems.push(`Informe largura e altura de ${prod(noSize.productId)!.name} em metros (ex.: 1,20).`);
   if (dueValue && dueValue < today) problems.push('O prazo não pode ser uma data que já passou.');
 
   async function submit(e: FormEvent) {
@@ -385,7 +402,7 @@ export function NewOrder({ onClose, onSaved, initial }: { onClose: () => void; o
     try {
       const o = await api<Order>('/api/orders', {
         method: 'POST',
-        body: { customerId: customer!.id, items: items.filter((i) => i.productId), dueDate: dueValue || undefined, notes, discountCents, discountReason },
+        body: { customerId: customer!.id, items: items.filter((i) => i.productId).map((i) => ({ productId: i.productId, quantity: i.quantity, ...(isM2(prod(i.productId)?.unit) ? { widthCm: parseMeters(i.w ?? ''), heightCm: parseMeters(i.h ?? '') } : {}) })), dueDate: dueValue || undefined, notes, discountCents, discountReason },
       });
       onSaved(o);
     } catch (err) {
@@ -498,12 +515,35 @@ export function NewOrder({ onClose, onSaved, initial }: { onClose: () => void; o
               onChange={(e) => { const q = Math.min(100000, Number(e.target.value.replace(/\D/g, '').slice(0, 6)) || 0); setItems((s) => s.map((x, j) => (j === i ? { ...x, quantity: q } : x))); }}
               onBlur={() => setItems((s) => s.map((x, j) => (j === i && !x.quantity ? { ...x, quantity: 1 } : x)))} /></div>
             <button type="button" className="icon-btn" disabled={items.length === 1} onClick={() => setItems((s) => s.filter((_, j) => j !== i))} aria-label={`Remover item ${i + 1}`}><Trash2 size={16} /></button>
-            {prod(it.productId) && (
-              <div className="item-info">
-                <b>{prod(it.productId)!.name}</b>
-                <span className="num">{brl(prod(it.productId)!.priceCents ?? 0)} cada · {brl((prod(it.productId)!.priceCents ?? 0) * it.quantity)}</span>
+            {prod(it.productId) && isM2(prod(it.productId)!.unit) && (
+              <div className="size-row">
+                <div className="field"><label htmlFor={`ped-larg-${i}`}>Largura (m)</label><input id={`ped-larg-${i}`} className="input num" inputMode="decimal" placeholder="1,20" value={it.w ?? ''} onChange={(e) => { const v = e.target.value.replace(/[^\d,.]/g, '').slice(0, 5); setItems((s) => s.map((x, j) => (j === i ? { ...x, w: v } : x))); }} /></div>
+                <span aria-hidden className="size-x">×</span>
+                <div className="field"><label htmlFor={`ped-alt-${i}`}>Altura (m)</label><input id={`ped-alt-${i}`} className="input num" inputMode="decimal" placeholder="0,80" value={it.h ?? ''} onChange={(e) => { const v = e.target.value.replace(/[^\d,.]/g, '').slice(0, 5); setItems((s) => s.map((x, j) => (j === i ? { ...x, h: v } : x))); }} /></div>
               </div>
             )}
+            {prod(it.productId) && (() => {
+              const p = prod(it.productId)!;
+              const l = line(it);
+              if (!isM2(p.unit)) return (
+                <div className="item-info">
+                  <b>{p.name}</b>
+                  <span className="num">{brl(p.priceCents ?? 0)} cada · {brl((p.priceCents ?? 0) * it.quantity)}</span>
+                </div>
+              );
+              return (
+                <div className="item-info" data-testid={`calc-${i}`}>
+                  <b>{p.name} · {brl(p.priceCents ?? 0)} o m²</b>
+                  {l.calc ? (
+                    <span className="num">
+                      {areaLabel(l.calc.areaEach)} m² cada{it.quantity > 1 ? ` · ${areaLabel(l.calc.areaTotal)} m² no total` : ''} · <strong>{brl(l.calc.lineCents)}</strong>
+                      {l.calc.minApplied && <> · <span className="min-tag">mínimo de {brl(MIN_M2_CENTS)}</span></>}
+                      {l.calc.marginPct !== null && <> · margem {l.calc.marginPct}%</>}
+                    </span>
+                  ) : <span className="cell-sub">Digite largura e altura em metros. O CRM calcula a área e o preço.</span>}
+                </div>
+              );
+            })()}
           </div>
         ))}
         <button type="button" className="btn sm" style={{ justifySelf: 'start' }} onClick={() => setItems((s) => [...s, { productId: '', quantity: 1 }])}><Plus size={14} /> Adicionar produto</button>
@@ -516,7 +556,11 @@ export function NewOrder({ onClose, onSaved, initial }: { onClose: () => void; o
           </div>
           <div className="field">
             <label htmlFor="ped-desc">Desconto (R$)</label>
-            <input id="ped-desc" className="input num" inputMode="decimal" placeholder="0,00" value={discount} onChange={(e) => setDiscount(e.target.value.replace(/[^\d,.]/g, ''))} />
+            <div className="disc-row">
+              <input id="ped-desc" className="input num" inputMode="decimal" placeholder="0,00" value={discount} onChange={(e) => setDiscount(e.target.value.replace(/[^\d,.]/g, ''))} />
+              <button type="button" className="btn sm" disabled={!subtotal} onClick={() => { setDiscount((discountFor(subtotal) / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 })); if (!discountReason.trim()) setDiscountReason(`Desconto de ${STD_DISCOUNT_PCT}% a pedido do cliente`); }}>Dar {STD_DISCOUNT_PCT}%</button>
+            </div>
+            {overLimit && <small className="field-error">Acima de {STD_DISCOUNT_PCT}% ({brl(discountLimit(subtotal))}) só o gerente pode dar.</small>}
           </div>
         </div>
         {discountCents > 0 && (
@@ -529,7 +573,7 @@ export function NewOrder({ onClose, onSaved, initial }: { onClose: () => void; o
           {discountCents > 0 && <div><span>Desconto</span><span className="num">− {brl(discountCents)}</span></div>}
           <div className="total"><span>Total</span><b className="num">{brl(total)}</b></div>
         </div>
-        <p className="cell-sub" style={{ margin: 0 }}>O preço vem da tabela de produtos. O pedido começa como Orçamento.</p>
+        <p className="cell-sub" style={{ margin: 0 }}>O preço vem da tabela de produtos (lona e adesivo: preço do m² × área, mínimo de {brl(MIN_M2_CENTS)} por item). O pedido começa como Orçamento.</p>
         {error && <div className="alert error" role="alert">{error}</div>}
         <div className="actions"><button type="button" className="btn" onClick={onClose}>Cancelar</button><button className="btn primary" disabled={busy}>{busy ? 'Criando...' : 'Criar pedido'}</button></div>
       </form>

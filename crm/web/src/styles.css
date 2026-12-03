@@ -679,3 +679,16 @@ textarea.input { height: auto; padding-top: 10px; resize: vertical; font: inheri
 .bar-row.loss-row { grid-template-columns: minmax(90px, 170px) 1fr auto; }
 .bar-row.loss-row .val { white-space: nowrap; }
 @media (max-width: 820px) { .bar-row.loss-row { grid-template-columns: 1fr auto; } .bar-row.loss-row .bar-track { grid-column: 1 / -1; grid-row: 2; } }
+
+/* Pacote Preço certo: medidas por m² e desconto padrão */
+.size-row { grid-column: 1 / -1; display: flex; align-items: flex-end; gap: 8px; }
+.size-row .field { flex: 1 1 0; min-width: 0; }
+.size-x { padding-bottom: 10px; color: var(--muted); font-weight: 700; }
+.min-tag { color: #a15c07; font-weight: 600; }
+.disc-row { display: flex; gap: 8px; }
+.disc-row .input { flex: 1 1 auto; min-width: 0; }
+.disc-row .btn { height: auto; }
+.calc-result { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 16px; border: 1px solid var(--border); background: var(--card-2); border-radius: 12px; padding: 12px; }
+.calc-result > div { display: grid; gap: 2px; min-width: 0; }
+.calc-result .big b { font-size: 20px; color: var(--primary); }
+@media (max-width: 820px) { .calc-result { grid-template-columns: 1fr 1fr; } .calc-result .big { grid-column: 1 / -1; } .size-row { flex-wrap: wrap; } }

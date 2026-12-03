@@ -29,6 +29,7 @@ async function criarPedido(page: Page, isMobile: boolean) {
   await page.getByLabel('Cliente').fill('thiago nogueira');
   await page.getByRole('option', { name: 'Thiago Nogueira Lima' }).click();
   await page.locator('#ped-prod-0').selectOption({ label: 'Banner em Lona com acabamento' });
+  await page.locator('#ped-larg-0').fill('1'); await page.locator('#ped-alt-0').fill('1'); // lona é vendida por m²
   await page.getByLabel('Qtd.').fill('2');
   await page.getByRole('button', { name: 'Criar pedido' }).click();
   const aviso = page.getByText(/Pedido #\d+ criado como Orçamento\./);
@@ -100,7 +101,7 @@ test('repetir pelo cadastro do cliente; produto que perdeu o preço fica de fora
   await page.getByRole('button', { name: `Repetir pedido ${n}` }).click();
   const dlg = page.getByRole('dialog', { name: `Repetir pedido #${n}` });
   await expect(dlg.getByText('Ficou de fora')).toBeVisible();
-  await expect(dlg.getByText(/Banner em Lona com acabamento\./)).toBeVisible();
+  await expect(dlg.getByText(/Banner em Lona com acabamento \(1,00 × 1,00 m\)\./)).toBeVisible();
   await expect(dlg.locator('#ped-prod-0')).toHaveValue('');
 });
 

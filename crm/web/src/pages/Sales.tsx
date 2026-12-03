@@ -18,7 +18,7 @@ interface OpenCard {
 interface Closed { id: string; number: number | null; customer: string; totalCents: number; at: string; payment?: string; reason?: LossReason; note?: string | null; example?: boolean }
 interface Board {
   open: OpenCard[]; approved: Closed[]; lost: Closed[]; reasons: { reason: LossReason; count: number; cents: number }[];
-  totals: { waitingCents: number; waitingCount: number; approvedCents: number; approvedCount: number; lostCents: number; lostCount: number; rate: number | null; dueCount: number };
+  totals: { waitingCents: number; waitingCount: number; approvedCents: number; approvedCount: number; lostCents: number; lostCount: number; rate: number | null; dueCount: number; discountCents: number; discountCount: number };
 }
 
 const stepLabel = (s: number) => FOLLOW_STEPS.find((f) => f.step === s)?.label ?? '';
@@ -68,6 +68,9 @@ export function Sales() {
             <Stat label="Perdido em 30 dias" value={brl(data.totals.lostCents)} icon={<TrendingDown size={19} />} color="#F04438" hint="Veja o motivo abaixo" />
           </div>
 
+          <p className="cell-sub" data-testid="descontos-30" style={{ margin: '-6px 0 14px' }}>
+            Descontos dados em 30 dias: <b>{brl(data.totals.discountCents)}</b> em {data.totals.discountCount} {data.totals.discountCount === 1 ? 'pedido' : 'pedidos'}. O padrão é 5% quando o cliente pede; acima disso, só o gerente.
+          </p>
           <section className="card" style={{ marginBottom: 18 }} aria-labelledby="cobrar-t">
             <div className="sales-head">
               <h3 id="cobrar-t" style={{ margin: 0 }}>Cobrar hoje</h3>

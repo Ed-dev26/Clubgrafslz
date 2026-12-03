@@ -7,6 +7,7 @@ import { productStore } from './products';
 import { REAL_PRODUCTS } from '../lib/realProducts';
 import { orderPaidEntries } from './finance';
 import { paymentRule } from '../lib/payment';
+import { calcArea, discountLimit, isM2, itemNameWithSize, MAX_SIDE_CM, STD_DISCOUNT_PCT } from '../lib/area';
 
 // Pedidos de exemplo usam os produtos reais da gráfica com preços inventados (só no histórico falso do protótipo).
 const SAMPLE: Record<string, [number, number, number]> = {
@@ -20,7 +21,7 @@ export const MOCK_PRODUCTS = REAL_PRODUCTS.map((p, i) => {
 
 const LABEL: Record<string, string> = { ORCAMENTO: 'Orçamento', ARTE: 'Arte', APROVACAO: 'Aprovação', PRODUCAO: 'Produção', PRONTO: 'Pronto', ENTREGUE: 'Entregue', CANCELADO: 'Cancelado' };
 
-interface Item { productId: string; quantity: number; unitPriceCents: number; product: { name: string } }
+interface Item { productId: string; quantity: number; unitPriceCents: number; product: { name: string }; widthCm?: number; heightCm?: number; minApplied?: boolean }
 interface History { at: string; userName: string; from: string | null; to: string; note?: string | null }
 export interface MockOrder {
   id: string; number: number; status: string; customer: { id: string; name: string }; items: Item[];
@@ -44,7 +45,7 @@ function generate(count: number, lateMany: boolean, scenario: Scenario): MockOrd
       return { productId: p.id, quantity: 1 + Math.floor(r() * 4), unitPriceCents: p.priceCents, product: { name: p.name } };
     });
     const subtotal = items.reduce((s, it) => s + it.quantity * it.unitPriceCents, 0);
-    const discount = r() < 0.15 ? Math.round(subtotal * 0.1) : 0;
+    const discount = r() < 0.15 ? Math.round(subtotal * 0.05) : 0;
     const age = Math.floor(r() * 25);
     const created = new Date(Date.now() - age * day - Math.floor(r() * 8) * 3600000);
     const stageIdx = Math.min(5, Math.floor(r() * 7));
@@ -60,7 +61,7 @@ function generate(count: number, lateMany: boolean, scenario: Scenario): MockOrd
     }
     list.push({
       id: `o${i + 1}`, number: 1001 + i, status, customer: { id: c.id, name: c.name }, items,
-      subtotalCents: subtotal, discountCents: discount, discountReason: discount ? 'Cliente fiel (10%)' : null, totalCents: subtotal - discount,
+      subtotalCents: subtotal, discountCents: discount, discountReason: discount ? 'Desconto de 5% a pedido do cliente' : null, totalCents: subtotal - discount,
       dueDate: due.toISOString(), notes: NOTES[Math.floor(r() * NOTES.length)]!, createdAt: created.toISOString(),
       updatedAt: history.at(-1)!.at, history,
     });
@@ -99,7 +100,7 @@ function forRole<T extends Partial<MockOrder>>(o: T, perms: string[]): T {
   return { ...rest, items: (o.items ?? []).map(({ unitPriceCents, ...i }) => { void unitPriceCents; return i; }) } as unknown as T;
 }
 
-interface Body { customerId?: string; dueDate?: string; notes?: string; discountCents?: number; discountReason?: string; items?: { productId: string; quantity: number }[]; status?: string; reason?: string; release?: string }
+interface Body { customerId?: string; dueDate?: string; notes?: string; discountCents?: number; discountReason?: string; items?: { productId: string; quantity: number; widthCm?: number; heightCm?: number }[]; status?: string; reason?: string; release?: string }
 
 export function ordersApi(route: string, method: string, query: URLSearchParams, body: Body, scenario: Scenario, perms: string[], userName: string) {
   const need = (p: string) => { if (!perms.includes(p)) throw new ApiError(403, 'Seu perfil não tem acesso a esta função.'); };
@@ -124,12 +125,21 @@ export function ordersApi(route: string, method: string, query: URLSearchParams,
       if (!p) throw new ApiError(400, 'Produto inválido ou inativo.');
       if (p.priceCents === null) throw new ApiError(400, `${p.name} ainda não tem preço. Cadastre o preço em Produtos.`);
       if (!Number.isInteger(i.quantity) || i.quantity < 1) throw new ApiError(400, 'Quantidade precisa ser 1 ou mais.');
+      // Lona e adesivo: preço do m² × área, com valor mínimo de R$ 39 por item (calculado aqui, não na tela).
+      if (isM2(p.unit)) {
+        const w = Number(i.widthCm), h = Number(i.heightCm);
+        const ok = (n: number) => Number.isInteger(n) && n >= 1 && n <= MAX_SIDE_CM;
+        if (!ok(w) || !ok(h)) throw new ApiError(400, `Informe largura e altura de ${p.name} em metros (ex.: 1,20).`);
+        const c = calcArea(w, h, i.quantity, p.priceCents);
+        return { productId: p.id, quantity: i.quantity, unitPriceCents: c.unitPriceCents, product: { name: itemNameWithSize(p.name, w, h) }, widthCm: w, heightCm: h, minApplied: c.minApplied };
+      }
       return { productId: p.id, quantity: i.quantity, unitPriceCents: p.priceCents, product: { name: p.name } };
     });
     const subtotal = items.reduce((s, it) => s + it.quantity * it.unitPriceCents, 0);
     const discount = Math.round(body.discountCents ?? 0);
     if (discount < 0 || discount > subtotal) throw new ApiError(400, 'O desconto não pode ser maior que o valor do pedido.');
     if (discount > 0 && !(body.discountReason ?? '').trim()) throw new ApiError(400, 'Informe o motivo do desconto.');
+    if (discount > discountLimit(subtotal) && !perms.includes('usuarios:gerenciar')) throw new ApiError(403, `Desconto acima de ${STD_DISCOUNT_PCT}% (${brl(discountLimit(subtotal))}) só com o gerente. Peça ao administrador para criar o pedido.`);
     const today = new Date(new Date().toDateString());
     if (body.dueDate && new Date(body.dueDate + 'T12:00:00') < today) throw new ApiError(400, 'O prazo não pode ser uma data que já passou.');
     const now = new Date().toISOString();
