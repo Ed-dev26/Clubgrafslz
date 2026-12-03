@@ -3,6 +3,7 @@ import { Lock, ShieldCheck } from 'lucide-react';
 import { api } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { IS_MOCK } from '../mock/config';
+import ilustracao from '../assets/login-ilustracao.svg';
 
 export function Login() {
   const { refresh } = useAuth();
@@ -32,6 +33,7 @@ export function Login() {
           <img src={`${import.meta.env.BASE_URL}logo-clubgraf.png`} alt="Logo ClubGraf" />
           <div><b>ClubGraf</b><small>Soluções gráficas · CRM</small></div>
         </div>
+        <img className="login-ilustra" src={ilustracao} alt="" aria-hidden />
         <div>
           <h1>Clientes, pedidos e caixa num lugar só.</h1>
           <p>Acompanhe cada pedido do orçamento à entrega e saiba quanto entrou e saiu no mês.</p>

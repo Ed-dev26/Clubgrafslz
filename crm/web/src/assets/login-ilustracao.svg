@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 400" role="img" aria-labelledby="t">
+  <title id="t">Monitor com o CRM, celular com o cardápio, cartões impressos e cores CMYK</title>
+  <defs>
+    <linearGradient id="scr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eef2ff"/></linearGradient>
+    <linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f4bff"/><stop offset="1" stop-color="#6b8bff"/></linearGradient>
+    <linearGradient id="red" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0323a"/><stop offset="1" stop-color="#b3111a"/></linearGradient>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#050a24" flood-opacity=".45"/></filter>
+  </defs>
+
+  <!-- brilho de fundo -->
+  <circle cx="300" cy="190" r="170" fill="#ffffff" opacity=".06"/>
+  <circle cx="300" cy="190" r="120" fill="#ffffff" opacity=".05"/>
+
+  <!-- monitor com o CRM -->
+  <g filter="url(#sh)">
+    <rect x="120" y="40" width="330" height="214" rx="16" fill="#0b1433"/>
+    <rect x="130" y="50" width="310" height="194" rx="9" fill="url(#scr)"/>
+    <rect x="130" y="50" width="62" height="194" rx="9" fill="#0b1433"/>
+    <rect x="183" y="50" width="9" height="194" fill="#0b1433"/>
+    <circle cx="161" cy="72" r="11" fill="#00B8F0"/><circle cx="161" cy="72" r="5" fill="#fff"/>
+    <rect x="142" y="96" width="38" height="9" rx="4.5" fill="#1f4bff"/>
+    <rect x="142" y="114" width="38" height="7" rx="3.5" fill="#2a3a7a"/>
+    <rect x="142" y="130" width="38" height="7" rx="3.5" fill="#2a3a7a"/>
+    <rect x="142" y="146" width="38" height="7" rx="3.5" fill="#2a3a7a"/>
+    <rect x="142" y="162" width="38" height="7" rx="3.5" fill="#2a3a7a"/>
+    <!-- cartões de números -->
+    <rect x="204" y="62" width="70" height="40" rx="8" fill="#fff" stroke="#e3e8f7"/>
+    <rect x="212" y="71" width="30" height="5" rx="2.5" fill="#b9c3e6"/><rect x="212" y="83" width="44" height="10" rx="3" fill="#0b1433"/>
+    <rect x="282" y="62" width="70" height="40" rx="8" fill="#fff" stroke="#e3e8f7"/>
+    <rect x="290" y="71" width="30" height="5" rx="2.5" fill="#b9c3e6"/><rect x="290" y="83" width="38" height="10" rx="3" fill="#12805C"/>
+    <rect x="360" y="62" width="70" height="40" rx="8" fill="#fff" stroke="#e3e8f7"/>
+    <rect x="368" y="71" width="30" height="5" rx="2.5" fill="#b9c3e6"/><rect x="368" y="83" width="40" height="10" rx="3" fill="#EC1C8C"/>
+    <!-- gráfico de barras -->
+    <rect x="204" y="112" width="148" height="120" rx="8" fill="#fff" stroke="#e3e8f7"/>
+    <rect x="216" y="185" width="14" height="36" rx="3" fill="url(#bar)"/>
+    <rect x="238" y="165" width="14" height="56" rx="3" fill="url(#bar)"/>
+    <rect x="260" y="175" width="14" height="46" rx="3" fill="url(#bar)"/>
+    <rect x="282" y="148" width="14" height="73" rx="3" fill="url(#bar)"/>
+    <rect x="304" y="158" width="14" height="63" rx="3" fill="url(#bar)"/>
+    <rect x="326" y="132" width="14" height="89" rx="3" fill="#00B8F0"/>
+    <polyline points="223,170 245,152 267,160 289,134 311,142 333,118" fill="none" stroke="#EC1C8C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- quadro de pedidos -->
+    <rect x="360" y="112" width="70" height="120" rx="8" fill="#fff" stroke="#e3e8f7"/>
+    <rect x="368" y="121" width="30" height="5" rx="2.5" fill="#b9c3e6"/>
+    <rect x="368" y="134" width="54" height="22" rx="5" fill="#eaefff"/><rect x="374" y="141" width="30" height="4" rx="2" fill="#1f4bff"/><rect x="374" y="148" width="20" height="3" rx="1.5" fill="#9aa8d8"/>
+    <rect x="368" y="162" width="54" height="22" rx="5" fill="#fff4cc"/><rect x="374" y="169" width="34" height="4" rx="2" fill="#b98a00"/><rect x="374" y="176" width="22" height="3" rx="1.5" fill="#d6b75c"/>
+    <rect x="368" y="190" width="54" height="22" rx="5" fill="#e3f6ee"/><rect x="374" y="197" width="26" height="4" rx="2" fill="#12805C"/><rect x="374" y="204" width="18" height="3" rx="1.5" fill="#7cc4a6"/>
+    <!-- pé -->
+    <path d="M262 254h46l8 30h-62z" fill="#0b1433"/>
+    <rect x="232" y="282" width="106" height="9" rx="4.5" fill="#0b1433"/>
+  </g>
+
+  <!-- cartões de visita e amostras impressas -->
+  <g filter="url(#sh)">
+    <g transform="rotate(-12 470 270)">
+      <rect x="404" y="232" width="128" height="76" rx="7" fill="#fff"/>
+      <rect x="404" y="232" width="128" height="20" rx="7" fill="url(#red)"/><rect x="404" y="244" width="128" height="8" fill="#e01b24"/>
+      <rect x="416" y="264" width="58" height="7" rx="3.5" fill="#0b1433"/><rect x="416" y="277" width="80" height="5" rx="2.5" fill="#b9c3e6"/><rect x="416" y="287" width="64" height="5" rx="2.5" fill="#b9c3e6"/>
+    </g>
+    <g transform="rotate(8 470 300)">
+      <rect x="418" y="268" width="122" height="72" rx="7" fill="#0b1433"/>
+      <circle cx="446" cy="304" r="15" fill="#FFE100"/><circle cx="446" cy="304" r="7" fill="#0b1433"/>
+      <rect x="470" y="292" width="54" height="7" rx="3.5" fill="#fff"/><rect x="470" y="305" width="40" height="5" rx="2.5" fill="#6b7bb8"/>
+    </g>
+  </g>
+
+  <!-- leque de cores -->
+  <g filter="url(#sh)" transform="translate(470 120)">
+    <g transform="rotate(-38)"><rect x="-9" y="-82" width="22" height="82" rx="6" fill="#00B8F0"/><rect x="-5" y="-76" width="14" height="10" rx="3" fill="#fff" opacity=".6"/></g>
+    <g transform="rotate(-14)"><rect x="-9" y="-82" width="22" height="82" rx="6" fill="#EC1C8C"/><rect x="-5" y="-76" width="14" height="10" rx="3" fill="#fff" opacity=".6"/></g>
+    <g transform="rotate(10)"><rect x="-9" y="-82" width="22" height="82" rx="6" fill="#FFE100"/><rect x="-5" y="-76" width="14" height="10" rx="3" fill="#fff" opacity=".6"/></g>
+    <g transform="rotate(34)"><rect x="-9" y="-82" width="22" height="82" rx="6" fill="#16161b"/><rect x="-5" y="-76" width="14" height="10" rx="3" fill="#fff" opacity=".35"/></g>
+    <circle r="7" fill="#fff"/><circle r="3" fill="#0b1433"/>
+  </g>
+
+  <!-- celular com o cardápio -->
+  <g filter="url(#sh)">
+    <rect x="44" y="118" width="128" height="250" rx="22" fill="#0b1433"/>
+    <rect x="52" y="126" width="112" height="234" rx="16" fill="#f4f4f7"/>
+    <path d="M52 142a16 16 0 0 1 16-16h80a16 16 0 0 1 16 16v38H52z" fill="url(#red)"/>
+    <rect x="92" y="131" width="32" height="5" rx="2.5" fill="#0b1433" opacity=".5"/>
+    <rect x="62" y="150" width="54" height="8" rx="4" fill="#fff"/><rect x="62" y="163" width="38" height="5" rx="2.5" fill="#ffd0d3"/>
+    <rect x="60" y="188" width="96" height="40" rx="9" fill="#fff"/>
+    <rect x="66" y="194" width="28" height="28" rx="6" fill="#00B8F0"/><rect x="72" y="202" width="16" height="12" rx="2" fill="#fff" opacity=".7"/>
+    <rect x="100" y="198" width="44" height="6" rx="3" fill="#16161b"/><rect x="100" y="210" width="28" height="6" rx="3" fill="#e01b24"/>
+    <rect x="60" y="234" width="96" height="40" rx="9" fill="#fff"/>
+    <rect x="66" y="240" width="28" height="28" rx="6" fill="#EC1C8C"/><circle cx="80" cy="254" r="7" fill="#fff" opacity=".7"/>
+    <rect x="100" y="244" width="40" height="6" rx="3" fill="#16161b"/><rect x="100" y="256" width="30" height="6" rx="3" fill="#e01b24"/>
+    <rect x="60" y="280" width="96" height="40" rx="9" fill="#fff"/>
+    <rect x="66" y="286" width="28" height="28" rx="6" fill="#FFE100"/><path d="M73 306l7-12 7 12z" fill="#fff" opacity=".8"/>
+    <rect x="100" y="290" width="46" height="6" rx="3" fill="#16161b"/><rect x="100" y="302" width="26" height="6" rx="3" fill="#e01b24"/>
+    <rect x="60" y="330" width="96" height="20" rx="10" fill="#128c4a"/>
+    <rect x="84" y="337" width="48" height="6" rx="3" fill="#fff"/>
+  </g>
+
+  <!-- curva de caneta (design vetorial) -->
+  <g fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round">
+    <path d="M18 92 C 70 20, 150 30, 196 14" stroke-dasharray="1 0" opacity=".9"/>
+    <path d="M70 41 L 128 24" stroke-opacity=".55" stroke-width="1.5"/>
+  </g>
+  <g fill="#fff" stroke="#1f4bff" stroke-width="2">
+    <rect x="13" y="87" width="10" height="10"/><rect x="191" y="9" width="10" height="10"/>
+  </g>
+  <circle cx="70" cy="41" r="4.5" fill="#00B8F0"/><circle cx="128" cy="24" r="4.5" fill="#00B8F0"/>
+  <!-- ponta da caneta -->
+  <g transform="translate(206 4) rotate(35)">
+    <path d="M0 0 l9 22 h-18 z" fill="#FFE100"/><rect x="-9" y="22" width="18" height="16" rx="3" fill="#fff"/><circle cx="0" cy="12" r="2.4" fill="#0b1433"/>
+  </g>
+
+  <!-- gotas CMYK -->
+  <g>
+    <path d="M520 342c0-9 9-18 9-18s9 9 9 18a9 9 0 0 1-18 0z" fill="#00B8F0"/>
+    <path d="M492 368c0-7 7-14 7-14s7 7 7 14a7 7 0 0 1-14 0z" fill="#EC1C8C"/>
+    <path d="M536 380c0-6 6-12 6-12s6 6 6 12a6 6 0 0 1-12 0z" fill="#FFE100"/>
+  </g>
+</svg>
