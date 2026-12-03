@@ -165,6 +165,14 @@ Saiu da pesquisa comercial (página "CRM ClubGraf: plano comercial") e das respo
 - Testes: `e2e/vendas.spec.ts` (6 testes × computador e celular = 12). Erros 198 a 200.
 - **No banco real (03/12):** tabelas `sales_follow_ups` (uma cobrança por etapa; o sistema não consegue alterar) e `sales_leads` (Em conversa e motivo de perda). A data de envio vem do primeiro envio do orçamento. Rota `/api/sales` (Administrador e Atendimento; Produção recebe 403). Regra de pagamento no servidor: condição padrão do orçamento e correção para 100% abaixo de R$ 150 (salvar, PDF e envio). Trava do sinal no servidor: Aprovação → Produção confere as receitas pagas e não estornadas do pedido; só o Administrador libera, com motivo no histórico e na auditoria. O pedido mostra quanto falta de sinal. LGPD: o detalhe do motivo de perda é apagado ao anonimizar. Testes: `test/vendas.test.ts` (9). Erros 201 a 205. Verificação no sistema real pela tela (servidor instalado + PostgreSQL): orçamento abaixo de R$ 150 sai 100% adiantado, funil abre, cobrança abre o WhatsApp, perda com motivo, aprovação com o sinal, Atendimento travado sem sinal, gerente libera com motivo no histórico, Produção sem acesso. Sem erros de tela nem do servidor.
 
+### Pacote Preço certo (protótipo, 03/12/2026, aguardando aprovação)
+Respostas da gráfica: lona e adesivo por m², pedido mínimo de R$ 39; sem tabela por tipo de cliente; 5% de desconto quando o cliente pede.
+- **Pedido novo**: produto em M² pede largura e altura (m); mostra área por peça, área total, valor e "mínimo de R$ 39" quando aplica; quem vê custo vê a margem.
+- **Calcular m²** (tela Produtos): calculadora rápida para o balcão, sem criar pedido; produto sem preço pode ser simulado digitando o preço do m².
+- **Desconto**: botão "Dar 5%" (valor e motivo prontos); acima de 5% só o Administrador. Vendas mostra os descontos dados em 30 dias.
+- Testes: `e2e/preco-certo.spec.ts` (6 × computador e celular = 12). Erros 206 a 208.
+- No banco real falta: colunas widthCm/heightCm no item, cálculo de m² e mínimo no POST do pedido (usar `lib/area.ts`), limite de 5% no servidor, `discountCents`/`discountCount` em `/api/sales`.
+
 ## 5. Números até agora
 
 | | Quantidade |
