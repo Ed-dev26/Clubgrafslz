@@ -27,6 +27,8 @@ const schema = z.object({
   CLOUD_BOX_KEY: z.string().optional().default(''),
   // Navegador para gerar PDF. Vazio = acha o Microsoft Edge sozinho.
   PDF_BROWSER: z.string().optional().default(''),
+  /** Tempo máximo para o navegador gerar um PDF (PC lento na primeira vez pode precisar de mais). */
+  PDF_TIMEOUT_MS: z.coerce.number().int().min(5000).max(300000).default(45000),
   // E-mail pelo Gmail da gráfica (senha de app, não a senha normal). Vazias = envio por e-mail fica na fila.
   GMAIL_USER: z.string().optional().default(''),
   GMAIL_APP_PASSWORD: z.string().optional().default(''),

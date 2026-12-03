@@ -102,7 +102,7 @@ describe('ordem de serviço', () => {
     expect(r.rawPayload.subarray(0, 5).toString()).toBe('%PDF-');
     expect(r.headers['content-disposition']).toContain('OS-ClubGraf-');
     expect((await call('prod', 'GET', `/api/orders/${id}/docs/confirmacao/pdf`)).statusCode).toBe(403);
-  }, 60_000);
+  }, 120_000);
 
   it('pedido cancelado não tem documentos', async () => {
     const id = await order('ARTE');

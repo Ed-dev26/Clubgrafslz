@@ -34,7 +34,7 @@ export function findBrowser(): string | null {
 let queue: Promise<unknown> = Promise.resolve();
 
 /** Gera o PDF (A4, sem cabeçalho/rodapé do navegador) a partir do HTML do documento. */
-export function htmlToPdf(html: string, timeoutMs = 45_000): Promise<Buffer> {
+export function htmlToPdf(html: string, timeoutMs = env.PDF_TIMEOUT_MS): Promise<Buffer> {
   const run = queue.then(() => render(html, timeoutMs));
   queue = run.catch(() => undefined);
   return run;
