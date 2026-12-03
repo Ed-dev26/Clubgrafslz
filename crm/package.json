@@ -1,0 +1,21 @@
+{
+  "name": "clubgraf-crm",
+  "private": true,
+  "version": "0.1.0",
+  "description": "CRM da ClubGraf: sistema local para clientes, pedidos e financeiro",
+  "workspaces": ["server", "web"],
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "npm run dev -w server & npm run dev -w web",
+    "build": "npm run build -w web && npm run build -w server",
+    "start": "npm run start -w server",
+    "test": "npm run test -w server",
+    "test:telas": "npm run test:telas -w web",
+    "typecheck": "npm run typecheck -w server && npm run typecheck -w web && tsc -p nuvem/tsconfig.json",
+    "db:migrate": "npm run db:migrate -w server",
+    "produtos:importar": "npm run produtos:importar -w server",
+    "db:seed": "npm run db:seed -w server",
+    "backup": "npm run backup -w server",
+    "backup:verificar": "npm run backup:verificar -w server"
+  }
+}

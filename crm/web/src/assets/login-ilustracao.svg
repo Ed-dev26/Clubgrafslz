@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 400" role="img" aria-labelledby="t">
+  <title id="t">Monitor com o CRM, duas agendas, cartões de visita da ClubGraf e cores CMYK</title>
+  <defs>
+    <linearGradient id="scr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eef2ff"/></linearGradient>
+    <linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f4bff"/><stop offset="1" stop-color="#6b8bff"/></linearGradient>
+    <linearGradient id="red" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0323a"/><stop offset="1" stop-color="#b3111a"/></linearGradient>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#050a24" flood-opacity=".45"/></filter>
+  </defs>
+
+  <!-- brilho de fundo -->
+  <circle cx="300" cy="190" r="170" fill="#ffffff" opacity=".06"/>
+  <circle cx="300" cy="190" r="120" fill="#ffffff" opacity=".05"/>
+
+  <!-- monitor com o CRM -->
+  <g filter="url(#sh)">
+    <rect x="120" y="40" width="330" height="214" rx="16" fill="#0b1433"/>
+    <rect x="130" y="50" width="310" height="194" rx="9" fill="url(#scr)"/>
+    <rect x="130" y="50" width="62" height="194" rx="9" fill="#0b1433"/>
+    <rect x="183" y="50" width="9" height="194" fill="#0b1433"/>
+    <circle cx="161" cy="72" r="11" fill="#00B8F0"/><circle cx="161" cy="72" r="5" fill="#fff"/>
+    <rect x="142" y="96" width="38" height="9" rx="4.5" fill="#1f4bff"/>
+    <rect x="142" y="114" width="38" height="7" rx="3.5" fill="#2a3a7a"/>
+    <rect x="142" y="130" width="38" height="7" rx="3.5" fill="#2a3a7a"/>
+    <rect x="142" y="146" width="38" height="7" rx="3.5" fill="#2a3a7a"/>
+    <rect x="142" y="162" width="38" height="7" rx="3.5" fill="#2a3a7a"/>
+    <!-- cartões de números -->
+    <rect x="204" y="62" width="70" height="40" rx="8" fill="#fff" stroke="#e3e8f7"/>
+    <rect x="212" y="71" width="30" height="5" rx="2.5" fill="#b9c3e6"/><rect x="212" y="83" width="44" height="10" rx="3" fill="#0b1433"/>
+    <rect x="282" y="62" width="70" height="40" rx="8" fill="#fff" stroke="#e3e8f7"/>
+    <rect x="290" y="71" width="30" height="5" rx="2.5" fill="#b9c3e6"/><rect x="290" y="83" width="38" height="10" rx="3" fill="#12805C"/>
+    <rect x="360" y="62" width="70" height="40" rx="8" fill="#fff" stroke="#e3e8f7"/>
+    <rect x="368" y="71" width="30" height="5" rx="2.5" fill="#b9c3e6"/><rect x="368" y="83" width="40" height="10" rx="3" fill="#EC1C8C"/>
+    <!-- gráfico de barras -->
+    <rect x="204" y="112" width="148" height="120" rx="8" fill="#fff" stroke="#e3e8f7"/>
+    <rect x="216" y="185" width="14" height="36" rx="3" fill="url(#bar)"/>
+    <rect x="238" y="165" width="14" height="56" rx="3" fill="url(#bar)"/>
+    <rect x="260" y="175" width="14" height="46" rx="3" fill="url(#bar)"/>
+    <rect x="282" y="148" width="14" height="73" rx="3" fill="url(#bar)"/>
+    <rect x="304" y="158" width="14" height="63" rx="3" fill="url(#bar)"/>
+    <rect x="326" y="132" width="14" height="89" rx="3" fill="#00B8F0"/>
+    <polyline points="223,170 245,152 267,160 289,134 311,142 333,118" fill="none" stroke="#EC1C8C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- quadro de pedidos -->
+    <rect x="360" y="112" width="70" height="120" rx="8" fill="#fff" stroke="#e3e8f7"/>
+    <rect x="368" y="121" width="30" height="5" rx="2.5" fill="#b9c3e6"/>
+    <rect x="368" y="134" width="54" height="22" rx="5" fill="#eaefff"/><rect x="374" y="141" width="30" height="4" rx="2" fill="#1f4bff"/><rect x="374" y="148" width="20" height="3" rx="1.5" fill="#9aa8d8"/>
+    <rect x="368" y="162" width="54" height="22" rx="5" fill="#fff4cc"/><rect x="374" y="169" width="34" height="4" rx="2" fill="#b98a00"/><rect x="374" y="176" width="22" height="3" rx="1.5" fill="#d6b75c"/>
+    <rect x="368" y="190" width="54" height="22" rx="5" fill="#e3f6ee"/><rect x="374" y="197" width="26" height="4" rx="2" fill="#12805C"/><rect x="374" y="204" width="18" height="3" rx="1.5" fill="#7cc4a6"/>
+    <!-- pé -->
+    <path d="M262 254h46l8 30h-62z" fill="#0b1433"/>
+    <rect x="232" y="282" width="106" height="9" rx="4.5" fill="#0b1433"/>
+  </g>
+
+  <!-- cartões de visita e amostras impressas -->
+  <g filter="url(#sh)">
+    <g transform="rotate(-12 470 270)">
+      <rect x="404" y="232" width="128" height="76" rx="7" fill="#0b1433"/>
+      <rect x="404" y="232" width="128" height="20" rx="7" fill="url(#red)"/><rect x="404" y="244" width="128" height="8" fill="#e01b24"/>
+      
+    </g>
+    <g transform="rotate(8 470 300)">
+      <rect x="418" y="268" width="122" height="72" rx="7" fill="#fff"/>
+      <rect x="418" y="268" width="6" height="72" fill="#e01b24"/>
+      <svg x="430" y="276" width="86" height="40" viewBox="-1 -1 228.0 106">
+<defs><linearGradient id="lg-rg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EE2A2F"/><stop offset="1" stop-color="#C5121B"/></linearGradient></defs>
+<path fill="#141414" d="M20.302734375 51.1640625Q19.634765625 54.36328125 17.5693359375 55.9365234375Q15.50390625 57.509765625 11.953125 57.509765625Q6.9609375 57.509765625 4.21875 54.92578125Q1.4765625 52.341796875 1.4765625 47.6484375Q1.4765625 43.0078125 4.18359375 40.40625Q6.890625 37.8046875 11.70703125 37.8046875Q13.658203125 37.8046875 15.64453125 38.173828125Q17.630859375 38.54296875 19.6875 39.28125V44.466796875H17.71875Q17.4375 42.09375 16.330078125 40.9423828125Q15.22265625 39.791015625 13.21875 39.791015625Q10.6171875 39.791015625 9.5185546875 41.548828125Q8.419921875 43.306640625 8.419921875 47.6484375Q8.419921875 51.884765625 9.4921875 53.7041015625Q10.564453125 55.5234375 12.990234375 55.5234375Q14.87109375 55.5234375 16.0048828125 54.3984375Q17.138671875 53.2734375 17.384765625 51.1640625ZM31.42734375 54.873046875H34.09921875V57.0H22.550390625V54.873046875H25.2046875V31.7578125H22.550390625V29.6484375H31.42734375ZM56.684765625 38.314453125V54.873046875H59.3390625V57.0H50.44453125V54.36328125Q49.337109375 56.033203125 47.895703125 56.771484375Q46.454296875 57.509765625 44.25703125 57.509765625Q41.110546875 57.509765625 39.5021484375 55.6552734375Q37.89375 53.80078125 37.89375 50.197265625V40.44140625H35.221875V38.314453125H44.11640625V49.23046875Q44.11640625 52.7109375 44.696484375 53.6513671875Q45.2765625 54.591796875 46.8234375 54.591796875Q48.704296875 54.591796875 49.5744140625 53.203125Q50.44453125 51.814453125 50.44453125 48.791015625V40.44140625H48.176953125V38.314453125ZM63.467578124999996 54.873046875V31.7578125H60.795703124999996V29.6484375H69.69023437499999V40.6875Q70.48124999999999 39.228515625 71.81718749999999 38.5166015625Q73.15312499999999 37.8046875 75.12187499999999 37.8046875Q79.11210937499999 37.8046875 81.40605468749999 40.4326171875Q83.69999999999999 43.060546875 83.69999999999999 47.6484375Q83.69999999999999 52.236328125 81.40605468749999 54.873046875Q79.11210937499999 57.509765625 75.12187499999999 57.509765625Q73.15312499999999 57.509765625 71.81718749999999 56.7978515625Q70.48124999999999 56.0859375 69.69023437499999 54.626953125V57.0H60.795703124999996V54.873046875ZM69.69023437499999 48.580078125Q69.69023437499999 51.849609375 70.52519531249999 53.30859375Q71.36015624999999 54.767578125 73.22343749999999 54.767578125Q75.13945312499999 54.767578125 75.92167968749999 53.220703125Q76.70390624999999 51.673828125 76.70390624999999 47.6484375Q76.70390624999999 43.623046875 75.92167968749999 42.0849609375Q75.13945312499999 40.546875 73.22343749999999 40.546875Q71.36015624999999 40.546875 70.52519531249999 42.005859375Q69.69023437499999 43.46484375 69.69023437499999 46.734375Z"/>
+<g fill="none" stroke="url(#lg-rg)" stroke-width="10" stroke-linejoin="round" stroke-linecap="butt" gradientUnits="userSpaceOnUse"><path transform="translate(85.04,0)" d="M29,24V13L21,5H13L5,13V87L13,95H21L29,87V55H18"/><path transform="translate(121.04,0)" d="M5,95V5H21L29,13V42L21,50H5M18,50L29,59V95"/><path transform="translate(157.04,0)" d="M5,95V19L17,5L29,19V95M5,56H29"/><path transform="translate(193.04,0)" d="M5,95V13L13,5H29M5,48H24"/><path transform="translate(193.04,0)" d="M21,91L27,101" stroke-width="6"/></g>
+</svg>
+      <text x="473" y="330" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="9" fill="#0b1433">@clubgrafslz</text>
+      <circle cx="522" cy="282" r="3.5" fill="#00B8F0"/><circle cx="530" cy="282" r="3.5" fill="#EC1C8C"/><circle cx="526" cy="289" r="3.5" fill="#FFE100"/>
+    </g>
+  </g>
+
+  <!-- leque de cores -->
+  <g filter="url(#sh)" transform="translate(470 120)">
+    <g transform="rotate(-38)"><rect x="-9" y="-82" width="22" height="82" rx="6" fill="#00B8F0"/><rect x="-5" y="-76" width="14" height="10" rx="3" fill="#fff" opacity=".6"/></g>
+    <g transform="rotate(-14)"><rect x="-9" y="-82" width="22" height="82" rx="6" fill="#EC1C8C"/><rect x="-5" y="-76" width="14" height="10" rx="3" fill="#fff" opacity=".6"/></g>
+    <g transform="rotate(10)"><rect x="-9" y="-82" width="22" height="82" rx="6" fill="#FFE100"/><rect x="-5" y="-76" width="14" height="10" rx="3" fill="#fff" opacity=".6"/></g>
+    <g transform="rotate(34)"><rect x="-9" y="-82" width="22" height="82" rx="6" fill="#16161b"/><rect x="-5" y="-76" width="14" height="10" rx="3" fill="#fff" opacity=".35"/></g>
+    <circle r="7" fill="#fff"/><circle r="3" fill="#0b1433"/>
+  </g>
+
+  <!-- duas agendas (capa dura, wire-o, elástico e fitilho) -->
+  <g filter="url(#sh)">
+    <!-- agenda de trás, azul-marinho -->
+    <g transform="rotate(-9 120 250)">
+      <rect x="54" y="132" width="132" height="182" rx="10" fill="#0b1433"/>
+      <rect x="60" y="138" width="120" height="170" rx="7" fill="#16224f"/>
+      <rect x="168" y="132" width="9" height="182" fill="#FFE100"/>
+      <rect x="78" y="168" width="70" height="8" rx="4" fill="#00B8F0"/>
+      <rect x="78" y="182" width="48" height="6" rx="3" fill="#6b7bb8"/>
+      <circle cx="113" cy="250" r="22" fill="none" stroke="#EC1C8C" stroke-width="6"/>
+      <circle cx="113" cy="250" r="8" fill="#FFE100"/>
+    </g>
+    <!-- agenda da frente, vermelha -->
+    <g transform="rotate(5 110 270)">
+      <path d="M118 340 l6 34 l-8 -7 l-8 7 l2 -34z" fill="#FFE100"/>
+      <rect x="44" y="172" width="140" height="190" rx="10" fill="url(#red)"/>
+      <rect x="44" y="172" width="18" height="190" fill="#8f0d14" opacity=".35"/>
+      <g fill="#e3e8f7">
+        <rect x="38" y="186" width="16" height="5" rx="2.5"/><rect x="38" y="200" width="16" height="5" rx="2.5"/>
+        <rect x="38" y="214" width="16" height="5" rx="2.5"/><rect x="38" y="228" width="16" height="5" rx="2.5"/>
+        <rect x="38" y="242" width="16" height="5" rx="2.5"/><rect x="38" y="256" width="16" height="5" rx="2.5"/>
+        <rect x="38" y="270" width="16" height="5" rx="2.5"/><rect x="38" y="284" width="16" height="5" rx="2.5"/>
+        <rect x="38" y="298" width="16" height="5" rx="2.5"/><rect x="38" y="312" width="16" height="5" rx="2.5"/>
+        <rect x="38" y="326" width="16" height="5" rx="2.5"/><rect x="38" y="340" width="16" height="5" rx="2.5"/>
+      </g>
+      <rect x="76" y="200" width="88" height="56" rx="8" fill="#fff"/>
+      <text x="120" y="226" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="11" letter-spacing="2" fill="#e01b24">AGENDA</text>
+      <text x="120" y="246" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="17" fill="#0b1433">2027</text>
+      <g transform="translate(120 304)">
+        <circle r="6" fill="#00B8F0" cx="-16"/><circle r="6" fill="#EC1C8C"/><circle r="6" fill="#FFE100" cx="16"/>
+      </g>
+      <rect x="160" y="172" width="10" height="190" fill="#0b1433"/>
+      <rect x="160" y="172" width="10" height="190" fill="#fff" opacity=".08"/>
+    </g>
+  </g>
+
+  <!-- curva de caneta (design vetorial) -->
+  <g fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round">
+    <path d="M18 92 C 70 20, 150 30, 196 14" stroke-dasharray="1 0" opacity=".9"/>
+    <path d="M70 41 L 128 24" stroke-opacity=".55" stroke-width="1.5"/>
+  </g>
+  <g fill="#fff" stroke="#1f4bff" stroke-width="2">
+    <rect x="13" y="87" width="10" height="10"/><rect x="191" y="9" width="10" height="10"/>
+  </g>
+  <circle cx="70" cy="41" r="4.5" fill="#00B8F0"/><circle cx="128" cy="24" r="4.5" fill="#00B8F0"/>
+  <!-- ponta da caneta -->
+  <g transform="translate(206 4) rotate(35)">
+    <path d="M0 0 l9 22 h-18 z" fill="#FFE100"/><rect x="-9" y="22" width="18" height="16" rx="3" fill="#fff"/><circle cx="0" cy="12" r="2.4" fill="#0b1433"/>
+  </g>
+
+  <!-- gotas CMYK -->
+  <g>
+    <path d="M520 342c0-9 9-18 9-18s9 9 9 18a9 9 0 0 1-18 0z" fill="#00B8F0"/>
+    <path d="M492 368c0-7 7-14 7-14s7 7 7 14a7 7 0 0 1-14 0z" fill="#EC1C8C"/>
+    <path d="M536 380c0-6 6-12 6-12s6 6 6 12a6 6 0 0 1-12 0z" fill="#FFE100"/>
+  </g>
+</svg>

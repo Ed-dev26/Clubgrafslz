@@ -1,0 +1,50 @@
+{
+  "name": "server",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "postinstall": "prisma generate",
+    "dev": "tsx watch src/index.ts",
+    "build": "npm run docs:build && tsc -p tsconfig.build.json",
+    "start": "node dist/index.js",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "db:migrate": "prisma migrate deploy && tsx scripts/grants.ts && tsx scripts/backfill.ts",
+    "db:seed": "tsx prisma/seed.ts",
+    "backup": "tsx scripts/backup.ts",
+    "restore": "tsx scripts/restore.ts",
+    "backup:verificar": "tsx scripts/verificar-backup.ts",
+    "create-admin": "tsx scripts/create-admin.ts",
+    "db:grants": "tsx scripts/grants.ts",
+    "produtos:importar": "tsx scripts/importar-produtos.ts",
+    "docs:build": "vite build --config ../web/vite.docs.config.ts",
+    "pretest": "npm run docs:build",
+    "nuvem:paginas": "npm run docs:build && tsx scripts/nuvem-paginas.ts"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
+  "dependencies": {
+    "@fastify/cookie": "^11.1.5",
+    "@fastify/helmet": "^13.2.0",
+    "@fastify/rate-limit": "^11.3.0",
+    "@fastify/static": "^11.0.0",
+    "@node-rs/argon2": "^2.2.2",
+    "@prisma/client": "^6.19.3",
+    "@sentry/node": "^11.21.0",
+    "dotenv": "^18.0.10",
+    "exceljs": "^4.4.0",
+    "fastify": "^5.12.8",
+    "nodemailer": "^7.0.13",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/nodemailer": "^8.0.2",
+    "prisma": "^6.19.3",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

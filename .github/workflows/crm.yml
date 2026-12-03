@@ -1,0 +1,89 @@
+name: CRM - testes
+
+on:
+  push:
+    paths: ['crm/**', '.github/workflows/crm.yml']
+  pull_request:
+    paths: ['crm/**', '.github/workflows/crm.yml']
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: clubgraf_owner
+          POSTGRES_PASSWORD: senha-ci
+          POSTGRES_DB: clubgraf_crm
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U clubgraf_owner -d clubgraf_crm" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://clubgraf_app:senha-app-ci@localhost:5432/clubgraf_crm
+      DIRECT_DATABASE_URL: postgresql://clubgraf_owner:senha-ci@localhost:5432/clubgraf_crm
+      DATA_KEY: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+      BACKUP_PASSWORD: backup-ci-123
+      BACKUP_DIR: /tmp/crm-backups
+      PG_BIN: /usr/lib/postgresql/17/bin
+      NODE_ENV: test
+    defaults:
+      run:
+        working-directory: crm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: crm/package-lock.json
+      - name: Cliente PostgreSQL 17 (pg_dump)
+        run: |
+          sudo apt-get install -y postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-client-17
+      - run: npm ci
+      - name: Usuário do sistema com permissões limitadas
+        run: |
+          PGPASSWORD=senha-ci psql -h localhost -U clubgraf_owner clubgraf_crm -c "CREATE ROLE clubgraf_app LOGIN PASSWORD 'senha-app-ci'"
+          PGPASSWORD=senha-ci psql -h localhost -U clubgraf_owner clubgraf_crm -c "CREATE DATABASE clubgraf_verificacao OWNER clubgraf_owner"
+      - name: Migrações e permissões
+        run: npm run db:migrate
+      - name: Dados de exemplo (como dono do banco)
+        run: npm run db:seed
+      - name: Verificação de tipos
+        run: npm run typecheck
+      - name: Testes (como usuário limitado)
+        run: npm test
+      - name: Backup e teste de abertura
+        run: npm run backup
+      - name: Teste de restauração (banco separado)
+        run: npm run backup:verificar
+      - name: Build
+        run: npm run build
+
+  telas:
+    # Abre o CRM num navegador de verdade (computador e celular) e testa as telas como um funcionário.
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: crm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: crm/package-lock.json
+      - run: npm ci
+      - name: Navegador para os testes
+        run: npx -w web playwright install --with-deps chromium
+      - name: Testes das telas (Playwright)
+        run: npm run test:telas
+      - name: Relatório dos testes das telas
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-telas
+          path: crm/web/e2e-relatorio
+          retention-days: 14
