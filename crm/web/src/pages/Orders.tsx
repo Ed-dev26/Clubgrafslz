@@ -11,6 +11,7 @@ import { Badge, ErrorBox, Loading, Modal, PageHead } from '../components/ui';
 import { QuoteView } from './QuoteView';
 import { ORIGINS } from '../lib/origins';
 import { ReceiptView } from './ReceiptView';
+import { OrderDocs } from './OrderDocs';
 
 interface Order {
   id: string;
@@ -150,6 +151,7 @@ function OrderView({ id, showMoney, onClose, onChanged }: { id: string; showMone
   const { data, error, reload } = useApi<OrderDetail>(`/api/orders/${id}`);
   const [quote, setQuote] = useState(false);
   const [receipt, setReceipt] = useState(false);
+  const [docs, setDocs] = useState(false);
   const [repeat, setRepeat] = useState(false);
   const [pending, setPending] = useState<string | null>(null); // etapa que precisa de motivo
   const [reason, setReason] = useState('');
@@ -185,6 +187,9 @@ function OrderView({ id, showMoney, onClose, onChanged }: { id: string; showMone
             <span style={{ marginLeft: 'auto', display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               {can('pedidos:editar') && data.status !== 'CANCELADO' && (
                 <button className="btn sm" onClick={() => setQuote(true)}><FileText size={15} /> Orçamento</button>
+              )}
+              {data.status !== 'CANCELADO' && (
+                <button className="btn sm" onClick={() => setDocs(true)}><ClipboardList size={15} /> Documentos</button>
               )}
               {can('pedidos:editar') && data.items.every((i) => i.productId) && (
                 <button className="btn sm" onClick={() => setRepeat(true)}><RotateCcw size={15} /> Repetir</button>
@@ -260,6 +265,7 @@ function OrderView({ id, showMoney, onClose, onChanged }: { id: string; showMone
       )}
       {quote && <QuoteView orderId={id} onClose={() => setQuote(false)} />}
       {receipt && <ReceiptView orderId={id} onClose={() => setReceipt(false)} />}
+      {docs && <OrderDocs orderId={id} onClose={() => { setDocs(false); reload(); }} onChanged={onChanged} />}
       {repeat && data && (
         <NewOrder
           initial={{ customer: data.customer, items: data.items.map((i) => ({ productId: i.productId!, quantity: i.quantity, name: i.product.name })), from: data.number }}

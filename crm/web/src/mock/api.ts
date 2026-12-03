@@ -14,6 +14,7 @@ import { quotesApi } from './quotes';
 import { receiptsApi } from './receipts';
 import { repurchaseApi } from './repurchase';
 import { productsApi } from './products';
+import { lgpdReportApi, orderDocsApi } from './orderdocs';
 
 const PASSWORD = 'Demo2026clubgraf';
 const USERS = [
@@ -107,11 +108,17 @@ export async function mockApi<T>(path: string, opts: { method?: string; body?: u
   if (route.startsWith('/api/repurchase')) {
     return repurchaseApi(route, method, scenario, [...PERMS[me.role]!], me.name) as T;
   }
+  if (/^\/api\/customers\/[^/]+\/lgpd-report$/.test(route)) {
+    return lgpdReportApi(route, method, (opts.body ?? {}) as Record<string, unknown>, scenario, [...PERMS[me.role]!], me.name) as T;
+  }
   if (route.startsWith('/api/customers')) {
     return customersApi(route, method, new URLSearchParams(path.split('?')[1] ?? ''), opts.body as never ?? {}, scenario, [...PERMS[me.role]!]) as T;
   }
   if (/^\/api\/orders\/[^/]+\/quote/.test(route)) {
     return quotesApi(route, method, (opts.body ?? {}) as Record<string, unknown>, scenario, [...PERMS[me.role]!], me.name) as T;
+  }
+  if (/^\/api\/orders\/[^/]+\/docs/.test(route)) {
+    return orderDocsApi(route, method, (opts.body ?? {}) as Record<string, unknown>, scenario, [...PERMS[me.role]!], me.name) as T;
   }
   if (/^\/api\/orders\/[^/]+\/receipt/.test(route)) {
     return receiptsApi(route, method, (opts.body ?? {}) as Record<string, unknown>, scenario, [...PERMS[me.role]!], me.name) as T;

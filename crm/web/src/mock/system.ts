@@ -207,3 +207,10 @@ export async function systemApi(route: string, method: string, body: Body, scena
   }
   throw new ApiError(404, 'Esta parte ainda não existe no protótipo.');
 }
+
+/** Para a resposta LGPD: responsável pelos dados e o pedido "ver meus dados" aberto do cliente (se houver). */
+export function lgpdInfo(scenario: Scenario, customerId: string) {
+  const s = load(scenario);
+  const open = s.requests.find((r) => r.customerId === customerId && r.status === 'ABERTO' && r.tipo === 'ACESSO') ?? null;
+  return { encarregado: s.encarregado, request: open && { protocolo: open.protocolo, abertoEm: open.abertoEm, canal: open.canal } };
+}

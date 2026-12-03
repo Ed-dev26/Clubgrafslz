@@ -647,3 +647,6 @@ textarea.input { height: auto; padding-top: 10px; resize: vertical; font: inheri
   .origin-row .bar-track { grid-column: 1 / -1; grid-row: 2; }
 }
 .cust-order { flex-wrap: wrap; }
+
+/* Documentos do pedido (Leva 1) */
+.doc-tabs { margin-bottom: 14px; flex-wrap: wrap; }

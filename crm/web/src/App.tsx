@@ -18,6 +18,7 @@ import { SettingsPage } from './pages/Settings';
 import { useEffect, useState, type ReactElement } from 'react';
 import { ClientQuote } from './mock/ClientQuote';
 import { ClientReceipt } from './mock/ClientReceipt';
+import { ClientConfirm } from './mock/ClientConfirm';
 
 // O protótipo usa # no endereço para funcionar como arquivo único.
 const Router = IS_MOCK ? HashRouter : BrowserRouter;
@@ -38,6 +39,7 @@ function Routed() {
       {/* Link do cliente (protótipo): não deixa o "*" abaixo trocar o endereço antes da página do cliente abrir. */}
       {IS_MOCK && <Route path="o/*" element={<Loading />} />}
       {IS_MOCK && <Route path="r/*" element={<Loading />} />}
+      {IS_MOCK && <Route path="c/*" element={<Loading />} />}
       <Route element={<Layout />}>
         <Route index element={<ErrorBoundary><Dashboard /></ErrorBoundary>} />
         <Route path="clientes" element={<Guard perm="clientes:ver"><ErrorBoundary><Customers /></ErrorBoundary></Guard>} />
@@ -57,8 +59,8 @@ function Routed() {
 function useClientToken() {
   const read = () => {
     if (!IS_MOCK) return null;
-    const m = /^#\/([or])\/([\w-]{6,64})$/.exec(window.location.hash);
-    return m ? { kind: m[1] as 'o' | 'r', token: m[2]! } : null;
+    const m = /^#\/([orc])\/([\w-]{6,64})$/.exec(window.location.hash);
+    return m ? { kind: m[1] as 'o' | 'r' | 'c', token: m[2]! } : null;
   };
   const [t, setT] = useState(read);
   useEffect(() => { const f = () => setT(read()); window.addEventListener('hashchange', f); return () => window.removeEventListener('hashchange', f); }, []);
@@ -68,7 +70,7 @@ function useClientToken() {
 export default function App() {
   const clientToken = useClientToken();
   if (IS_MOCK && clientToken) {
-    return <ErrorBoundary>{clientToken.kind === 'r' ? <ClientReceipt token={clientToken.token} /> : <ClientQuote token={clientToken.token} />}</ErrorBoundary>;
+    return <ErrorBoundary>{clientToken.kind === 'r' ? <ClientReceipt token={clientToken.token} /> : clientToken.kind === 'c' ? <ClientConfirm token={clientToken.token} /> : <ClientQuote token={clientToken.token} />}</ErrorBoundary>;
   }
   return (
     <ErrorBoundary>

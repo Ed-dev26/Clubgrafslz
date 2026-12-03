@@ -36,6 +36,7 @@ Registro contínuo de como o CRM foi feito: ferramentas, etapas, testes e corre�
 | 02/12/2026 | Gerador de orçamento ligado ao banco, PDF pelo Edge, Gmail, caixa na nuvem e fila de envios | 886833b |
 | 03/12/2026 | Campo Qtd. do pedido corrigido (achado pelo Edvan no celular) | 9db085f |
 | 03/12/2026 | Ilustração original na tela de entrada (agendas, cartão com a logo), aprovada pelo Edvan | 29a23ea |
+| 03/12/2026 | Protótipo da Leva 1 dos relatórios: ordem de serviço, pedido confirmado (com link), comprovante de entrega e resposta LGPD (aguardando aprovação) | protótipo v22 |
 
 ## 2. Ferramentas usadas
 

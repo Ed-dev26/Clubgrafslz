@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Building2, ChevronLeft, ChevronRight, Download, MessageCircle, Pencil, Plus, RotateCcw, Search, ShieldOff, User, UserPlus } from 'lucide-react';
+import { Building2, ChevronLeft, ChevronRight, Download, FileText, MessageCircle, Pencil, Plus, RotateCcw, Search, ShieldOff, User, UserPlus } from 'lucide-react';
 import { api } from '../lib/api';
 import { useApi } from '../lib/useApi';
 import { useAuth } from '../lib/auth';
@@ -8,6 +8,7 @@ import { documentProblem, maskDocument, maskPhone, onlyDigits, phoneProblem } fr
 import { Badge, ErrorBox, Loading, Modal, PageHead } from '../components/ui';
 import { ORIGINS } from '../lib/origins';
 import { NewOrder } from './Orders';
+import { LgpdReport } from './LgpdReport';
 
 interface Customer {
   id: string;
@@ -223,6 +224,7 @@ function CustomerDetail({ id, onClose, onEdit, onChanged }: { id: string; onClos
   const [typed, setTyped] = useState('');
   const [busy, setBusy] = useState(false);
   const [repeat, setRepeat] = useState<{ number: number; items: { productId: string; quantity: number }[] } | null>(null);
+  const [report, setReport] = useState(false);
 
   async function exportData() {
     try {
@@ -299,7 +301,8 @@ function CustomerDetail({ id, onClose, onEdit, onChanged }: { id: string; onClos
               <p className="muted" style={{ margin: '4px 0 12px', fontSize: 13 }}>Use quando o cliente pedir uma cópia dos dados ou a exclusão.</p>
               {!confirming ? (
                 <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                  <button className="btn sm" onClick={exportData}><Download size={15} /> Exportar dados</button>
+                  <button className="btn sm primary" onClick={() => setReport(true)}><FileText size={15} /> Dados do cliente (PDF)</button>
+                  <button className="btn sm" onClick={exportData}><Download size={15} /> Exportar arquivo</button>
                   <button className="btn sm danger" onClick={() => setConfirming(true)}><ShieldOff size={15} /> Anonimizar</button>
                 </div>
               ) : (
@@ -318,6 +321,7 @@ function CustomerDetail({ id, onClose, onEdit, onChanged }: { id: string; onClos
           {msg && <div className="alert ok" role="status">{msg}</div>}
         </div>
       )}
+      {report && <LgpdReport customerId={id} onClose={() => setReport(false)} />}
       {repeat && data && (
         <NewOrder
           initial={{ customer: { id: data.id, name: data.name }, items: repeat.items, from: repeat.number }}
