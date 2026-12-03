@@ -37,7 +37,7 @@ interface Docs {
   deliveryFileName(d: Pick<DeliveryData, 'orderNumber' | 'customer'>): string; lgpdFileName(d: Pick<LgpdData, 'customer' | 'protocol'>): string;
   clientConfirmPage(d: ConfirmationData, o: { expiresAt: string; pdfUrl: string }): string;
   buildQuote(o: QuoteOrder, c: QuoteCustomer, s: QuoteSettings, version: number, dateIso: string): QuoteData;
-  defaultSettings(o: { dueDate: string | null }): QuoteSettings;
+  defaultSettings(o: { dueDate: string | null; items?: { quantity: number; unitPriceCents: number }[]; discountCents?: number }): QuoteSettings;
   docForQuote(c: { type: 'PF' | 'PJ'; document: string | null }): { docLabel: string; doc: string | null };
   quoteKey(q: QuoteData, validDays: number): string;
   quoteHtml(q: QuoteData): string;
@@ -51,6 +51,11 @@ interface Docs {
   clientReceiptPage(r: ReceiptData, o: { expiresAt: string; pdfUrl: string }): string;
   clientExpiredPage(kind: 'o' | 'r' | 'c'): string;
   clientNotFoundPage(): string;
+  paymentRule(totalCents: number): { condition: '50' | '100'; depositCents: number; restCents: number; label: string; short: string };
+  FULL_UPFRONT_BELOW_CENTS: number;
+  FOLLOW_STEPS: readonly { step: number; days: number; label: string; hint: string }[];
+  LOSS_REASONS: readonly string[];
+  followMessage(step: number, c: { type: string; name: string }, number: number, totalCents: number): string;
   METHODS: string[]; VALID_DAYS: number[]; LINK_DAYS: number; SHOP_PHONE: string;
 }
 

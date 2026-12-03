@@ -7,6 +7,66 @@ import { audit } from '../lib/audit.js';
 import { can } from '../lib/permissions.js';
 import { requirePermission } from '../auth.js';
 import { allowedMoves, isBack, LABEL, STATUSES, type Status } from '../lib/orderFlow.js';
+import { docs } from '../lib/docs.js';
+import type { FastifyRequest } from 'fastify';
+
+type Tx = Prisma.TransactionClient;
+const brl = (c: number) => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+/** Quanto o pedido precisa ter pago antes da Produção (50%, ou 100% abaixo de R$ 150) e quanto falta. */
+export async function depositGate(tx: Tx | typeof prisma, o: { id: string; totalCents: number }) {
+  const rule = docs.paymentRule(o.totalCents);
+  const paid = await tx.financialEntry.aggregate({
+    _sum: { amountCents: true },
+    where: { orderId: o.id, kind: 'RECEITA', status: 'PAGO', reversalOfId: null, reversedBy: { is: null } },
+  });
+  const paidCents = paid._sum.amountCents ?? 0;
+  return { rule, paidCents, missingCents: Math.max(0, rule.depositCents - paidCents) };
+}
+
+/**
+ * Muda a etapa do pedido (com trava da linha, histórico e auditoria). Usada pela tela de pedidos e pelo funil de Vendas.
+ * Trava do sinal: Aprovação → Produção só com a entrada paga. O gerente (Administrador) pode liberar com motivo,
+ * e o motivo fica no histórico do pedido.
+ */
+export async function moveOrder(tx: Tx, req: FastifyRequest, id: string, to: Status, reasonIn?: string, releaseIn?: string) {
+  const canEdit = can(req.user!.role, 'pedidos:editar');
+  const reason = (reasonIn ?? '').trim();
+  // Trava a linha: dois computadores movendo o mesmo pedido ao mesmo tempo não causam etapa errada.
+  await tx.$queryRaw`SELECT id FROM orders WHERE id = ${id} FOR UPDATE`;
+  const before = await tx.order.findUnique({ where: { id } });
+  if (!before) throw notFound('Pedido');
+  const from = before.status as Status;
+  if (from === 'ENTREGUE' || from === 'CANCELADO') throw new AppError(409, 'Pedido encerrado não muda de etapa.');
+  if (!allowedMoves(from, canEdit).includes(to)) {
+    if (!canEdit) throw new AppError(403, 'Seu perfil só pode começar a produção, marcar como pronto ou voltar para produção.');
+    throw new AppError(400, `Não dá para ir de ${LABEL[from]} direto para ${LABEL[to]}. Avance uma etapa por vez.`);
+  }
+  if (to === 'CANCELADO' && reason.length < 3) throw new AppError(400, 'Informe o motivo do cancelamento.');
+  if (isBack(from, to) && reason.length < 3) throw new AppError(400, 'Informe por que o pedido está voltando de etapa.');
+
+  let note = reason || null;
+  let released: string | undefined;
+  if (from === 'APROVACAO' && to === 'PRODUCAO') {
+    const g = await depositGate(tx, before);
+    if (g.missingCents > 0) {
+      const release = (releaseIn ?? '').trim();
+      const manager = can(req.user!.role, 'usuarios:gerenciar');
+      if (!release) {
+        throw new AppError(409, `Falta receber o sinal: ${brl(g.missingCents)} (${g.rule.short}). Registre o pagamento no Financeiro antes de produzir${manager ? ', ou libere sem sinal informando o motivo.' : ', ou peça ao gerente para liberar.'}`);
+      }
+      if (!manager) throw new AppError(403, 'Só o gerente (Administrador) pode liberar a produção sem o sinal.');
+      if (release.length < 3) throw new AppError(400, 'Informe o motivo para liberar sem o sinal.');
+      released = release;
+      note = `Liberado sem sinal: ${release}`;
+    }
+  }
+
+  const o = await tx.order.update({ where: { id }, data: { status: to }, include });
+  await tx.orderEvent.create({ data: { orderId: id, userName: req.user!.name, fromStatus: from, toStatus: to, note } });
+  await audit(tx, req, 'pedido_etapa', 'order', id, { status: from }, { status: to, motivo: reason || undefined, liberado_sem_sinal: released });
+  return o;
+}
 
 const TZ = 'America/Fortaleza';
 /** Data de hoje (AAAA-MM-DD) no horário da loja. */
@@ -56,7 +116,10 @@ export async function orderRoutes(app: FastifyInstance) {
     if (!o) throw notFound('Pedido');
     const { events, ...rest } = o;
     const history = events.map((e) => ({ at: e.at, userName: e.userName ?? 'Sistema', from: e.fromStatus, to: e.toStatus, note: e.note }));
-    return { ...view(rest, can(req.user!.role, 'pedidos:editar')), history };
+    const money = can(req.user!.role, 'pedidos:editar');
+    // Sinal: quanto o pedido precisa pagar antes da Produção (só para quem vê valores).
+    const deposit = money ? await depositGate(prisma, o) : undefined;
+    return { ...view(rest, money), deposit, history };
   });
 
   app.post('/api/orders', { preHandler: requirePermission('pedidos:editar') }, async (req) => {
@@ -107,28 +170,10 @@ export async function orderRoutes(app: FastifyInstance) {
 
   app.patch('/api/orders/:id/status', { preHandler: requirePermission('pedidos:ver') }, async (req) => {
     const { id } = z.object({ id: z.string().uuid({ message: 'Pedido não encontrado.' }) }).parse(req.params);
-    const body = z.object({ status: z.enum(STATUSES, { message: 'Etapa inválida.' }), reason: z.string().max(300).optional() }).parse(req.body);
-    const to = body.status as Status;
+    const body = z.object({ status: z.enum(STATUSES, { message: 'Etapa inválida.' }), reason: z.string().max(300).optional(), release: z.string().max(200).optional() }).parse(req.body);
     const canEdit = can(req.user!.role, 'pedidos:editar');
-    const reason = (body.reason ?? '').trim();
-
     return prisma.$transaction(async (tx) => {
-      // Trava a linha: dois computadores movendo o mesmo pedido ao mesmo tempo não causam etapa errada.
-      await tx.$queryRaw`SELECT id FROM orders WHERE id = ${id} FOR UPDATE`;
-      const before = await tx.order.findUnique({ where: { id } });
-      if (!before) throw notFound('Pedido');
-      const from = before.status as Status;
-      if (from === 'ENTREGUE' || from === 'CANCELADO') throw new AppError(409, 'Pedido encerrado não muda de etapa.');
-      if (!allowedMoves(from, canEdit).includes(to)) {
-        if (!canEdit) throw new AppError(403, 'Seu perfil só pode começar a produção, marcar como pronto ou voltar para produção.');
-        throw new AppError(400, `Não dá para ir de ${LABEL[from]} direto para ${LABEL[to]}. Avance uma etapa por vez.`);
-      }
-      if (to === 'CANCELADO' && reason.length < 3) throw new AppError(400, 'Informe o motivo do cancelamento.');
-      if (isBack(from, to) && reason.length < 3) throw new AppError(400, 'Informe por que o pedido está voltando de etapa.');
-
-      const o = await tx.order.update({ where: { id }, data: { status: to }, include });
-      await tx.orderEvent.create({ data: { orderId: id, userName: req.user!.name, fromStatus: from, toStatus: to, note: reason || null } });
-      await audit(tx, req, 'pedido_etapa', 'order', id, { status: from }, { status: to, motivo: reason || undefined });
+      const o = await moveOrder(tx, req, id, body.status as Status, body.reason, body.release);
       return view(o, canEdit);
     });
   });

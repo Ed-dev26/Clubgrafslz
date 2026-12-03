@@ -73,6 +73,8 @@ Sem esta parte o CRM funciona normal: o PDF sai pelo botão "Imprimir / PDF" (fe
 - O backup roda todo dia às 22h. Se o PC estiver desligado nesse horário, roda quando ligar. O Dashboard mostra **"Backup ok"** ou um alerta vermelho.
 - Todo domingo às 23h o sistema testa se o backup abre de verdade (num banco separado). O resultado aparece em **Backup e LGPD**.
 - Antes de uma mudança grande, use **Backup e LGPD > Fazer backup agora**.
+- Pedido só entra em **Produção** com o sinal registrado no **Financeiro** (50%, ou o valor todo abaixo de R$ 150). Se precisar produzir antes, o Administrador libera no próprio pedido, escrevendo o motivo.
+- A tela **Vendas** mostra quais orçamentos cobrar hoje (2, 5 e 10 dias sem resposta) e por que perdemos os que não fecharam.
 - Para atualizar para uma versão nova: PowerShell como Administrador em `C:\ClubGrafSistema\crm` e rode `.\windows\atualizar.ps1`. Se algo falhar, ele volta sozinho para a versão anterior.
 
 ## Se algo der errado

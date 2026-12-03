@@ -49,7 +49,12 @@ const quoteOrder = (o: FullOrder) => ({
   number: o.number, dueDate: ymdOrNull(o.dueDate), discountCents: o.discountCents,
   items: o.items.map((i) => ({ quantity: i.quantity, unitPriceCents: i.unitPriceCents, product: { name: i.product.name, unit: i.product.unit, description: i.product.description } })),
 });
-const settingsOf = (o: FullOrder): QuoteSettings => (o.quoteSettings?.data as unknown as QuoteSettings | undefined) ?? docs.defaultSettings({ dueDate: ymdOrNull(o.dueDate) });
+const settingsOf = (o: FullOrder): QuoteSettings => (o.quoteSettings?.data as unknown as QuoteSettings | undefined) ?? docs.defaultSettings({ dueDate: ymdOrNull(o.dueDate), items: o.items, discountCents: o.discountCents });
+/** Regra da gráfica: abaixo de R$ 150 (com a entrega) é tudo adiantado. O servidor corrige mesmo se a tela mandar 50%. */
+const applyRule = (s: QuoteSettings, o: FullOrder): QuoteSettings => {
+  const t = o.items.reduce((a, i) => a + i.quantity * i.unitPriceCents, 0) - o.discountCents + s.shippingCents;
+  return docs.paymentRule(t).condition === '100' ? { ...s, condition: '100' } : s;
+};
 
 async function view(tx: Tx, req: FastifyRequest, o: FullOrder) {
   const c = o.customer;
@@ -93,7 +98,7 @@ export async function quoteRoutes(app: FastifyInstance) {
     const s = settingsSchema.parse(req.body);
     return prisma.$transaction(async (tx) => {
       const o = await loadOrder(tx, id);
-      await saveSettings(tx, req, o, s);
+      await saveSettings(tx, req, o, applyRule(s, o));
       return view(tx, req, o);
     });
   });
@@ -101,9 +106,10 @@ export async function quoteRoutes(app: FastifyInstance) {
   // PDF da prévia (como está na tela agora), para baixar ou imprimir.
   app.post('/api/orders/:id/quote/pdf', perm, async (req, reply) => {
     const { id } = idParam.parse(req.params);
-    const s = settingsSchema.parse((req.body as { settings?: unknown } | undefined)?.settings);
+    const raw = settingsSchema.parse((req.body as { settings?: unknown } | undefined)?.settings);
     const { data } = await prisma.$transaction(async (tx) => {
       const o = await loadOrder(tx, id);
+      const s = applyRule(raw, o);
       const last = await tx.quoteVersion.findFirst({ where: { orderId: id }, orderBy: { version: 'desc' } });
       const draft = docs.buildQuote(quoteOrder(o), { ...docCustomer(o.customer), type: o.customer.type, document: o.customer.documentEnc ? decrypt(o.customer.documentEnc) : null }, s, (last?.version ?? 0) + 1, new Date().toISOString());
       const same = last && last.contentKey === docs.quoteKey(draft, s.validDays) && last.expiresAt > new Date();
@@ -126,6 +132,7 @@ export async function quoteRoutes(app: FastifyInstance) {
       if (channel === 'whatsapp' && !phone) throw new AppError(400, 'O cliente não tem WhatsApp no cadastro. Cadastre o número em Clientes.');
       if (channel === 'email' && !c.email) throw new AppError(400, 'O cliente não tem e-mail no cadastro. Cadastre o e-mail em Clientes.');
       if (!o.items.length) throw new AppError(400, 'O pedido não tem itens.');
+      body.settings = applyRule(body.settings, o);
       await saveSettings(tx, req, o, body.settings);
       const now = new Date();
       const last = await tx.quoteVersion.findFirst({ where: { orderId: id }, orderBy: { version: 'desc' } });

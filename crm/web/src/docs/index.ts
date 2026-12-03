@@ -7,3 +7,5 @@ export { quoteHtml, quoteTotals, quoteFileName, DEFAULT_NOTES } from '../lib/quo
 export { receiptHtml, receiptTotals, receiptNo, receiptFileName } from '../lib/receipt/html';
 export { workOrderHtml, confirmationHtml, deliveryHtml, lgpdHtml, workOrderFileName, confirmationFileName, deliveryFileName, lgpdFileName } from '../lib/orderdocs/html';
 export { clientQuotePage, clientReceiptPage, clientConfirmPage, clientExpiredPage, clientNotFoundPage, SHOP_PHONE } from './clientPage';
+export { paymentRule, FULL_UPFRONT_BELOW_CENTS } from '../lib/payment';
+export { FOLLOW_STEPS, LOSS_REASONS, followMessage } from '../lib/sales';
