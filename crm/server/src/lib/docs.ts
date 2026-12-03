@@ -17,7 +17,25 @@ export interface ReceiptData {
   items: { name: string; unit: string; quantity: number; unitPriceCents: number }[];
   discountCents: number; orderTotalCents: number; payments: { date: string; method: string; description: string; amountCents: number }[]; issuedBy: string; shopAddress: string;
 }
+export interface DocItem { name: string; unit: string; quantity: number; spec: string | null; unitPriceCents?: number }
+export interface DocCustomer { name: string; doc: string | null; docLabel: string; city: string | null }
+export interface WorkOrderData { orderNumber: number; createdAt: string; dueDate: string | null; stage: string; customerName: string; items: DocItem[]; notes: string | null; artApprovedAt: string | null; printedBy: string; printedAt: string }
+export interface ConfirmationData { orderNumber: number; date: string; customer: DocCustomer; items: DocItem[]; discountCents: number; totalCents: number; paidCents: number; dueDate: string | null; artApprovedAt: string | null; notes: string | null; issuedBy: string; shopAddress: string }
+export interface DeliveryData { orderNumber: number; customer: DocCustomer; items: DocItem[]; deliveredAt: string; receiver: { name: string; doc: string | null; isCustomer: boolean }; totalCents: number | null; paidCents: number | null; registeredBy: string; shopAddress: string }
+export interface LgpdData {
+  protocol: string | null; requestedAt: string; answeredAt: string; answeredBy: string; channel: string;
+  customer: { name: string; type: 'PF' | 'PJ'; document: string | null; phone: string | null; email: string | null; city: string | null; origin: string | null; createdAt: string };
+  legalBasis: string; marketingConsent: boolean;
+  orders: { number: number; date: string; status: string; items: string; totalCents: number }[];
+  payments: { date: string; method: string; description: string; amountCents: number }[];
+  links: { date: string; what: string; channel: string; expiresAt: string; state: string }[];
+  encarregado: { nome: string; contato: string };
+}
 interface Docs {
+  workOrderHtml(d: WorkOrderData): string; confirmationHtml(d: ConfirmationData): string; deliveryHtml(d: DeliveryData): string; lgpdHtml(d: LgpdData): string;
+  workOrderFileName(d: { orderNumber: number }): string; confirmationFileName(d: Pick<ConfirmationData, 'orderNumber' | 'customer'>): string;
+  deliveryFileName(d: Pick<DeliveryData, 'orderNumber' | 'customer'>): string; lgpdFileName(d: Pick<LgpdData, 'customer' | 'protocol'>): string;
+  clientConfirmPage(d: ConfirmationData, o: { expiresAt: string; pdfUrl: string }): string;
   buildQuote(o: QuoteOrder, c: QuoteCustomer, s: QuoteSettings, version: number, dateIso: string): QuoteData;
   defaultSettings(o: { dueDate: string | null }): QuoteSettings;
   docForQuote(c: { type: 'PF' | 'PJ'; document: string | null }): { docLabel: string; doc: string | null };
@@ -31,7 +49,7 @@ interface Docs {
   receiptFileName(r: Pick<ReceiptData, 'number' | 'customer'>): string;
   clientQuotePage(q: QuoteData, o: { expiresAt: string; pdfUrl: string }): string;
   clientReceiptPage(r: ReceiptData, o: { expiresAt: string; pdfUrl: string }): string;
-  clientExpiredPage(kind: 'o' | 'r'): string;
+  clientExpiredPage(kind: 'o' | 'r' | 'c'): string;
   clientNotFoundPage(): string;
   METHODS: string[]; VALID_DAYS: number[]; LINK_DAYS: number; SHOP_PHONE: string;
 }

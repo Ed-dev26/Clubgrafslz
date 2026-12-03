@@ -36,7 +36,8 @@ Registro contínuo de como o CRM foi feito: ferramentas, etapas, testes e corre�
 | 02/12/2026 | Gerador de orçamento ligado ao banco, PDF pelo Edge, Gmail, caixa na nuvem e fila de envios | 886833b |
 | 03/12/2026 | Campo Qtd. do pedido corrigido (achado pelo Edvan no celular) | 9db085f |
 | 03/12/2026 | Ilustração original na tela de entrada (agendas, cartão com a logo), aprovada pelo Edvan | 29a23ea |
-| 03/12/2026 | Protótipo da Leva 1 dos relatórios: ordem de serviço, pedido confirmado (com link), comprovante de entrega e resposta LGPD (aguardando aprovação) | protótipo v22 |
+| 03/12/2026 | Protótipo da Leva 1 dos relatórios: ordem de serviço, pedido confirmado (com link), comprovante de entrega e resposta LGPD; aprovado pelo Edvan | c932f24 |
+| 03/12/2026 | Leva 1 dos relatórios ligada ao banco, e verificação de ponta a ponta do sistema real (pedido do Edvan) | ver commit da Leva 1 |
 
 ## 2. Ferramentas usadas
 
@@ -151,15 +152,18 @@ Registro contínuo de como o CRM foi feito: ferramentas, etapas, testes e corre�
 - **Recibo:** número sequencial sem buracos, mesmo número se nada mudou, recibo novo que substitui quando há novo pagamento ou estorno, baixa só pelo Financeiro (vai para o Financeiro e a auditoria), recibo não pode ser alterado no banco, nome e CPF não ficam no recibo (vêm do cadastro criptografado), envio por link pela caixa na nuvem ou na fila. Erros 175 a 180. Testes: 10 do servidor.
 
 - **Orçamento:** versões que não podem ser alteradas (mesmo orçamento = mesma versão), PDF pelo Microsoft Edge do PC servidor, e-mail pelo Gmail com PDF anexado, WhatsApp com mensagem pronta, link pela caixa na nuvem (Cloudflare Worker + R2, código em `crm/nuvem`), fila automática sem internet, "cliente abriu", LGPD (CPF mascarado, apagar da nuvem ao anonimizar). Um só pacote de documentos para tela, PDF e link. Erros 181 a 191. Testes: 9 de orçamento + 6 da caixa na nuvem + 2 novos de recibo (PDF e link).
+- **Leva 1 dos relatórios (03/12/2026):** ordem de serviço (ficha por item salva no pedido, sem valores, Produção só lê), pedido confirmado (guardado sem nome e documento do cliente, link `c/` na caixa na nuvem, e-mail com PDF, fila, "cliente abriu"), comprovante de entrega (CPF de quem retira só mascarado, pedido vai para Entregue com histórico, auditoria sem o nome), resposta LGPD (só PDF, só Administrador, auditoria com protocolo). LGPD: anonimizar apaga os links do pedido confirmado e o nome de quem retirou. Erros 193 a 197. Testes: 13 do servidor + 5 de tela.
+- **Verificação de ponta a ponta (03/12/2026, pedido do Edvan):** servidor de produção + PostgreSQL + tela de produção + caixa na nuvem (o mesmo código do Worker), com 4 perfis. Passos conferidos: todas as telas abrem; cadastrar produto, cliente e pedido; orçamento (prévia, WhatsApp, link, PDF); etapas do pedido; ordem de serviço; pedido confirmado (WhatsApp, e-mail na fila, link, PDF); comprovante de entrega; recibo (baixa, WhatsApp, link, PDF); os 3 links do cliente com página e PDF; planilha do mês (.xlsx); painel e lembrete de recompra; resposta LGPD; auditoria; backup; permissões de Produção e Atendimento; anonimizar apagando os 3 links da nuvem. Resultado: tudo certo, nenhum erro do servidor nem da tela. Achado e corrigido: o aviso dizia "sem internet" quando, na verdade, faltava configurar a caixa na nuvem ou o Gmail (erro 197).
 - **Falta configurar com o Edvan:** conta grátis da Cloudflare (`crm/nuvem/LEIA-ME.md`) e senha de app do Gmail (INSTALACAO.md, Parte 4). Sem elas tudo funciona, e os envios por link ficam na fila.
 
 ## 5. Números até agora
 
 | | Quantidade |
 |---|---|
-| Erros e problemas corrigidos | 191 registrados (1 pendente: scripts do Windows, a validar na instalação) |
-| Testes do servidor | 156 (login, painel, clientes, pedidos, financeiro, usuários, auditoria, backup, LGPD, segurança, Sentry, unidades, produtos, cliente volta, recibos, orçamentos, caixa na nuvem) |
-| Testes das telas | 105 testes × 2 aparelhos = 208 execuções (2 puladas de propósito) |
+| Erros e problemas corrigidos | 197 registrados (1 pendente: scripts do Windows, a validar na instalação) |
+| Testes do servidor | 169 (documentos do pedido, login, painel, clientes, pedidos, financeiro, usuários, auditoria, backup, LGPD, segurança, Sentry, unidades, produtos, cliente volta, recibos, orçamentos, caixa na nuvem) |
+| Testes das telas | 111 testes × 2 aparelhos = 222 execuções (2 puladas de propósito) |
+| Verificação de ponta a ponta no sistema real | 38 passos, 4 perfis, sem erros |
 | Cenários de protótipo | 8 (novo: internet caiu) |
 
 ## 6. Instalação no PC da gráfica

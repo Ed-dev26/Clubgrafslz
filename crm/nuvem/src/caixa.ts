@@ -4,7 +4,7 @@
  * Só o CRM (com a chave) grava; o cliente só lê o próprio link (código aleatório de 128 bits).
  * Todo dia apaga o que venceu (LGPD). Lógica separada do Cloudflare para dar para testar.
  */
-import { EXPIRED_O, EXPIRED_R, NOT_FOUND } from './pages';
+import { EXPIRED_C, EXPIRED_O, EXPIRED_R, NOT_FOUND } from './pages';
 
 /** O pedaço do R2 que a caixa usa (o teste usa uma versão em memória). */
 export interface Bucket {
@@ -17,7 +17,7 @@ export interface Bucket {
 export interface Env { CAIXA: Bucket; CHAVE: string }
 
 const DAY = 86400000;
-const PATH = /^\/(o|r)\/([A-Za-z0-9_-]{16,64})(\/pdf)?$/;
+const PATH = /^\/(o|r|c)\/([A-Za-z0-9_-]{16,64})(\/pdf)?$/;
 const SAFE = {
   'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
   'x-robots-tag': 'noindex, nofollow', 'referrer-policy': 'no-referrer', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff',
@@ -46,7 +46,7 @@ export async function handle(req: Request, env: Env, now = Date.now()): Promise<
     if (!Array.isArray(keys) || keys.length > 500) return json({ erro: 'lista inválida' }, 400);
     const out: Record<string, string> = {};
     for (const k of keys) {
-      if (typeof k !== 'string' || !/^(o|r)\/[A-Za-z0-9_-]{16,64}$/.test(k)) continue;
+      if (typeof k !== 'string' || !/^(o|r|c)\/[A-Za-z0-9_-]{16,64}$/.test(k)) continue;
       const o = await env.CAIXA.get(`${k}/opened`);
       if (o) out[k] = await o.text();
     }
@@ -55,7 +55,7 @@ export async function handle(req: Request, env: Env, now = Date.now()): Promise<
 
   const m = url.pathname.match(PATH);
   if (!m) return html(NOT_FOUND, 404);
-  const [, kind, token, pdf] = m as unknown as [string, 'o' | 'r', string, string | undefined];
+  const [, kind, token, pdf] = m as unknown as [string, 'o' | 'r' | 'c', string, string | undefined];
   const base = `${kind}/${token}`;
 
   if (req.method === 'PUT' && !pdf) {
@@ -87,7 +87,7 @@ export async function handle(req: Request, env: Env, now = Date.now()): Promise<
   const exp = Date.parse(obj.customMetadata?.expiresAt ?? '');
   if (!exp || exp <= now) {
     await removeDoc(env, base);
-    return html(kind === 'o' ? EXPIRED_O : EXPIRED_R, 410);
+    return html(kind === 'o' ? EXPIRED_O : kind === 'r' ? EXPIRED_R : EXPIRED_C, 410);
   }
   if (pdf) {
     const name = obj.customMetadata?.fileName ?? 'documento.pdf';

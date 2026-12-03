@@ -4,6 +4,7 @@ import { CheckCircle2, ClipboardList, Clock, Copy, ExternalLink, Eye, Mail, Mess
 import { api, openPdf } from '../lib/api';
 import { IS_MOCK } from '../mock/config';
 import { useApi } from '../lib/useApi';
+import { queueBanner, queuedMessage, type SendSetup } from '../lib/queueText';
 import { dateTime } from '../lib/format';
 import { maskDocument } from '../lib/documents';
 import { ErrorBox, Loading, Modal } from '../components/ui';
@@ -26,6 +27,7 @@ interface DocsInfo {
   delivery: DeliveryData | null; deliveryWhy: string | null; canDeliver: boolean;
   sends: SendRow[];
   internet: boolean;
+  setup?: SendSetup;
 }
 interface SendResult extends DocsInfo { status: 'ENVIADO' | 'NA_FILA'; link: string; message: string; to: string; waUrl: string | null }
 
@@ -102,7 +104,7 @@ export function OrderDocs({ orderId, onClose, onChanged }: { orderId: string; on
     try {
       const x = await api<SendResult>(`/api/orders/${orderId}/docs/confirmation/send`, { method: 'POST', body: { channel } });
       setInfo(x); setResult(x);
-      if (x.status === 'NA_FILA') setMsg({ tone: 'warn', text: 'Sem internet agora. O envio ficou na fila e o CRM tenta de novo sozinho quando a internet voltar.' });
+      if (x.status === 'NA_FILA') setMsg({ tone: 'warn', text: queuedMessage(channel, x.setup) });
       else if (channel === 'email') setMsg({ tone: 'ok', text: `E-mail enviado para ${x.to} com o link e o PDF do pedido confirmado.` });
       else setMsg({ tone: 'ok', text: 'Link criado. Abra o WhatsApp: a conversa já vem com a mensagem pronta, é só apertar Enviar.' });
     } catch (e) { setMsg({ tone: 'error', text: (e as Error).message }); } finally { setBusy(null); }
@@ -133,7 +135,7 @@ export function OrderDocs({ orderId, onClose, onChanged }: { orderId: string; on
           </div>
           <div className="quote-grid">
             <div className="form quote-side">
-              {!d.internet && kind === 'confirmacao' && <div className="alert warn" role="status"><WifiOff size={16} /> Internet fora do ar. Dá para imprimir; os envios ficam na fila.</div>}
+              {kind === 'confirmacao' && queueBanner(d.internet, d.setup) && <div className="alert warn" role="status"><WifiOff size={16} /> {queueBanner(d.internet, d.setup)}</div>}
 
               {kind === 'os' && (
                 <>
@@ -228,7 +230,7 @@ export function OrderDocs({ orderId, onClose, onChanged }: { orderId: string; on
                           <div><b>{x.channel === 'whatsapp' ? 'WhatsApp' : 'E-mail'}</b> · {x.to}</div>
                           <div className="cell-sub">{dateTime(x.at)} · {x.by}</div>
                           <div className="cell-sub quote-state">
-                            {x.status === 'NA_FILA' ? <><Clock size={13} /> Na fila (sem internet)</> : x.openedAt ? <><Eye size={13} /> Cliente abriu em {dateTime(x.openedAt)}</> : <><CheckCircle2 size={13} /> Enviado · ainda não abriu</>}
+                            {x.status === 'NA_FILA' ? <><Clock size={13} /> Na fila (sai sozinho)</> : x.openedAt ? <><Eye size={13} /> Cliente abriu em {dateTime(x.openedAt)}</> : <><CheckCircle2 size={13} /> Enviado · ainda não abriu</>}
                           </div>
                         </div>
                       </li>

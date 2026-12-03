@@ -5,6 +5,7 @@ import { CheckCircle2, Clock, Copy, ExternalLink, Eye, FileText, Mail, MessageCi
 import { api, openPdf } from '../lib/api';
 import { IS_MOCK } from '../mock/config';
 import { useApi } from '../lib/useApi';
+import { queueBanner, queuedMessage, type SendSetup } from '../lib/queueText';
 import { dateTime, date } from '../lib/format';
 import { ErrorBox, Loading, Modal } from '../components/ui';
 import { buildQuote, METHODS, quoteKey, VALID_DAYS, type QuoteCustomer, type QuoteOrder, type QuoteSettings } from '../lib/quote/build';
@@ -18,6 +19,7 @@ interface QuoteInfo {
   versions: { version: number; at: string; by: string; totalCents: number; key: string; expiresAt: string }[];
   sends: SendRow[];
   internet: boolean;
+  setup?: SendSetup;
 }
 interface SendResult extends QuoteInfo { status: 'ENVIADO' | 'NA_FILA'; version: number; link: string; message: string; to: string; waUrl: string | null }
 
@@ -61,7 +63,7 @@ export function QuoteView({ orderId, onClose }: { orderId: string; onClose: () =
       const r = await api<SendResult>(`/api/orders/${orderId}/quote/send`, { method: 'POST', body: { channel, settings } });
       setInfo(r);
       setResult(r);
-      if (r.status === 'NA_FILA') setMsg({ tone: 'warn', text: 'Sem internet agora. O envio ficou na fila e o CRM tenta de novo sozinho quando a internet voltar.' });
+      if (r.status === 'NA_FILA') setMsg({ tone: 'warn', text: queuedMessage(channel, r.setup) });
       else if (channel === 'email') setMsg({ tone: 'ok', text: `E-mail enviado para ${r.to} com o link e o PDF anexado.` });
       else setMsg({ tone: 'ok', text: 'Link criado. Abra o WhatsApp: a conversa já vem com a mensagem pronta, é só apertar Enviar.' });
     } catch (e) {
@@ -106,7 +108,7 @@ export function QuoteView({ orderId, onClose }: { orderId: string; onClose: () =
               <div><div className="cell-sub">Versão</div><b>{preview.data.version}</b>{!preview.same && last && <small className="cell-sub"> (nova)</small>}</div>
             </div>
             {!preview.same && last && <div className="alert warn" role="status">O orçamento mudou depois da versão {last.version}. O próximo envio vira a versão {preview.data.version} com um link novo.</div>}
-            {!q.internet && <div className="alert warn" role="status"><WifiOff size={16} /> Internet fora do ar. Dá para imprimir; os envios ficam na fila.</div>}
+            {queueBanner(q.internet, q.setup) && <div className="alert warn" role="status"><WifiOff size={16} /> {queueBanner(q.internet, q.setup)}</div>}
 
             <div className="row2">
               <div className="field">
@@ -187,7 +189,7 @@ export function QuoteView({ orderId, onClose }: { orderId: string; onClose: () =
                           <div><b>{x.channel === 'whatsapp' ? 'WhatsApp' : 'E-mail'}</b> · versão {x.version} · {x.to}</div>
                           <div className="cell-sub">{dateTime(x.at)} · {x.by}</div>
                           <div className="cell-sub quote-state">
-                            {x.status === 'NA_FILA' ? <><Clock size={13} /> Na fila (sem internet)</>
+                            {x.status === 'NA_FILA' ? <><Clock size={13} /> Na fila (sai sozinho)</>
                               : x.openedAt ? <><Eye size={13} /> Cliente abriu em {dateTime(x.openedAt)}</>
                                 : <><CheckCircle2 size={13} /> Enviado · ainda não abriu</>}
                             {x.expiresAt && x.status === 'ENVIADO' && <> · {expired ? 'link vencido' : `link vale até ${date(x.expiresAt)}`}</>}

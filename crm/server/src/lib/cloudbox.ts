@@ -1,11 +1,11 @@
 /**
  * "Caixa na nuvem" (Cloudflare R2 + Worker, ver crm/nuvem): guarda por 30 dias a página e o PDF que o
- * cliente abre pelo link (orçamento, recibo). O CRM fica na rede da gráfica; só a cópia do documento
+ * cliente abre pelo link (orçamento, recibo, pedido confirmado). O CRM fica na rede da gráfica; só a cópia do documento
  * vai para a nuvem, nunca o banco. Sem a caixa configurada (ou sem internet), o envio fica na fila.
  */
 import { env } from '../env.js';
 
-export type DocKind = 'r' | 'o';
+export type DocKind = 'r' | 'o' | 'c';
 
 export const cloudReady = () => !!(env.CLOUD_BOX_URL && env.CLOUD_BOX_KEY);
 const base = () => env.CLOUD_BOX_URL.replace(/\/$/, '');

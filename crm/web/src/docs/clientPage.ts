@@ -6,6 +6,7 @@
 import logo from '../lib/quote/logo.svg?raw';
 import { quoteTotals, type QuoteData } from '../lib/quote/html';
 import { receiptNo, receiptTotals, type ReceiptData } from '../lib/receipt/html';
+import type { ConfirmationData } from '../lib/orderdocs/html';
 
 export const SHOP_PHONE = '5598981572897';
 
@@ -65,9 +66,25 @@ export function clientReceiptPage(r: ReceiptData, o: { expiresAt: string; pdfUrl
 <p class="muted" style="margin:4px 4px 0">Este link é só seu e vale até ${dBR(o.expiresAt)}. Baixe o PDF para guardar. ClubGraf · @clubgrafslz</p>`);
 }
 
+/** Página do pedido confirmado: o cliente confere o que vai ser produzido e responde pelo WhatsApp. */
+export function clientConfirmPage(d: ConfirmationData, o: { expiresAt: string; pdfUrl: string }) {
+  const no = String(d.orderNumber);
+  const open = Math.max(0, d.totalCents - d.paidCents);
+  const rows = d.items.map((i) => `<div class="row"><span>${i.quantity.toLocaleString('pt-BR')}× ${esc(i.name)}${i.spec ? `<br><span class="muted">${esc(i.spec)}</span>` : ''}</span><b class="nw">${brl(i.quantity * (i.unitPriceCents ?? 0))}</b></div>`).join('');
+  return shell(`Pedido nº ${no} confirmado · ClubGraf`, `Olá, ${d.customer.name.split(' ')[0]}!`, `Seu pedido nº ${no} está confirmado. Confira o que vamos produzir.`, `
+<div class="card"><div class="tot"><div><div class="muted">Entrega prevista</div><div class="v">${d.dueDate ? dBR(d.dueDate) : 'A combinar'}</div></div>
+<div class="muted" style="text-align:right">Falta pagar<br><b style="color:#16161b">${brl(open)}</b></div></div>
+<p class="muted" style="margin:8px 0 0">${d.artApprovedAt ? `Arte aprovada em ${dBR(d.artApprovedAt)}.` : 'Arte aguardando sua aprovação.'}</p></div>
+<div class="card">${rows}</div>
+<a class="btn whats" href="${ask(`Olá! Conferi o pedido nº ${no}: está tudo certo.`)}">Está tudo certo</a>
+<a class="btn" href="${ask(`Olá! No pedido nº ${no} preciso mudar uma coisa: `)}">Quero mudar algo</a>
+<a class="btn red" href="${esc(o.pdfUrl)}">Ver pedido completo (PDF)</a>
+<p class="muted" style="margin:4px 4px 0">Este link é só seu e vale até ${dBR(o.expiresAt)}. ClubGraf · @clubgrafslz</p>`);
+}
+
 /** Páginas genéricas que a caixa na nuvem mostra quando o link venceu ou não existe. */
-export function clientExpiredPage(kind: 'o' | 'r') {
-  const what = kind === 'o' ? 'orçamento' : 'recibo';
+export function clientExpiredPage(kind: 'o' | 'r' | 'c') {
+  const what = kind === 'o' ? 'orçamento' : kind === 'r' ? 'recibo' : 'resumo do pedido';
   return shell('Link vencido · ClubGraf', 'Este link venceu', `Por segurança, depois de 30 dias o ${what} sai da internet.`, `
 <div class="card"><p style="margin:0 0 12px">Peça o ${what} de novo pelo WhatsApp, que a gente manda um link novo.</p>
 <a class="btn whats" href="${ask(`Olá! O link do ${what} venceu. Pode me mandar de novo?`)}">Pedir de novo pelo WhatsApp</a></div>`);

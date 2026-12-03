@@ -1,15 +1,15 @@
 /**
- * Saída de documentos para o cliente (orçamento e recibo):
+ * Saída de documentos para o cliente (orçamento, recibo e pedido confirmado):
  * - monta página do link + PDF com o mesmo código da tela;
  * - WhatsApp: publica na caixa na nuvem (a equipe abre o WhatsApp com a mensagem pronta);
  * - e-mail: manda pelo Gmail com o PDF anexado (e o link, se a caixa estiver configurada);
  * - sem internet: fica "na fila" e este módulo tenta de novo a cada 5 minutos;
  * - de tempos em tempos pergunta à caixa quais links o cliente já abriu.
  */
-import type { Customer, QuoteVersion, Receipt } from '@prisma/client';
+import type { Customer, OrderConfirmation, QuoteVersion, Receipt } from '@prisma/client';
 import { prisma } from './db.js';
 import { decrypt } from './crypto.js';
-import { docs, type QuoteData, type ReceiptData } from './docs.js';
+import { docs, type ConfirmationData, type QuoteData, type ReceiptData } from './docs.js';
 import { htmlToPdf } from './pdf.js';
 import { cloudReady, deleteDoc, fetchOpened, linkFor, publishDoc, type DocKind } from './cloudbox.js';
 import { mailReady, sendMail } from './mailer.js';
@@ -50,6 +50,20 @@ export function buildReceiptDoc(r: Receipt, c: Customer): Built & { data: Receip
     docHtml: docs.receiptHtml(data), fileName: `${docs.receiptFileName(data)}.pdf`,
     subject: `Recibo nº ${no} · ClubGraf`,
     message: `Olá, ${firstName(c)}! Segue o recibo nº ${no} da ClubGraf, do pedido nº ${data.orderNumber}: recebemos ${brl(t.paid)}${t.settled ? ' (pedido quitado)' : `, falta ${brl(t.open)}`}.${link ? ` ${link}` : ''}\nObrigado pela preferência!`,
+  };
+}
+
+/** Pedido confirmado: o conteúdo foi guardado no envio; nome e documento vêm do cadastro (somem se anonimizar). */
+export function buildConfirmationDoc(k: OrderConfirmation, c: Customer): Built & { data: ConfirmationData } {
+  const dc = docCustomer(c);
+  const data = { ...(k.data as unknown as Omit<ConfirmationData, 'customer'>), customer: { name: dc.name, doc: dc.doc, docLabel: dc.docLabel, city: dc.city } } as ConfirmationData;
+  const link = cloudReady() ? linkFor('c', k.token) : '';
+  return {
+    data, kind: 'c', token: k.token, expiresAt: k.expiresAt,
+    page: docs.clientConfirmPage(data, { expiresAt: k.expiresAt.toISOString(), pdfUrl: `${link}/pdf` }),
+    docHtml: docs.confirmationHtml(data), fileName: `${docs.confirmationFileName(data)}.pdf`,
+    subject: `Pedido nº ${data.orderNumber} confirmado · ClubGraf`,
+    message: `Olá, ${firstName(c)}! Seu pedido nº ${data.orderNumber} na ClubGraf está confirmado. Confira o que vamos produzir (medidas, quantidade e prazo${data.dueDate ? `: entrega até ${dBR(data.dueDate)}` : ''})${link ? `: ${link}` : '.'}\nSe algo estiver diferente, é só responder esta mensagem.`,
   };
 }
 
@@ -95,6 +109,13 @@ export async function processQueue(): Promise<{ sent: number; left: number }> {
     const ok = await deliver(buildReceiptDoc(s.receipt, c), s.channel as 'whatsapp' | 'email', c.email);
     if (ok) { await prisma.receiptSend.update({ where: { id: s.id }, data: { status: 'ENVIADO' } }); sent++; } else left++;
   }
+  const cs = await prisma.orderConfirmation.findMany({ where: { status: 'NA_FILA', expiresAt: { gt: now } }, include: { order: { include: { customer: true } } }, orderBy: { at: 'asc' } });
+  for (const s of cs) {
+    const c = s.order.customer;
+    if (c.anonymizedAt) { left++; continue; }
+    const ok = await deliver(buildConfirmationDoc(s, c), s.channel as 'whatsapp' | 'email', c.email);
+    if (ok) { await prisma.orderConfirmation.update({ where: { id: s.id }, data: { status: 'ENVIADO' } }); sent++; } else left++;
+  }
   return { sent, left };
 }
 
@@ -102,16 +123,18 @@ export async function processQueue(): Promise<{ sent: number; left: number }> {
 export async function syncOpened(): Promise<number> {
   if (!cloudReady()) return 0;
   const now = new Date();
-  const [q, r] = await Promise.all([
+  const [q, r, k] = await Promise.all([
     prisma.quoteSend.findMany({ where: { status: 'ENVIADO', openedAt: null, version: { expiresAt: { gt: now } } }, select: { version: { select: { token: true } } } }),
     prisma.receiptSend.findMany({ where: { status: 'ENVIADO', openedAt: null, receipt: { expiresAt: { gt: now } } }, select: { receipt: { select: { token: true } } } }),
+    prisma.orderConfirmation.findMany({ where: { status: 'ENVIADO', openedAt: null, expiresAt: { gt: now } }, select: { token: true } }),
   ]);
-  const keys = [...new Set(q.map((x) => `o/${x.version.token}`)), ...new Set(r.map((x) => `r/${x.receipt.token}`))].map((k) => ({ kind: k[0] as DocKind, token: k.slice(2) }));
+  const keys = [...new Set(q.map((x) => `o/${x.version.token}`)), ...new Set(r.map((x) => `r/${x.receipt.token}`)), ...k.map((x) => `c/${x.token}`)].map((k) => ({ kind: k[0] as DocKind, token: k.slice(2) }));
   const opened = await fetchOpened(keys);
   let n = 0;
   for (const [token, at] of Object.entries(opened)) {
     n += (await prisma.quoteSend.updateMany({ where: { openedAt: null, version: { token } }, data: { openedAt: new Date(at) } })).count;
     n += (await prisma.receiptSend.updateMany({ where: { openedAt: null, receipt: { token } }, data: { openedAt: new Date(at) } })).count;
+    n += (await prisma.orderConfirmation.updateMany({ where: { openedAt: null, token }, data: { openedAt: new Date(at) } })).count;
   }
   return n;
 }

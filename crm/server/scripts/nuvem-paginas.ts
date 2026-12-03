@@ -9,6 +9,7 @@ const out = new URL('../../nuvem/src/pages.ts', import.meta.url);
 writeFileSync(out, `// Gerado por server/scripts/nuvem-paginas.ts. Não edite à mão.
 export const EXPIRED_O = ${JSON.stringify(docs.clientExpiredPage('o'))};
 export const EXPIRED_R = ${JSON.stringify(docs.clientExpiredPage('r'))};
+export const EXPIRED_C = ${JSON.stringify(docs.clientExpiredPage('c'))};
 export const NOT_FOUND = ${JSON.stringify(docs.clientNotFoundPage())};
 `);
 console.log('Páginas da caixa na nuvem atualizadas.');

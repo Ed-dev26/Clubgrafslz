@@ -17,6 +17,7 @@ import { can } from '../lib/permissions.js';
 import { decrypt } from '../lib/crypto.js';
 import { atNoon, METHODS, todayYmd, ymdOf } from '../lib/finance.js';
 import { cloudReady, linkFor } from '../lib/cloudbox.js';
+import { mailReady } from '../lib/mailer.js';
 import { buildReceiptDoc, deliver, docCustomer } from '../lib/outbox.js';
 import { htmlToPdf } from '../lib/pdf.js';
 import { requirePermission } from '../auth.js';
@@ -101,6 +102,8 @@ async function view(tx: Tx, req: FastifyRequest, order: FullOrder) {
     issued: [...issued].reverse().map((x) => ({ number: x.number, at: x.issuedAt, by: x.issuedByName, paidCents: x.paidCents, replacedBy: issued.find((y) => y.number > x.number)?.number ?? null })),
     sends: sends.map((s) => ({ at: s.at, by: s.userName, channel: s.channel, to: s.to, number: s.receipt.number, status: s.status, link: cloudReady() ? linkFor('r', s.receipt.token) : '', openedAt: s.openedAt })),
     internet: cloudReady(),
+    // O que já foi configurado (caixa na nuvem e Gmail): a tela explica o motivo certo de um envio ficar na fila.
+    setup: { link: cloudReady(), email: mailReady() },
   };
 }
 

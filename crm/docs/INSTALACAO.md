@@ -56,7 +56,7 @@ São 3 computadores. Um deles vira o **PC servidor** (guarda os dados). Escolha 
 
 Em **Usuários**, crie um login para cada pessoa com o perfil certo. O sistema mostra uma senha provisória: entregue pessoalmente. No primeiro acesso a pessoa cria a própria senha.
 
-## Parte 4: Links e e-mail para o cliente (orçamento e recibo)
+## Parte 4: Links e e-mail para o cliente (orçamento, recibo e pedido confirmado)
 
 Sem esta parte o CRM funciona normal: o PDF sai pelo botão "Imprimir / PDF" (feito pelo Microsoft Edge do PC servidor) e os envios por link ficam "na fila".
 

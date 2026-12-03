@@ -128,7 +128,7 @@ test('internet caiu: dá para ver e imprimir, e o envio fica na fila', async ({ 
   await expect(page.getByText('Internet fora do ar.')).toBeVisible();
   await page.getByRole('button', { name: 'Enviar por WhatsApp' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'O envio ficou na fila' })).toBeVisible();
-  await expect(page.locator('.quote-sends')).toContainText('Na fila (sem internet)');
+  await expect(page.locator('.quote-sends')).toContainText('Na fila (sai sozinho)');
   await expect(page.getByRole('link', { name: 'Abrir WhatsApp com a mensagem' })).toHaveCount(0);
 });
 
