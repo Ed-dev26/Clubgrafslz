@@ -34,6 +34,8 @@ Registro contínuo de como o CRM foi feito: ferramentas, etapas, testes e corre�
 | 02/12/2026 | Pacote 3 "Cliente volta" ligado ao banco | e071f14 |
 | 02/12/2026 | Recibo de pagamento ligado ao banco | c3c2007 |
 | 02/12/2026 | Gerador de orçamento ligado ao banco, PDF pelo Edge, Gmail, caixa na nuvem e fila de envios | 886833b |
+| 03/12/2026 | Campo Qtd. do pedido corrigido (achado pelo Edvan no celular) | 9db085f |
+| 03/12/2026 | Ilustração original na tela de entrada (agendas, cartão com a logo), aprovada pelo Edvan | 29a23ea |
 
 ## 2. Ferramentas usadas
 
