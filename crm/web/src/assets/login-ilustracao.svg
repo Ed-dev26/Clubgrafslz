@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 400" role="img" aria-labelledby="t">
-  <title id="t">Monitor com o CRM, celular com o cardápio, cartões impressos e cores CMYK</title>
+  <title id="t">Monitor com o CRM, duas agendas, cartões impressos e cores CMYK</title>
   <defs>
     <linearGradient id="scr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eef2ff"/></linearGradient>
     <linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f4bff"/><stop offset="1" stop-color="#6b8bff"/></linearGradient>
@@ -73,24 +73,40 @@
     <circle r="7" fill="#fff"/><circle r="3" fill="#0b1433"/>
   </g>
 
-  <!-- celular com o cardápio -->
+  <!-- duas agendas (capa dura, wire-o, elástico e fitilho) -->
   <g filter="url(#sh)">
-    <rect x="44" y="118" width="128" height="250" rx="22" fill="#0b1433"/>
-    <rect x="52" y="126" width="112" height="234" rx="16" fill="#f4f4f7"/>
-    <path d="M52 142a16 16 0 0 1 16-16h80a16 16 0 0 1 16 16v38H52z" fill="url(#red)"/>
-    <rect x="92" y="131" width="32" height="5" rx="2.5" fill="#0b1433" opacity=".5"/>
-    <rect x="62" y="150" width="54" height="8" rx="4" fill="#fff"/><rect x="62" y="163" width="38" height="5" rx="2.5" fill="#ffd0d3"/>
-    <rect x="60" y="188" width="96" height="40" rx="9" fill="#fff"/>
-    <rect x="66" y="194" width="28" height="28" rx="6" fill="#00B8F0"/><rect x="72" y="202" width="16" height="12" rx="2" fill="#fff" opacity=".7"/>
-    <rect x="100" y="198" width="44" height="6" rx="3" fill="#16161b"/><rect x="100" y="210" width="28" height="6" rx="3" fill="#e01b24"/>
-    <rect x="60" y="234" width="96" height="40" rx="9" fill="#fff"/>
-    <rect x="66" y="240" width="28" height="28" rx="6" fill="#EC1C8C"/><circle cx="80" cy="254" r="7" fill="#fff" opacity=".7"/>
-    <rect x="100" y="244" width="40" height="6" rx="3" fill="#16161b"/><rect x="100" y="256" width="30" height="6" rx="3" fill="#e01b24"/>
-    <rect x="60" y="280" width="96" height="40" rx="9" fill="#fff"/>
-    <rect x="66" y="286" width="28" height="28" rx="6" fill="#FFE100"/><path d="M73 306l7-12 7 12z" fill="#fff" opacity=".8"/>
-    <rect x="100" y="290" width="46" height="6" rx="3" fill="#16161b"/><rect x="100" y="302" width="26" height="6" rx="3" fill="#e01b24"/>
-    <rect x="60" y="330" width="96" height="20" rx="10" fill="#128c4a"/>
-    <rect x="84" y="337" width="48" height="6" rx="3" fill="#fff"/>
+    <!-- agenda de trás, azul-marinho -->
+    <g transform="rotate(-9 120 250)">
+      <rect x="54" y="132" width="132" height="182" rx="10" fill="#0b1433"/>
+      <rect x="60" y="138" width="120" height="170" rx="7" fill="#16224f"/>
+      <rect x="168" y="132" width="9" height="182" fill="#FFE100"/>
+      <rect x="78" y="168" width="70" height="8" rx="4" fill="#00B8F0"/>
+      <rect x="78" y="182" width="48" height="6" rx="3" fill="#6b7bb8"/>
+      <circle cx="113" cy="250" r="22" fill="none" stroke="#EC1C8C" stroke-width="6"/>
+      <circle cx="113" cy="250" r="8" fill="#FFE100"/>
+    </g>
+    <!-- agenda da frente, vermelha -->
+    <g transform="rotate(5 110 270)">
+      <path d="M118 340 l6 34 l-8 -7 l-8 7 l2 -34z" fill="#FFE100"/>
+      <rect x="44" y="172" width="140" height="190" rx="10" fill="url(#red)"/>
+      <rect x="44" y="172" width="18" height="190" fill="#8f0d14" opacity=".35"/>
+      <g fill="#e3e8f7">
+        <rect x="38" y="186" width="16" height="5" rx="2.5"/><rect x="38" y="200" width="16" height="5" rx="2.5"/>
+        <rect x="38" y="214" width="16" height="5" rx="2.5"/><rect x="38" y="228" width="16" height="5" rx="2.5"/>
+        <rect x="38" y="242" width="16" height="5" rx="2.5"/><rect x="38" y="256" width="16" height="5" rx="2.5"/>
+        <rect x="38" y="270" width="16" height="5" rx="2.5"/><rect x="38" y="284" width="16" height="5" rx="2.5"/>
+        <rect x="38" y="298" width="16" height="5" rx="2.5"/><rect x="38" y="312" width="16" height="5" rx="2.5"/>
+        <rect x="38" y="326" width="16" height="5" rx="2.5"/><rect x="38" y="340" width="16" height="5" rx="2.5"/>
+      </g>
+      <rect x="76" y="200" width="88" height="56" rx="8" fill="#fff"/>
+      <text x="120" y="226" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="11" letter-spacing="2" fill="#e01b24">AGENDA</text>
+      <text x="120" y="246" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="17" fill="#0b1433">2027</text>
+      <g transform="translate(120 304)">
+        <circle r="6" fill="#00B8F0" cx="-16"/><circle r="6" fill="#EC1C8C"/><circle r="6" fill="#FFE100" cx="16"/>
+      </g>
+      <rect x="160" y="172" width="10" height="190" fill="#0b1433"/>
+      <rect x="160" y="172" width="10" height="190" fill="#fff" opacity=".08"/>
+    </g>
   </g>
 
   <!-- curva de caneta (design vetorial) -->
