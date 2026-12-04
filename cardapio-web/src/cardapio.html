@@ -3,9 +3,8 @@
 <meta name="description" content="Cardápio de produtos da ClubGraf Soluções Gráficas. Monte seu pedido e envie pelo WhatsApp.">
 <meta name="theme-color" content="#0A2A8F">
 <link rel="icon" href="images/logo-ig.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap">
+<!-- Fontes hospedadas aqui (não envia o IP do visitante ao Google). -->
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 /* Layout: navy cover band with search, sticky category rail, menu sections listing products like a printed price list; bottom sheets for product and cart. */
 :root {
@@ -20,7 +19,7 @@
   --surface: #FFFFFF;
   --surface-2: #EEF1F8;
   --fg: #0B1433;
-  --muted: #626B8A;
+  --muted: #5E6684; /* contraste AA */
   --line: #E3E7F1;
   --cover-fg: #FFFFFF;
   --shadow: 0 10px 30px -12px rgba(11, 20, 51, .25);
@@ -148,6 +147,14 @@ main { padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px)); }
 footer.site { margin-top: 30px; padding-block: 22px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; display: grid; gap: 8px; }
 footer.site a { color: var(--brand); font-weight: 600; text-decoration: none; }
 footer.site .row { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+footer.site .legal a, .linkbtn { text-decoration: underline; }
+.linkbtn { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--brand); cursor: pointer; }
+.agree { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border: 1.5px solid var(--brand); border-radius: 14px; font-size: 14px; line-height: 1.4; }
+.agree input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--brand); flex: none; }
+.agree a { color: var(--brand); font-weight: 700; }
+.agree.err { border-color: var(--danger); }
+.agree-msg { color: var(--danger); font-size: 13px; margin: 6px 0 0; }
+.payinfo { font-size: 13px; line-height: 1.45; margin: 0; }
 .note { font-size: 12px; opacity: .85; }
 
 /* Cart bar */
@@ -212,7 +219,7 @@ textarea:focus, .field input:focus { border-color: var(--brand); }
 .stepper button:disabled { opacity: .35; cursor: default; }
 .stepper output { min-width: 24px; text-align: center; font-weight: 800; }
 .btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 15px 18px; border-radius: 16px; font-weight: 800; font-size: 15.5px; background: var(--brand); color: #fff; text-decoration: none; }
-.btn.wa { background: var(--wa); }
+.btn.wa { background: var(--wa); color: #0B1433; } /* texto escuro: branco sobre verde não tem contraste 4,5:1 */
 .btn.ghost { background: var(--surface-2); color: var(--fg); flex: none; }
 .btn[aria-disabled="true"] { opacity: .5; pointer-events: none; }
 
@@ -324,6 +331,14 @@ details summary { cursor: pointer; font-weight: 600; font-size: 13.5px; color: v
       <span>WhatsApp <span class="money" style="user-select:all">(98) 98157-2897</span></span>
     </div>
     <div class="note">Preços e prazos de exemplo. O valor final é confirmado no WhatsApp após a análise da arte.</div>
+    <div class="note" id="company"></div>
+    <nav class="row legal" aria-label="Documentos legais">
+      <a href="termos.html">Termos de uso</a>
+      <a href="privacidade.html">Política de privacidade</a>
+      <a href="trocas.html">Trocas e arrependimento (7 dias)</a>
+      <a href="empresa.html">Dados da empresa</a>
+      <button type="button" class="linkbtn" id="wipe">Apagar meus dados deste navegador</button>
+    </nav>
   </footer>
 </main>
 
@@ -362,13 +377,13 @@ details summary { cursor: pointer; font-weight: 600; font-size: 13.5px; color: v
     { id: 'embalagens', name: 'Caixas e Embalagens', color: '#B54708' }
   ];
   var P = [
-    { id: 'camiseta', name: 'Camiseta Personalizada', cat: 'textil', img: 'images/camiseta.jpg', desc: 'Sua ideia em forma de camiseta. Estampas exclusivas, tecido de qualidade e diversos modelos e cores.', unit: 'unidade', units: 'unidades', opts: [[1, 49.9], [5, 229.9], [10, 429.9]], variant: ['Tamanho', ['P', 'M', 'G', 'GG', 'XG']], lead: '3 dias úteis', tag: 'Mais vendido' },
-    { id: 'clube', name: 'Nome e Número em Camisa de Clube', cat: 'textil', img: 'images/clube.jpg', desc: 'Aplicamos nome e número na sua camisa de clube com fontes no design oficial.', unit: 'aplicação', units: 'aplicações', opts: [[1, 35], [3, 99]], lead: '2 dias úteis' },
+    { id: 'camiseta', name: 'Camiseta Personalizada', cat: 'textil', img: 'images/camiseta.jpg', desc: 'Sua ideia em forma de camiseta. Estampas exclusivas, tecido de qualidade e diversos modelos e cores.', unit: 'unidade', units: 'unidades', opts: [[1, 49.9], [5, 229.9], [10, 429.9]], variant: ['Tamanho', ['P', 'M', 'G', 'GG', 'XG']], lead: '3 dias úteis' },
+    { id: 'clube', name: 'Nome e Número em Camisa de Clube', cat: 'textil', img: 'images/clube.jpg', desc: 'Aplicamos nome e número na sua camisa de clube.', unit: 'aplicação', units: 'aplicações', opts: [[1, 35], [3, 99]], lead: '2 dias úteis' },
     { id: 'bone', name: 'Boné Personalizado', cat: 'textil', desc: 'Bonés com a sua logo em sublimação ou bordado.', unit: 'unidade', units: 'unidades', opts: [[1, 39.9], [10, 349]], lead: '5 dias úteis' },
-    { id: 'fotos', name: 'Impressão de Fotos A4 até A1', cat: 'impressao', img: 'images/fotos.jpg', desc: 'Suas memórias merecem o melhor. Impressão fotográfica em alta qualidade do A4 ao A1.', unit: 'foto', units: 'fotos', opts: [[1, 9.9], [5, 44.9], [10, 84.9]], variant: ['Tamanho', ['A4', 'A3', 'A2', 'A1']], lead: 'Na hora', tag: 'Pronto na hora' },
+    { id: 'fotos', name: 'Impressão de Fotos A4 até A1', cat: 'impressao', img: 'images/fotos.jpg', desc: 'Suas memórias merecem o melhor. Impressão fotográfica em alta qualidade do A4 ao A1.', unit: 'foto', units: 'fotos', opts: [[1, 9.9], [5, 44.9], [10, 84.9]], variant: ['Tamanho', ['A4', 'A3', 'A2', 'A1']], lead: 'Na hora' },
     { id: 'fotografias', name: 'Revelação de Fotografias', cat: 'impressao', img: 'images/fotografias.jpg', desc: 'Qualidade profissional, fotos duráveis e diversos tamanhos.', unit: 'foto', units: 'fotos', opts: [[20, 24.9], [50, 54.9], [100, 99.9]], variant: ['Tamanho', ['10x15', '13x18', '15x21', '20x30']], lead: '1 dia útil' },
     { id: 'cartao', name: 'Cartão de Visita', cat: 'cartoes', desc: 'Couché 300g, 4x4 cores, com ou sem laminação fosca.', unit: 'unidade', units: 'unidades', opts: [[500, 69.9], [1000, 99.9], [2000, 179.9]], variant: ['Acabamento', ['Sem laminação', 'Laminação fosca', 'Verniz localizado']], lead: '3 dias úteis' },
-    { id: 'etiquetas', name: 'Etiquetas Escolares', cat: 'adesivos', img: 'images/etiquetas.jpg', desc: 'Etiquetas com nome, turma e o tema favorito da criança. Resistentes à água.', unit: 'cartela', units: 'cartelas', opts: [[1, 24.9], [3, 64.9]], lead: '2 dias úteis', tag: 'Volta às aulas' },
+    { id: 'etiquetas', name: 'Etiquetas Escolares', cat: 'adesivos', img: 'images/etiquetas.jpg', desc: 'Etiquetas com nome, turma e o tema favorito da criança.', unit: 'cartela', units: 'cartelas', opts: [[1, 24.9], [3, 64.9]], lead: '2 dias úteis', tag: 'Volta às aulas' },
     { id: 'adesivo', name: 'Adesivos Personalizados', cat: 'adesivos', desc: 'Adesivos em vinil com corte especial no formato que você quiser.', unit: 'unidade', units: 'unidades', opts: [[100, 39.9], [500, 149.9]], lead: '3 dias úteis' },
     { id: 'banner', name: 'Banner em Lona', cat: 'banners', desc: 'Banner em lona com acabamento em bastão e cordão. Pronto para pendurar.', unit: 'unidade', units: 'unidades', opts: [[1, 59.9], [3, 159.9]], variant: ['Tamanho', ['60x90cm', '80x120cm', '100x150cm']], lead: '2 dias úteis' },
     { id: 'placa', name: 'Placa em PVC/ACM', cat: 'banners', desc: 'Placas para fachada, sinalização e eventos.', unit: 'unidade', units: 'unidades', opts: [[1, 89.9]], lead: '4 dias úteis' },
@@ -376,15 +391,15 @@ details summary { cursor: pointer; font-weight: 600; font-size: 13.5px; color: v
     { id: 'panfleto', name: 'Panfletos e Folders', cat: 'papelaria', desc: 'Panfletos A5 ou A6 em couché brilho, ótimos para divulgar seu negócio.', unit: 'unidade', units: 'unidades', opts: [[1000, 149.9], [2500, 299.9]], lead: '4 dias úteis' },
     { id: 'cardapio', name: 'Cardápio', cat: 'papelaria', desc: 'Cardápios plastificados ou em PS, resistentes e fáceis de limpar.', unit: 'unidade', units: 'unidades', opts: [[5, 79.9], [10, 139.9]], lead: '3 dias úteis' },
     { id: 'agenda', name: 'Agenda Capa Dura', cat: 'papelaria', desc: 'Agenda personalizada com capa dura e a sua marca o ano inteiro.', unit: 'unidade', units: 'unidades', opts: [[1, 69.9], [10, 599]], lead: '7 dias úteis' },
-    { id: 'plotagem', name: 'Plotagem de Projetos', cat: 'plotagem', img: 'images/plotagem.jpg', desc: 'Imprima seus projetos com qualidade profissional. Impressão na hora nos formatos A3, A2, A1 e A0.', unit: 'folha', units: 'folhas', opts: [[1, 12], [5, 55], [10, 100]], variant: ['Formato', ['A3', 'A2', 'A1', 'A0']], lead: 'Na hora', tag: 'Pronto na hora' },
+    { id: 'plotagem', name: 'Plotagem de Projetos', cat: 'plotagem', img: 'images/plotagem.jpg', desc: 'Imprima seus projetos com qualidade profissional nos formatos A3, A2, A1 e A0.', unit: 'folha', units: 'folhas', opts: [[1, 12], [5, 55], [10, 100]], variant: ['Formato', ['A3', 'A2', 'A1', 'A0']], lead: 'Na hora' },
     { id: 'trofeu', name: 'Troféu em Acrílico', cat: 'brindes', img: 'images/trofeu.jpg', desc: 'Troféus e placas de reconhecimento em acrílico, totalmente personalizados.', unit: 'unidade', units: 'unidades', opts: [[1, 59.9], [10, 549]], lead: '5 dias úteis' },
     { id: 'quadro', name: 'Placa de Homenagem', cat: 'brindes', img: 'images/quadro.jpg', desc: 'Placa de homenagem com caixa de presente. Ideal para formaturas e eventos.', unit: 'unidade', units: 'unidades', opts: [[1, 89.9]], lead: '5 dias úteis' },
     { id: 'necessaire', name: 'Necessaire com Nome', cat: 'brindes', img: 'images/necessaire.jpg', desc: 'Necessaire personalizada com nome em dourado. Presente perfeito para lembrancinhas.', unit: 'unidade', units: 'unidades', opts: [[1, 39.9], [10, 349]], lead: '5 dias úteis' },
     { id: 'caixa', name: 'Caixas Cartonadas', cat: 'embalagens', desc: 'Caixas personalizadas para delivery, presentes e produtos.', unit: 'unidade', units: 'unidades', opts: [[50, 189.9], [100, 329.9]], lead: '7 dias úteis' }
   ];
   var HIGHLIGHTS = [
-    { pid: 'camiseta', title: 'Sua ideia em forma de camiseta', sub: 'A partir de R$ 49,90', pill: 'Mais vendido' },
-    { pid: 'plotagem', title: 'Plotagem na hora', sub: 'Projetos do A3 ao A0 enquanto você espera', pill: 'Pronto na hora' },
+    { pid: 'camiseta', title: 'Sua ideia em forma de camiseta', sub: 'A partir de R$ 49,90', pill: 'Personalize' },
+    { pid: 'plotagem', title: 'Plotagem de projetos', sub: 'Projetos do A3 ao A0', pill: 'Projetos' },
     { pid: 'trofeu', title: 'Troféus e homenagens', sub: 'Acrílico personalizado para formaturas e eventos', pill: 'Fim de ano' }
   ];
 
@@ -421,6 +436,14 @@ details summary { cursor: pointer; font-weight: 600; font-size: 13.5px; color: v
   function safe(fn) { return function () { try { return fn.apply(this, arguments); } catch (e) { showError(e); } }; }
 
   // ====== Estado ======
+  // LGPD: o que fica no navegador expira após 90 dias sem uso.
+  var TTL = 90 * 24 * 3600 * 1000;
+  if (Date.now() - store.get('usado', Date.now()) > TTL) { ['cart', 'checkout', 'aceite', 'usado'].forEach(function (k) { try { localStorage.removeItem('clubgraf:' + k); } catch (e) {} }); }
+  store.set('usado', Date.now());
+  var LEGAL = /*LEGAL*/{ termos: '1.0', privacidade: '1.0', empresa: {} }/*FIM*/;
+  var aceite = store.get('aceite', null);
+  var aceiteOk = function () { return !!aceite && aceite.termos === LEGAL.termos && aceite.privacidade === LEGAL.privacidade; };
+  var fmtData = function (iso) { var d = new Date(iso), p = function (n) { return (n < 10 ? '0' : '') + n; }; return p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); };
   var cart = store.get('cart', []).filter(function (l) { return l && byId(l.pid) && byId(l.pid).opts[l.opt]; });
   var checkout = store.get('checkout', { mode: 'loja', name: '', note: '' });
   var query = '';
@@ -566,6 +589,7 @@ details summary { cursor: pointer; font-weight: 600; font-size: 13.5px; color: v
     t += 'Entrega: ' + (checkout.mode === 'casa' ? 'receber em casa (combinar frete)' : 'retirar na loja') + '\n';
     if (checkout.name.trim()) t += 'Nome: ' + checkout.name.trim() + '\n';
     if (checkout.note.trim()) t += 'Observação: ' + checkout.note.trim() + '\n';
+    if (aceite) t += '\nAceite: Termos v' + aceite.termos + ' e Privacidade v' + aceite.privacidade + ' em ' + fmtData(aceite.em) + '\n';
     return t;
   }
   function renderCart() {
@@ -589,6 +613,8 @@ details summary { cursor: pointer; font-weight: 600; font-size: 13.5px; color: v
     h += '<div class="field"><label for="cnote">Observação do pedido <span style="color:var(--muted);font-weight:500">(opcional)</span></label><textarea id="cnote" rows="2" placeholder="Ex.: preciso para sexta-feira">' + esc(checkout.note) + '</textarea></div>';
     h += '<div class="sum"><div><span>Subtotal</span><span class="money">' + money(cartTotal()) + '</span></div><div><span>Entrega</span><span>' + (checkout.mode === 'casa' ? 'a combinar' : 'grátis') + '</span></div><div class="total"><span>Total estimado</span><span class="money">' + money(cartTotal()) + '</span></div></div>';
     h += '<details><summary>Ver mensagem que será enviada</summary><div class="preview" id="preview"></div></details>';
+    h += '<p class="payinfo">Nada é cobrado no site. A ClubGraf confirma a arte, o valor total (com frete, se houver) e o prazo no WhatsApp antes de você pagar. ' + (cartTotal() < 150 ? 'Pedidos abaixo de R$ 150,00 são pagos 100% antes da produção.' : 'Pagamento: 50% para começar e 50% na retirada.') + ' Você pode desistir em até 7 dias depois de receber (<a href="trocas.html" target="_blank" rel="noopener">trocas e arrependimento</a>).</p>';
+    if (!aceiteOk()) h += '<div><label class="agree" id="agreebox"><input type="checkbox" id="cagree"><span>Li e aceito os <a href="termos.html" target="_blank" rel="noopener">Termos de uso</a> e a <a href="privacidade.html" target="_blank" rel="noopener">Política de privacidade</a></span></label><p class="agree-msg" id="agreemsg" hidden>Marque a caixa para enviar o pedido.</p></div>';
     h += '<p class="note" style="margin:0;color:var(--muted)">O valor final é confirmado pela ClubGraf no WhatsApp depois de ver a arte.</p></div></div>';
     h += '<div class="foot"><button class="btn ghost" type="button" id="clearcart" aria-label="Limpar pedido">' + icon('trash') + '</button><a class="btn wa" id="sendwa" target="_blank" rel="noopener">' + icon('chat') + 'Enviar no WhatsApp</a></div>';
     sh.innerHTML = h;
@@ -678,7 +704,15 @@ details summary { cursor: pointer; font-weight: 600; font-size: 13.5px; color: v
         else { t.dataset.confirm = '1'; t.innerHTML = 'Limpar tudo?'; t.style.color = 'var(--danger)'; setTimeout(function () { if (t.isConnected) { delete t.dataset.confirm; t.innerHTML = icon('trash'); t.style.color = ''; } }, 3000); }
         return;
       }
-      if (t.id === 'sendwa') { updateSend(); toast(icon('chat', 'width:18px;height:18px') + ' Abrindo o WhatsApp...'); return; }
+      if (t.id === 'sendwa') {
+        if (!aceiteOk()) {
+          var cb = $('#cagree');
+          if (!cb || !cb.checked) { e.preventDefault(); $('#agreemsg').hidden = false; $('#agreebox').classList.add('err'); if (cb) cb.focus(); return; }
+          // Registra data, hora e versão do aceite; a mesma linha vai na mensagem do WhatsApp.
+          aceite = { termos: LEGAL.termos, privacidade: LEGAL.privacidade, em: new Date().toISOString() };
+          store.set('aceite', aceite);
+        }
+        updateSend(); toast(icon('chat', 'width:18px;height:18px') + ' Abrindo o WhatsApp...'); return; }
     }
   }));
   document.addEventListener('input', safe(function (e) {
@@ -687,6 +721,16 @@ details summary { cursor: pointer; font-weight: 600; font-size: 13.5px; color: v
     if (e.target.id === 'cname') { checkout.name = e.target.value; store.set('checkout', checkout); updateSend(); }
     if (e.target.id === 'cnote') { checkout.note = e.target.value; store.set('checkout', checkout); updateSend(); }
   }));
+  $('#wipe').addEventListener('click', safe(function () {
+    if (!this.dataset.confirm) { this.dataset.confirm = '1'; this.textContent = 'Toque de novo para apagar carrinho, nome e aceite'; return; }
+    ['cart', 'checkout', 'aceite', 'usado'].forEach(function (k) { try { localStorage.removeItem('clubgraf:' + k); } catch (e) {} });
+    cart = []; checkout = { mode: 'loja', name: '', note: '' }; aceite = null; renderCartBar();
+    delete this.dataset.confirm; this.textContent = 'Apagar meus dados deste navegador'; toast('Dados apagados deste navegador');
+  }));
+  (function () {
+    var e = LEGAL.empresa || {}, v = function (k) { return e[k] && e[k].trim() ? e[k] : '[a preencher]'; };
+    $('#company').textContent = v('nomeFantasia') + ' · ' + v('razaoSocial') + ' · CNPJ ' + v('cnpj') + ' · ' + v('endereco') + ' · ' + v('email');
+  })();
   $('#qclear').addEventListener('click', safe(function () { var q = $('#q'); q.value = ''; query = ''; this.hidden = true; renderMenu(); q.focus(); }));
   $('#q').addEventListener('keydown', function (e) { if (e.key === 'Enter') e.target.blur(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && openSheet) closeSheets(); });
