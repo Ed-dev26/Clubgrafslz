@@ -7,6 +7,8 @@ export const STORE = {
   instagram: '@clubgrafslz',
   hoursText: 'Seg a Sex 8h às 18h · Sáb 8h às 12h',
   timezone: 'America/Fortaleza',
+  /** Página com a política de privacidade (gerada pelo cardápio web). */
+  privacyUrl: process.env.PRIVACY_URL ?? 'https://ed-dev26.github.io/Clubgrafslz/cardapio-web/privacidade.html',
 };
 
 // [dia da semana (0=dom), abre, fecha]

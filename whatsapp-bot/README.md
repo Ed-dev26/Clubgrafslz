@@ -9,6 +9,11 @@ para uma pessoa quando necessário. Usa a **WhatsApp Cloud API oficial** da Meta
 - Quando o cliente quer fechar pedido, manda arte/arquivo/áudio, reclama ou pede alguém, o bot **avisa o dono**
   (`OWNER_WHATSAPP`) e **fica calado por `HANDOFF_HOURS` horas** naquela conversa, para você atender.
   O cliente digita `menu` para reativar o bot.
+- O menu avisa que o assistente é uma **inteligência artificial** que pode errar, e o `4` fala com uma pessoa sem IA.
+- Palavras que sempre vão para uma pessoa (e avisam o dono): `SAIR` (parar promoções), `PRIVACIDADE` (cópia/exclusão de dados, responder em até 15 dias),
+  `ARREPENDIMENTO` (desistir da compra em 7 dias) e `DENÚNCIA` (conteúdo ou direito autoral).
+- A Anthropic não usa o conteúdo enviado pela API para treinar modelos (termos comerciais). Nada é guardado em disco:
+  a conversa fica até 6 h na memória e os números antigos são limpos a cada hora.
 - Fora do horário, o menu avisa que a resposta humana vem quando a loja abrir.
 
 ## Passo a passo

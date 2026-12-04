@@ -39,3 +39,7 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# segredos (chaves de API, tokens): nunca vão para o GitHub
+.env
+**/.env
