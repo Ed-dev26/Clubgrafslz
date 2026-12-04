@@ -26,6 +26,9 @@ function TabBar({ state }: BottomTabBarProps) {
           return (
             <Pressable
               key={route.key}
+              accessibilityRole="tab"
+              aria-selected={focused}
+              accessibilityLabel={t.label}
               // Navega pelo endereço da aba: funciona mesmo para abas ainda não abertas no Android
               onPress={() => !focused && router.navigate((route.name === 'index' ? '/' : `/${route.name}`) as any)}
               style={{ flex: 1, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: focused ? colors.primary : 'transparent' }}

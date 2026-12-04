@@ -4,7 +4,8 @@ import { router } from 'expo-router';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { STORE } from '../../src/data';
-import { CmykDots, logo, ScreenHeader } from '../../src/ui';
+import Constants from 'expo-constants';
+import { CmykDots, LegalLinks, logo, ScreenHeader } from '../../src/ui';
 import { colors, radius, shadow } from '../../src/theme';
 import { openWhatsApp, useStore } from '../../src/store';
 
@@ -27,8 +28,18 @@ export default function Mais() {
         { icon: 'storefront-outline', label: 'Loja e horários', onPress: () => router.push('/loja') },
         { icon: 'logo-whatsapp', label: 'WhatsApp ' + STORE.whatsappLabel, onPress: () => openWhatsApp('Olá, ClubGraf!'), color: colors.whatsapp },
         { icon: 'logo-instagram', label: '@' + STORE.instagram, onPress: () => Linking.openURL(`https://instagram.com/${STORE.instagram}`), color: colors.magenta },
-        { icon: 'star-outline', label: 'Avalie-nos na Google Play', onPress: () => {} },
-        { icon: 'help-circle-outline', label: 'Central de ajuda', onPress: () => openWhatsApp('Olá! Preciso de ajuda com o app.') },
+        { icon: 'help-circle-outline', label: 'Ajuda e reclamações', onPress: () => openWhatsApp('Olá! Preciso de ajuda com o app.') },
+      ],
+    },
+    {
+      title: 'Privacidade e termos',
+      items: [
+        { icon: 'shield-checkmark-outline', label: 'Meus dados e privacidade', onPress: () => router.push('/privacidade') },
+        { icon: 'document-text-outline', label: 'Termos de uso', onPress: () => router.push('/legal/termos') },
+        { icon: 'lock-closed-outline', label: 'Política de privacidade', onPress: () => router.push('/legal/privacidade') },
+        { icon: 'swap-horizontal-outline', label: 'Trocas e arrependimento (7 dias)', onPress: () => router.push('/legal/trocas') },
+        { icon: 'business-outline', label: 'Dados da empresa', onPress: () => router.push('/legal/empresa') },
+        { icon: 'flag-outline', label: 'Denunciar conteúdo ou direito autoral', onPress: () => openWhatsApp('DENÚNCIA: quero relatar um conteúdo ou uso indevido de marca/direito autoral.') },
       ],
     },
   ];
@@ -43,10 +54,10 @@ export default function Mais() {
           </View>
           <View style={{ flex: 1 }}>
             <Text style={{ color: '#fff', fontSize: 18, fontWeight: '900' }}>Olá, {user?.name ?? 'visitante'}</Text>
-            <Text style={{ color: '#C7D2FF', fontSize: 13 }}>{user ? 'Cliente ClubGraf' : 'Entre para acompanhar pedidos'}</Text>
+            <Text style={{ color: '#C7D2FF', fontSize: 13 }}>{user ? 'Conta salva neste celular' : 'Crie sua conta em 1 minuto'}</Text>
           </View>
-          <Pressable onPress={() => (user ? logout() : router.push('/login'))} style={s.enter}>
-            <Text style={{ color: colors.navy, fontWeight: '800' }}>{user ? 'Sair' : 'Entrar'}</Text>
+          <Pressable onPress={() => (user ? logout() : router.push('/login'))} style={s.enter} accessibilityRole="button">
+            <Text style={{ color: colors.navy, fontWeight: '800' }}>{user ? 'Sair' : 'Criar conta'}</Text>
           </Pressable>
         </LinearGradient>
 
@@ -55,7 +66,7 @@ export default function Mais() {
             <Text style={s.group}>{g.title}</Text>
             <View style={s.list}>
               {g.items.map((it, i) => (
-                <Pressable key={it.label} onPress={it.onPress} style={[s.row, i > 0 && { borderTopWidth: 1, borderTopColor: colors.border }]}>
+                <Pressable key={it.label} onPress={it.onPress} accessibilityRole="button" style={[s.row, i > 0 && { borderTopWidth: 1, borderTopColor: colors.border }]}>
                   <View style={[s.rowIcon, { backgroundColor: (it.color ?? colors.primary) + '14' }]}>
                     <Ionicons name={it.icon} size={20} color={it.color ?? colors.primary} />
                   </View>
@@ -68,9 +79,10 @@ export default function Mais() {
         ))}
 
         <View style={{ alignItems: 'center', marginTop: 28, gap: 8 }}>
-          <Image source={logo} style={{ width: 54, height: 54, borderRadius: 27 }} />
+          <Image source={logo} style={{ width: 54, height: 54, borderRadius: 27 }} accessibilityLabel="Logo da ClubGraf" />
           <CmykDots />
-          <Text style={{ color: colors.muted, fontSize: 12 }}>Versão 1.0.0</Text>
+          <Text style={{ color: colors.muted, fontSize: 12 }}>Versão {Constants.expoConfig?.version ?? '1.0.0'}</Text>
+          <LegalLinks />
         </View>
       </ScrollView>
     </View>

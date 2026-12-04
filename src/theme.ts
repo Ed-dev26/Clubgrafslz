@@ -9,7 +9,7 @@ export const colors = {
   bg: '#F3F5FA',
   card: '#FFFFFF',
   text: '#0B1433',
-  muted: '#6B7390',
+  muted: '#5E6684', // escurecido para contraste 4,5:1 (WCAG AA),
   border: '#E6E9F2',
   success: '#12B76A',
   danger: '#F04438',

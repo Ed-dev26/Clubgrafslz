@@ -1,4 +1,7 @@
 // Dados de exemplo. Preços e prazos são fictícios: substitua pelos valores reais da ClubGraf.
+// Enquanto for exemplo, o app mostra um aviso (CDC art. 30: preço anunciado obriga). Troque para false
+// SÓ depois de colocar os preços e prazos reais.
+export const PRICES_ARE_EXAMPLES = true;
 import type { ComponentProps } from 'react';
 import type { Ionicons } from '@expo/vector-icons';
 
@@ -62,11 +65,11 @@ export const products: Product[] = [
     id: 'camiseta', name: 'Camiseta Personalizada', category: 'textil', image: img.camiseta, icon: 'shirt-outline',
     description: 'Sua ideia em forma de camiseta. Estampas exclusivas, tecido de qualidade e diversos modelos e cores.',
     unitLabel: 'unidade', options: [{ qty: 1, price: 49.9 }, { qty: 5, price: 229.9 }, { qty: 10, price: 429.9 }],
-    variants: { label: 'Tamanho', values: ['P', 'M', 'G', 'GG', 'XG'] }, deadline: '3 dias úteis', tag: 'Mais vendido',
+    variants: { label: 'Tamanho', values: ['P', 'M', 'G', 'GG', 'XG'] }, deadline: '3 dias úteis',
   },
   {
     id: 'clube', name: 'Nome e Número em Camisa de Clube', category: 'textil', image: img.clube, icon: 'football-outline',
-    description: 'Aplicamos nome e número na sua camisa de clube com fontes no design oficial.',
+    description: 'Aplicamos nome e número na sua camisa de clube.',
     unitLabel: 'aplicação', options: [{ qty: 1, price: 35 }, { qty: 3, price: 99 }],
     deadline: '2 dias úteis',
   },
@@ -75,7 +78,6 @@ export const products: Product[] = [
     description: 'Suas memórias merecem o melhor. Impressão fotográfica em alta qualidade do A4 ao A1.',
     unitLabel: 'foto', options: [{ qty: 1, price: 9.9 }, { qty: 5, price: 44.9 }, { qty: 10, price: 84.9 }],
     variants: { label: 'Tamanho', values: ['A4', 'A3', 'A2', 'A1'] }, deadline: 'Na hora',
-    tag: 'Pronto na hora',
   },
   {
     id: 'fotografias', name: 'Revelação de Fotografias', category: 'impressao', image: img.fotografias, icon: 'camera-outline',
@@ -85,9 +87,9 @@ export const products: Product[] = [
   },
   {
     id: 'plotagem', name: 'Plotagem de Projetos', category: 'plotagem', image: img.plotagem, icon: 'map-outline',
-    description: 'Imprima seus projetos com qualidade profissional. Impressão na hora nos formatos A3, A2, A1 e A0.',
+    description: 'Imprima seus projetos com qualidade profissional. Formatos A3, A2, A1 e A0.',
     unitLabel: 'folha', options: [{ qty: 1, price: 12 }, { qty: 5, price: 55 }, { qty: 10, price: 100 }],
-    variants: { label: 'Formato', values: ['A3', 'A2', 'A1', 'A0'] }, deadline: 'Na hora', tag: 'Pronto na hora',
+    variants: { label: 'Formato', values: ['A3', 'A2', 'A1', 'A0'] }, deadline: 'Na hora',
   },
   {
     id: 'blocos', name: 'Bloco de Pedidos e Comandas', category: 'papelaria', image: img.blocos, icon: 'receipt-outline',
@@ -97,7 +99,7 @@ export const products: Product[] = [
   },
   {
     id: 'etiquetas', name: 'Etiquetas Escolares', category: 'adesivos', image: img.etiquetas, icon: 'pricetag-outline',
-    description: 'Etiquetas com nome, turma e o tema favorito da criança. Resistentes à água.',
+    description: 'Etiquetas com nome, turma e o tema favorito da criança.',
     unitLabel: 'cartela', options: [{ qty: 1, price: 24.9 }, { qty: 3, price: 64.9 }], deadline: '2 dias úteis',
     tag: 'Volta às aulas',
   },
@@ -168,19 +170,13 @@ export const products: Product[] = [
 export const banners = [
   { id: 'b1', title: 'Tem uma gráfica\nperto de você', subtitle: 'Impressão, placas, cartões, camisas e muito mais', cta: 'Ver produtos', image: img.grafica, colors: ['#0A2A8F', '#1F4BFF'] as const, link: '/categorias' },
   { id: 'b2', title: 'Sua ideia em\nforma de camiseta', subtitle: 'Estampas exclusivas a partir de R$ 49,90', cta: 'Personalizar', image: img.camiseta, colors: ['#B42318', '#F04438'] as const, link: '/product/camiseta' },
-  { id: 'b3', title: 'Plotagem\nna hora', subtitle: 'Projetos A3 até A0 com qualidade profissional', cta: 'Imprimir agora', image: img.plotagem, colors: ['#0B1433', '#1F4BFF'] as const, link: '/product/plotagem' },
+  { id: 'b3', title: 'Plotagem\nde projetos', subtitle: 'Projetos nos formatos A3 até A0', cta: 'Imprimir agora', image: img.plotagem, colors: ['#0B1433', '#1F4BFF'] as const, link: '/product/plotagem' },
 ];
 
-export const orders = [
-  { id: '1042', date: '27/11', title: 'Camiseta Personalizada', qty: '5 unidades', total: 229.9, status: 2 },
-  { id: '1031', date: '20/11', title: 'Bloco de Pedidos e Comandas', qty: '10 blocos', total: 119.9, status: 4 },
-  { id: '1017', date: '05/11', title: 'Impressão de Fotos A3', qty: '5 fotos', total: 44.9, status: 4 },
-];
 export const orderSteps = ['Recebido', 'Arte aprovada', 'Em produção', 'Pronto p/ retirada', 'Entregue'];
 
 export const notifications = [
-  { id: 'n1', title: 'Seu pedido #1042 entrou em produção', body: 'Camiseta Personalizada · 5 unidades. Avisaremos quando estiver pronto.', time: 'Hoje, 10:12', icon: 'construct-outline' as IconName, color: '#1F4BFF', product: 'camiseta' },
   { id: 'n2', title: 'Volta às aulas chegando 📚', body: 'Etiquetas escolares personalizadas com o tema favorito da criança.', time: 'Ontem, 18:00', icon: 'pricetag-outline' as IconName, color: '#EC1C8C', product: 'etiquetas' },
-  { id: 'n3', title: 'Plotagem na hora ⚡', body: 'Traga seu projeto em PDF e imprima A3 até A0 enquanto espera.', time: '26/11, 09:30', icon: 'flash-outline' as IconName, color: '#F79009', product: 'plotagem' },
+  { id: 'n3', title: 'Plotagem de projetos ⚡', body: 'Traga seu projeto em PDF nos formatos A3 até A0.', time: '26/11, 09:30', icon: 'flash-outline' as IconName, color: '#F79009', product: 'plotagem' },
   { id: 'n4', title: 'Homenageie quem merece 🏆', body: 'Troféus em acrílico e placas para formaturas e eventos de fim de ano.', time: '24/11, 15:00', icon: 'trophy-outline' as IconName, color: '#E9A800', product: 'trofeu' },
 ];

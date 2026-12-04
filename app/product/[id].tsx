@@ -3,8 +3,8 @@ import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } fr
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { products } from '../../src/data';
-import { Button, CartButton, ProductImage, styles as ui } from '../../src/ui';
+import { PRICES_ARE_EXAMPLES, products } from '../../src/data';
+import { Button, CartButton, ExampleNotice, ProductImage, styles as ui } from '../../src/ui';
 import { colors, money, radius, shadow } from '../../src/theme';
 import { openWhatsApp, useStore } from '../../src/store';
 
@@ -35,7 +35,7 @@ export default function ProductScreen() {
         <View style={{ height: Math.min(width, 520), backgroundColor: '#E8ECF6' }}>
           <ProductImage product={p} iconSize={80} />
           <View style={[s.topBar, { top: insets.top + 10 }]}>
-            <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} style={ui.iconBtn}>
+            <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} style={ui.iconBtn} accessibilityRole="button" accessibilityLabel="Voltar">
               <Ionicons name="chevron-back" size={22} color={colors.text} />
             </Pressable>
             <CartButton />
@@ -44,21 +44,24 @@ export default function ProductScreen() {
 
         <View style={s.sheet}>
           {p.tag && <Text style={s.tag}>{p.tag}</Text>}
-          <Text style={s.title}>{p.name}</Text>
+          <Text style={s.title} accessibilityRole="header">{p.name}</Text>
           <Text style={s.desc}>{p.description}</Text>
 
           <View style={s.infoRow}>
-            <View style={s.info}><Ionicons name="time-outline" size={18} color={colors.primary} /><Text style={s.infoText}>{p.deadline}</Text></View>
+            <View style={s.info}><Ionicons name="time-outline" size={18} color={colors.primary} /><Text style={s.infoText}>{p.deadline}*</Text></View>
             <View style={s.info}><Ionicons name="storefront-outline" size={18} color={colors.primary} /><Text style={s.infoText}>Retirada grátis</Text></View>
             <View style={s.info}><Ionicons name="shield-checkmark-outline" size={18} color={colors.primary} /><Text style={s.infoText}>Prova de arte</Text></View>
           </View>
+
+          <Text style={s.foot}>*O prazo conta a partir da aprovação da arte e do pagamento do sinal.</Text>
+          {PRICES_ARE_EXAMPLES && <View style={{ marginTop: 12 }}><ExampleNotice /></View>}
 
           {p.variants && (
             <>
               <Text style={s.label}>{p.variants.label}</Text>
               <View style={s.chips}>
                 {p.variants.values.map((v) => (
-                  <Pressable key={v} onPress={() => setVariant(v)} style={[s.chip, variant === v && s.chipOn]}>
+                  <Pressable key={v} onPress={() => setVariant(v)} accessibilityRole="radio" aria-checked={variant === v} style={[s.chip, variant === v && s.chipOn]}>
                     <Text style={[s.chipText, variant === v && { color: '#fff' }]}>{v}</Text>
                   </Pressable>
                 ))}
@@ -72,7 +75,7 @@ export default function ProductScreen() {
               const on = i === opt;
               const unit = x.price / x.qty;
               return (
-                <Pressable key={i} onPress={() => setOpt(i)} style={[s.opt, on && s.optOn]}>
+                <Pressable key={i} onPress={() => setOpt(i)} accessibilityRole="radio" aria-checked={on} style={[s.opt, on && s.optOn]}>
                   <View style={[s.radio, on && { borderColor: colors.primary }]}>{on && <View style={s.radioDot} />}</View>
                   <View style={{ flex: 1 }}>
                     <Text style={s.optTitle}>{x.qty} {p.unitLabel}</Text>
@@ -87,7 +90,7 @@ export default function ProductScreen() {
           <Text style={s.label}>Arte</Text>
           <View style={{ flexDirection: 'row', gap: 10 }}>
             {([['tenho', 'cloud-upload-outline', 'Já tenho a arte', 'Envie depois pelo WhatsApp'], ['criar', 'color-palette-outline', 'Criem pra mim', 'Nossa equipe cria']] as const).map(([k, icon, t, sub]) => (
-              <Pressable key={k} onPress={() => setArt(k)} style={[s.art, art === k && s.optOn]}>
+              <Pressable key={k} onPress={() => setArt(k)} accessibilityRole="radio" aria-checked={art === k} style={[s.art, art === k && s.optOn]}>
                 <Ionicons name={icon} size={24} color={art === k ? colors.primary : colors.muted} />
                 <Text style={s.optTitle}>{t}</Text>
                 <Text style={s.optSub}>{sub}</Text>
@@ -95,7 +98,7 @@ export default function ProductScreen() {
             ))}
           </View>
 
-          <Pressable style={s.help} onPress={() => openWhatsApp(`Olá! Tenho uma dúvida sobre: ${p.name}`)}>
+          <Pressable style={s.help} accessibilityRole="button" onPress={() => openWhatsApp(`Olá! Tenho uma dúvida sobre: ${p.name}`)}>
             <Ionicons name="logo-whatsapp" size={20} color={colors.whatsapp} />
             <Text style={{ flex: 1, color: colors.text, fontWeight: '600' }}>Dúvidas? Fale com a gente</Text>
             <Ionicons name="chevron-forward" size={18} color={colors.muted} />
@@ -105,9 +108,9 @@ export default function ProductScreen() {
 
       <View style={[s.footer, { paddingBottom: Math.max(insets.bottom, 14) }]}>
         <View style={s.stepper}>
-          <Pressable onPress={() => setPacks(Math.max(1, packs - 1))} hitSlop={8}><Ionicons name="remove" size={20} color={colors.text} /></Pressable>
+          <Pressable onPress={() => setPacks(Math.max(1, packs - 1))} hitSlop={8} accessibilityRole="button" accessibilityLabel="Diminuir quantidade"><Ionicons name="remove" size={20} color={colors.text} /></Pressable>
           <Text style={{ fontWeight: '800', fontSize: 16, minWidth: 18, textAlign: 'center' }}>{packs}</Text>
-          <Pressable onPress={() => setPacks(packs + 1)} hitSlop={8}><Ionicons name="add" size={20} color={colors.text} /></Pressable>
+          <Pressable onPress={() => setPacks(packs + 1)} hitSlop={8} accessibilityRole="button" accessibilityLabel="Aumentar quantidade"><Ionicons name="add" size={20} color={colors.text} /></Pressable>
         </View>
         <Button
           title={added ? 'Adicionado!' : `Adicionar ${money(total)}`}
@@ -122,6 +125,7 @@ export default function ProductScreen() {
 }
 
 const s = StyleSheet.create({
+  foot: { fontSize: 12, color: colors.muted, marginTop: 8 },
   topBar: { position: 'absolute', left: 20, right: 20, flexDirection: 'row', justifyContent: 'space-between' },
   sheet: { marginTop: -28, backgroundColor: colors.bg, borderTopLeftRadius: 30, borderTopRightRadius: 30, padding: 20, paddingTop: 24 },
   tag: { alignSelf: 'flex-start', backgroundColor: colors.accent, color: colors.navy, fontWeight: '800', fontSize: 12, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, overflow: 'hidden', marginBottom: 8 },

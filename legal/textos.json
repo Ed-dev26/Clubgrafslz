@@ -1,0 +1,247 @@
+{
+ "privacidade": {
+  "titulo": "Política de privacidade",
+  "versao": "1.0",
+  "atualizado": "04/12/2026",
+  "resumo": "Como a ClubGraf usa os seus dados no app, no cardápio da internet, no WhatsApp e na loja.",
+  "secoes": [
+   {
+    "t": "Quem cuida dos seus dados",
+    "p": [
+     "{{nomeFantasia}} ({{razaoSocial}}, CNPJ {{cnpj}}), {{endereco}}, é a controladora dos dados pessoais tratados no app ClubGraf, no cardápio da internet, no atendimento pelo WhatsApp e na loja.",
+     "Contato de privacidade: {{encarregadoNome}}, {{encarregadoContato}}. Você também pode falar pelo WhatsApp {{whatsapp}} ou pelo e-mail {{email}}."
+    ]
+   },
+   {
+    "t": "Quais dados usamos e para quê",
+    "l": [
+     "Nome que você digita no app ou no cardápio: para saber quem fez o pedido. Fica no seu aparelho e só chega até nós quando você envia o pedido pelo WhatsApp.",
+     "Registro do aceite (data, hora e versão dos termos e desta política) e a sua escolha sobre promoções: para provar o que você aceitou e respeitar a sua escolha.",
+     "Produtos do carrinho: para montar o pedido. Ficam só no seu aparelho.",
+     "Pedido pelo WhatsApp (seu número, nome, itens, observações e a arte que você mandar): para fazer, entregar e cobrar o pedido (execução de contrato).",
+     "Cadastro na loja (nome, telefone, e-mail, CPF ou CNPJ e endereço quando for preciso para entrega ou documento fiscal): para cumprir o pedido e as obrigações fiscais.",
+     "Mensagens de texto para o atendimento automático no WhatsApp: para responder dúvidas sobre produtos, horário e endereço.",
+     "Relatórios de erro do app e do site (modelo do aparelho, versão do sistema, tela onde o erro aconteceu), sem nome, telefone ou endereço IP: para corrigir falhas (legítimo interesse).",
+     "Não coletamos localização, contatos, fotos da galeria nem dados de cartão no app ou no site. O pagamento é combinado direto com a equipe."
+    ]
+   },
+   {
+    "t": "Promoções",
+    "p": [
+     "Só mandamos promoções se você marcar a opção própria para isso, que vem desmarcada. Você pode desligar quando quiser no app (Mais > Meus dados e privacidade) ou respondendo SAIR no WhatsApp."
+    ]
+   },
+   {
+    "t": "Inteligência artificial",
+    "p": [
+     "O atendimento automático no WhatsApp usa inteligência artificial (Claude, da empresa Anthropic) para escrever as respostas. As mensagens que você manda ao assistente são enviadas à Anthropic só para gerar a resposta. Pelos termos comerciais da Anthropic, esse conteúdo não é usado para treinar os modelos dela. A ClubGraf não usa os seus dados para treinar inteligência artificial.",
+     "As respostas automáticas podem conter erros. Preço final, prazo e pagamento são sempre confirmados por uma pessoa da equipe. Se preferir não falar com a inteligência artificial, digite 4 a qualquer momento para falar com uma pessoa."
+    ]
+   },
+   {
+    "t": "Com quem compartilhamos",
+    "p": [
+     "Não vendemos seus dados. Eles passam apenas pelas empresas que nos ajudam a funcionar, cada uma só para a sua tarefa:"
+    ],
+    "l": [
+     "Meta (WhatsApp): troca de mensagens e envio de pedidos.",
+     "Anthropic (Claude): respostas do atendimento automático no WhatsApp.",
+     "Sentry (Functional Software): relatórios de erro do app, do site e do sistema da loja, sem dados de identificação.",
+     "Google (Gmail e Google Play): envio de orçamentos e recibos por e-mail e distribuição do app.",
+     "Cloudflare: guarda por até 30 dias os orçamentos e recibos enviados por link, com CPF ou CNPJ mascarado.",
+     "GitHub (Microsoft): hospedagem do cardápio da internet, que pode registrar o endereço IP de quem acessa."
+    ],
+    "p2": [
+     "Algumas dessas empresas guardam dados fora do Brasil, como nos Estados Unidos e na União Europeia, seguindo as regras de transferência internacional da LGPD. Também podemos informar dados a autoridades quando a lei obrigar."
+    ]
+   },
+   {
+    "t": "Cookies e armazenamento no navegador",
+    "p": [
+     "O cardápio da internet não usa cookies de publicidade nem de estatística. Ele guarda no seu navegador apenas o carrinho, o nome e a observação que você digitou, para não perder o pedido. Isso é apagado sozinho depois de 90 dias sem uso, ou na hora, pelo link Apagar meus dados deste navegador, no rodapé. As fontes do site ficam no nosso próprio endereço, sem enviar seu acesso ao Google."
+    ]
+   },
+   {
+    "t": "Por quanto tempo guardamos",
+    "l": [
+     "Dados no app: até você apagar (Mais > Meus dados e privacidade > Apagar meus dados) ou desinstalar o app.",
+     "Carrinho e nome no cardápio da internet: até 90 dias sem uso.",
+     "Conversa com o atendimento automático: até 6 horas na memória do assistente. A conversa no WhatsApp continua no WhatsApp da loja enquanto houver atendimento.",
+     "Pedidos, recibos e dados fiscais: 5 anos, por obrigação legal.",
+     "Cadastro de cliente sem pedidos: anonimizado depois de 5 anos sem pedidos.",
+     "Orçamentos e recibos enviados por link: 30 dias.",
+     "Relatórios de erro: até 90 dias.",
+     "Registro do aceite dos termos: enquanto você for cliente e por mais 5 anos, para defesa em eventual processo.",
+     "Autorização de promoções: até você retirar."
+    ]
+   },
+   {
+    "t": "Seus direitos",
+    "p": [
+     "Você pode, sem custo: confirmar se tratamos seus dados, ver e receber uma cópia, corrigir, pedir a anonimização ou a exclusão, levar seus dados para outra empresa, saber com quem compartilhamos, retirar o consentimento e reclamar na ANPD (Autoridade Nacional de Proteção de Dados) (LGPD, art. 18).",
+     "No app, use Mais > Meus dados e privacidade para baixar ou apagar o que está no aparelho e para pedir à ClubGraf a cópia ou a exclusão do que está com a loja. Respondemos em até 15 dias. Dados que a lei manda guardar, como os fiscais, ficam guardados só pelo prazo da lei e depois são apagados."
+    ]
+   },
+   {
+    "t": "Segurança",
+    "p": [
+     "Usamos senhas guardadas de forma cifrada (hash), acesso por perfil, registro de quem acessa o quê, cópias de segurança cifradas e chaves de acesso fora do código. Se acontecer um incidente que possa causar risco ou dano relevante, avisaremos você e a ANPD em até 3 dias úteis."
+    ]
+   },
+   {
+    "t": "Crianças e adolescentes",
+    "p": [
+     "O app e o cardápio são para maiores de 18 anos. Quem tem menos de 18 anos deve pedir para um dos pais ou responsável fazer o pedido. Não coletamos de propósito dados de menores de 18 anos. Se descobrirmos que isso aconteceu, apagamos os dados."
+    ]
+   },
+   {
+    "t": "Mudanças nesta política",
+    "p": [
+     "Quando esta política mudar, a versão e a data acima mudam e o app avisa. Se a mudança for importante, pedimos o seu aceite de novo."
+    ]
+   }
+  ]
+ },
+ "termos": {
+  "titulo": "Termos de uso",
+  "versao": "1.0",
+  "atualizado": "04/12/2026",
+  "resumo": "As regras para usar o app e o cardápio da ClubGraf e fazer pedidos.",
+  "secoes": [
+   {
+    "t": "Quem somos",
+    "p": [
+     "Estes termos valem para o app ClubGraf, o cardápio da internet e os pedidos feitos pelo WhatsApp com {{nomeFantasia}} ({{razaoSocial}}, CNPJ {{cnpj}}), {{endereco}}. Contato: WhatsApp {{whatsapp}}, e-mail {{email}}.",
+     "Para criar uma conta ou fazer pedidos você precisa ter 18 anos ou mais. Menores de 18 anos devem pedir para um dos pais ou responsável."
+    ]
+   },
+   {
+    "t": "Como funciona o pedido",
+    "l": [
+     "No app ou no cardápio você escolhe os produtos e envia o pedido pelo WhatsApp.",
+     "O pedido só é fechado depois que a equipe confirma com você a arte, o valor total e o prazo.",
+     "Nada é cobrado dentro do app ou do site. O pagamento é combinado com a equipe."
+    ]
+   },
+   {
+    "t": "Preço e pagamento",
+    "l": [
+     "O preço mostrado vale para o produto como está descrito. Se o seu pedido tiver algo diferente (outro tamanho, outra quantidade, criação de arte ou entrega), a equipe informa o valor total, com frete, antes de você pagar, e você decide se aceita.",
+     "Pagamento: 50% para começar a produção e 50% na retirada. Pedidos abaixo de R$ 150,00 são pagos 100% antes da produção.",
+     "Não existe taxa escondida, assinatura nem cobrança automática."
+    ]
+   },
+   {
+    "t": "Prazo",
+    "p": [
+     "O prazo de cada produto conta a partir da aprovação da arte e do pagamento do sinal. Se algo atrasar, avisamos você pelo WhatsApp."
+    ]
+   },
+   {
+    "t": "Sua arte e direitos autorais",
+    "l": [
+     "Ao enviar uma arte, foto, logo ou texto, você confirma que tem o direito de usar esse material.",
+     "Podemos recusar a impressão de material que use marca, imagem ou obra de outra pessoa sem autorização, ou que tenha conteúdo ilegal.",
+     "Prova de arte: antes de produzir, mandamos a prova para você aprovar. Confira nomes, números e cores com atenção.",
+     "Canal de denúncia: se você é dono de uma marca ou obra e encontrou um uso indevido em material nosso, ou quer denunciar um conteúdo, escreva DENÚNCIA no WhatsApp {{whatsapp}} ou mande e-mail para {{email}}. Respondemos em até 5 dias úteis."
+    ]
+   },
+   {
+    "t": "Arrependimento, trocas e defeitos",
+    "p": [
+     "As regras estão na Política de trocas e devoluções, que faz parte destes termos."
+    ]
+   },
+   {
+    "t": "Atendimento automático com inteligência artificial",
+    "p": [
+     "No WhatsApp, as primeiras respostas podem ser escritas por um assistente com inteligência artificial. Ele pode errar. Preço final, prazo e pagamento são sempre confirmados por uma pessoa. Digite 4 para falar com uma pessoa a qualquer momento."
+    ]
+   },
+   {
+    "t": "Funcionamento do app e do site",
+    "p": [
+     "O app e o cardápio são gratuitos. Fazemos o possível para que funcionem sempre, mas não garantimos funcionamento sem interrupções. Se algo sair do ar, você pode pedir pelo WhatsApp ou na loja."
+    ]
+   },
+   {
+    "t": "Lei e foro",
+    "p": [
+     "Estes termos seguem a lei brasileira, incluindo o Código de Defesa do Consumidor. Você pode entrar com ação no foro da sua cidade."
+    ]
+   },
+   {
+    "t": "Mudanças nestes termos",
+    "p": [
+     "Quando estes termos mudarem, a versão e a data acima mudam e o app pede o seu aceite de novo."
+    ]
+   }
+  ]
+ },
+ "trocas": {
+  "titulo": "Trocas, devoluções e arrependimento",
+  "versao": "1.0",
+  "atualizado": "04/12/2026",
+  "resumo": "O que fazer se você desistir da compra ou se o produto tiver defeito.",
+  "secoes": [
+   {
+    "t": "Direito de arrependimento (7 dias)",
+    "p": [
+     "Se você comprou pelo app, pelo cardápio da internet, pelo WhatsApp ou por telefone, pode desistir da compra em até 7 dias, contados do dia em que recebeu o produto ou da contratação do serviço (Código de Defesa do Consumidor, art. 49).",
+     "Você não precisa explicar o motivo. Devolvemos todos os valores pagos, incluindo o sinal e o frete, pelo mesmo meio de pagamento, sem demora."
+    ]
+   },
+   {
+    "t": "Como pedir",
+    "l": [
+     "Mande ARREPENDIMENTO no WhatsApp {{whatsapp}} ou um e-mail para {{email}} com o número do pedido.",
+     "Confirmamos o recebimento do seu pedido de arrependimento na hora, pelo mesmo canal.",
+     "Se você já recebeu o produto, combinamos a devolução sem custo para você."
+    ]
+   },
+   {
+    "t": "Produto com defeito ou erro de produção",
+    "p": [
+     "Se o produto vier com defeito ou diferente da arte aprovada, reclame em até 30 dias (produtos não duráveis) ou 90 dias (produtos duráveis), contados da entrega (CDC, art. 26). Temos até 30 dias para resolver. Se não resolvermos, você escolhe: produto novo, devolução do dinheiro ou desconto (CDC, art. 18)."
+    ]
+   },
+   {
+    "t": "Contato",
+    "p": [
+     "{{nomeFantasia}}, CNPJ {{cnpj}}, {{endereco}}. WhatsApp {{whatsapp}}, e-mail {{email}}."
+    ]
+   }
+  ]
+ },
+ "empresa": {
+  "titulo": "Dados da empresa",
+  "versao": "1.0",
+  "atualizado": "04/12/2026",
+  "resumo": "Quem vende pelo app e pelo cardápio da ClubGraf.",
+  "secoes": [
+   {
+    "t": "Empresa",
+    "l": [
+     "Nome: {{nomeFantasia}}",
+     "Razão social: {{razaoSocial}}",
+     "CNPJ: {{cnpj}}",
+     "Endereço: {{endereco}}",
+     "WhatsApp: {{whatsapp}}",
+     "E-mail: {{email}}"
+    ]
+   },
+   {
+    "t": "Atendimento ao cliente",
+    "p": [
+     "Dúvidas, reclamações, cancelamento e arrependimento: WhatsApp {{whatsapp}} ou e-mail {{email}}. Respondemos em até 5 dias."
+    ]
+   },
+   {
+    "t": "Privacidade",
+    "p": [
+     "Responsável pelos dados pessoais: {{encarregadoNome}}, {{encarregadoContato}}."
+    ]
+   }
+  ]
+ }
+}

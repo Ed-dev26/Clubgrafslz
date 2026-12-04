@@ -19,12 +19,12 @@ export default function Search() {
   return (
     <View style={{ flex: 1 }}>
       <View style={{ paddingTop: insets.top + 10, paddingHorizontal: 20, flexDirection: 'row', gap: 10, alignItems: 'center' }}>
-        <Pressable onPress={() => router.back()} style={styles.iconBtn}>
+        <Pressable onPress={() => router.back()} style={styles.iconBtn} accessibilityRole="button" accessibilityLabel="Voltar">
           <Ionicons name="chevron-back" size={22} color={colors.text} />
         </Pressable>
         <View style={{ flex: 1, height: 48, borderRadius: 24, backgroundColor: '#fff', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, gap: 8, borderWidth: 1.5, borderColor: colors.primary }}>
           <Ionicons name="search" size={18} color={colors.primary} />
-          <TextInput autoFocus value={q} onChangeText={setQ} placeholder="O que você procura?" placeholderTextColor={colors.muted} style={{ flex: 1, fontSize: 15, color: colors.text, outlineStyle: 'none' } as any} />
+          <TextInput autoFocus accessibilityLabel="Buscar produtos" value={q} onChangeText={setQ} placeholder="O que você procura?" placeholderTextColor={colors.muted} style={{ flex: 1, fontSize: 15, color: colors.text, outlineStyle: 'none' } as any} />
           {!!q && <Ionicons name="close-circle" size={18} color={colors.muted} onPress={() => setQ('')} />}
         </View>
       </View>

@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { banners, categories, products, STORE } from '../../src/data';
-import { CartButton, CmykDots, logo, ProductCard, SectionTitle } from '../../src/ui';
+import { CartButton, CmykDots, LegalLinks, logo, ProductCard, SectionTitle } from '../../src/ui';
 import { colors, radius, shadow } from '../../src/theme';
 import { openWhatsApp, useStore } from '../../src/store';
 
@@ -29,7 +29,7 @@ export default function Home() {
       <LinearGradient colors={[colors.navy, colors.primaryDark]} style={[s.hero, { paddingTop: insets.top + 14 }]}>
         <View style={s.topRow}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <Image source={logo} style={s.logo} />
+            <Image source={logo} style={s.logo} accessibilityLabel="Logo da ClubGraf" />
             <View>
               <Text style={s.brand}>ClubGraf</Text>
               <Text style={s.brandSub}>Soluções Gráficas</Text>
@@ -39,7 +39,7 @@ export default function Home() {
         </View>
         <Text style={s.hello}>Olá, {user?.name ?? 'visitante'} 👋</Text>
         <Text style={s.helloBig}>O que vamos imprimir hoje?</Text>
-        <Pressable style={s.search} onPress={() => router.push('/search')}>
+        <Pressable style={s.search} onPress={() => router.push('/search')} accessibilityRole="search" accessibilityLabel="Buscar produtos">
           <Ionicons name="search" size={20} color={colors.muted} />
           <Text style={s.searchText}>Buscar cartões, camisas, banners...</Text>
           <View style={s.searchIcon}>
@@ -60,7 +60,7 @@ export default function Home() {
         style={{ marginTop: -46 }}
       >
         {banners.map((b) => (
-          <Pressable key={b.id} onPress={() => router.push(b.link as any)} style={[s.banner, { width: bannerW }]}>
+          <Pressable key={b.id} onPress={() => router.push(b.link as any)} accessibilityRole="button" accessibilityLabel={`${b.title.replace('\n', ' ')}. ${b.subtitle}. ${b.cta}`} style={[s.banner, { width: bannerW }]}>
             <LinearGradient colors={b.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
             <View style={{ flex: 1, padding: 18, justifyContent: 'space-between' }}>
               <View>
@@ -72,7 +72,7 @@ export default function Home() {
                 <Ionicons name="arrow-forward" size={14} color={colors.navy} />
               </View>
             </View>
-            <Image source={b.image} style={s.bannerImg} contentFit="cover" />
+            <Image source={b.image} style={s.bannerImg} contentFit="cover" accessible={false} />
           </Pressable>
         ))}
       </ScrollView>
@@ -85,7 +85,7 @@ export default function Home() {
       <SectionTitle title="Categorias" action="Ver todas" onAction={() => router.push('/categorias')} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: 14 }}>
         {categories.map((c) => (
-          <Pressable key={c.id} style={s.cat} onPress={() => router.push(`/category/${c.id}`)}>
+          <Pressable key={c.id} style={s.cat} onPress={() => router.push(`/category/${c.id}`)} accessibilityRole="button" accessibilityLabel={`Categoria ${c.name}`}>
             <View style={[s.catIcon, { backgroundColor: c.color + '18' }]}>
               <Ionicons name={c.icon} size={26} color={c.color} />
             </View>
@@ -94,21 +94,21 @@ export default function Home() {
         ))}
       </ScrollView>
 
-      <SectionTitle title="⚡ Pronto rapidinho" action="Ver mais" onAction={() => router.push('/categorias')} />
+      <SectionTitle title="⚡ Prazos curtos" action="Ver mais" onAction={() => router.push('/categorias')} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: 14, paddingBottom: 6 }}>
         {fast.map((p) => (
           <ProductCard key={p.id} product={p} width={cardW * 0.92} />
         ))}
       </ScrollView>
 
-      <SectionTitle title="Mais pedidos" />
+      <SectionTitle title="Destaques" />
       <View style={s.grid}>
         {best.map((p) => (
           <ProductCard key={p.id} product={p} width={cardW} />
         ))}
       </View>
 
-      <Pressable style={s.wa} onPress={() => openWhatsApp('Olá, ClubGraf! Vim pelo app e quero um orçamento.')}>
+      <Pressable style={s.wa} accessibilityRole="button" accessibilityLabel="Não achou o que precisa? Peça um orçamento no WhatsApp" onPress={() => openWhatsApp('Olá, ClubGraf! Vim pelo app e quero um orçamento.')}>
         <View style={s.waIcon}>
           <Ionicons name="logo-whatsapp" size={28} color="#fff" />
         </View>
@@ -120,21 +120,22 @@ export default function Home() {
       </Pressable>
 
       <View style={{ flexDirection: 'row', gap: 14, paddingHorizontal: 20, marginTop: 14 }}>
-        <Pressable style={s.mini} onPress={() => router.push('/loja')}>
+        <Pressable style={s.mini} onPress={() => router.push('/loja')} accessibilityRole="button">
           <Ionicons name="location" size={22} color={colors.primary} />
           <Text style={s.miniTitle}>Retire na loja</Text>
           <Text style={s.miniSub}>{STORE.address}</Text>
         </Pressable>
-        <Pressable style={s.mini} onPress={() => router.push(user ? '/pedidos' : '/login')}>
+        <Pressable style={s.mini} onPress={() => router.push(user ? '/pedidos' : '/login')} accessibilityRole="button">
           <Ionicons name={user ? 'cube' : 'person-circle'} size={22} color={colors.magenta} />
-          <Text style={s.miniTitle}>{user ? 'Meus pedidos' : 'Já é cliente?'}</Text>
-          <Text style={s.miniSub}>{user ? 'Acompanhe a produção' : 'Entre e acompanhe seus pedidos'}</Text>
+          <Text style={s.miniTitle}>{user ? 'Meus pedidos' : 'Crie sua conta'}</Text>
+          <Text style={s.miniSub}>{user ? 'Acompanhe pelo WhatsApp' : 'Seu nome já vai nos pedidos'}</Text>
         </Pressable>
       </View>
 
       <View style={{ alignItems: 'center', marginTop: 26, gap: 8 }}>
         <CmykDots />
         <Text style={{ color: colors.muted, fontSize: 12 }}>ClubGraf · Soluções Gráficas · @{STORE.instagram}</Text>
+        <LegalLinks />
       </View>
     </ScrollView>
   );

@@ -1,0 +1,12 @@
+{
+  "_leia": "Dados da empresa usados no app, no cardápio e nas políticas. Campo vazio aparece como [a preencher]. Preencha antes de publicar.",
+  "nomeFantasia": "ClubGraf Soluções Gráficas",
+  "razaoSocial": "",
+  "cnpj": "",
+  "endereco": "Av. 01, Pirâmide, Raposa - MA (falta número e CEP)",
+  "email": "",
+  "whatsapp": "(98) 98157-2897",
+  "encarregadoNome": "",
+  "encarregadoContato": "",
+  "site": "https://ed-dev26.github.io/Clubgrafslz/cardapio-web/"
+}

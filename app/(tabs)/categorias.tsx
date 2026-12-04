@@ -12,7 +12,7 @@ export default function Categorias() {
     <View style={{ flex: 1 }}>
       <ScreenHeader title="Produtos" subtitle="Escolha uma categoria" right={<CartButton />} />
       <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 130, gap: 14 }}>
-        <Pressable style={s.search} onPress={() => router.push('/search')}>
+        <Pressable style={s.search} onPress={() => router.push('/search')} accessibilityRole="search" accessibilityLabel="Buscar produtos">
           <Ionicons name="search" size={20} color={colors.muted} />
           <Text style={{ color: colors.muted }}>Buscar produto</Text>
         </Pressable>
@@ -20,7 +20,7 @@ export default function Categorias() {
           {categories.map((c) => {
             const n = products.filter((p) => p.category === c.id).length;
             return (
-              <Pressable key={c.id} onPress={() => router.push(`/category/${c.id}`)} style={[s.tile, { width: w }]}>
+              <Pressable key={c.id} onPress={() => router.push(`/category/${c.id}`)} accessibilityRole="button" accessibilityLabel={`Categoria ${c.name}`} style={[s.tile, { width: w }]}>
                 <View style={[s.icon, { backgroundColor: c.color }]}>
                   <Ionicons name={c.icon} size={24} color="#fff" />
                 </View>
