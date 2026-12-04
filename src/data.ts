@@ -1,4 +1,6 @@
 // Dados de exemplo. Preços e prazos são fictícios: substitua pelos valores reais da ClubGraf.
+// Fotos de etiquetas, camisa de clube e troféu foram retiradas: tinham personagem de terceiros (Mario),
+// escudo de clube e nomes reais de pessoas (inclusive de criança). Use fotos com autorização.
 // Enquanto for exemplo, o app mostra um aviso (CDC art. 30: preço anunciado obriga). Troque para false
 // SÓ depois de colocar os preços e prazos reais.
 export const PRICES_ARE_EXAMPLES = true;
@@ -47,14 +49,11 @@ export type Product = {
 
 const img = {
   camiseta: require('../assets/images/camiseta.jpg'),
-  clube: require('../assets/images/clube.jpg'),
   fotos: require('../assets/images/fotos.jpg'),
   plotagem: require('../assets/images/plotagem.jpg'),
   quadro: require('../assets/images/quadro.jpg'),
   blocos: require('../assets/images/blocos.jpg'),
   necessaire: require('../assets/images/necessaire.jpg'),
-  etiquetas: require('../assets/images/etiquetas.jpg'),
-  trofeu: require('../assets/images/trofeu.jpg'),
   fotografias: require('../assets/images/fotografias.jpg'),
   grafica: require('../assets/images/grafica.jpg'),
 };
@@ -68,7 +67,7 @@ export const products: Product[] = [
     variants: { label: 'Tamanho', values: ['P', 'M', 'G', 'GG', 'XG'] }, deadline: '3 dias úteis',
   },
   {
-    id: 'clube', name: 'Nome e Número em Camisa de Clube', category: 'textil', image: img.clube, icon: 'football-outline',
+    id: 'clube', name: 'Nome e Número em Camisa de Clube', category: 'textil', icon: 'football-outline',
     description: 'Aplicamos nome e número na sua camisa de clube.',
     unitLabel: 'aplicação', options: [{ qty: 1, price: 35 }, { qty: 3, price: 99 }],
     deadline: '2 dias úteis',
@@ -98,7 +97,7 @@ export const products: Product[] = [
     variants: { label: 'Vias', values: ['1 via', '2 vias', '3 vias'] }, deadline: '4 dias úteis',
   },
   {
-    id: 'etiquetas', name: 'Etiquetas Escolares', category: 'adesivos', image: img.etiquetas, icon: 'pricetag-outline',
+    id: 'etiquetas', name: 'Etiquetas Escolares', category: 'adesivos', icon: 'pricetag-outline',
     description: 'Etiquetas com nome, turma e o tema favorito da criança.',
     unitLabel: 'cartela', options: [{ qty: 1, price: 24.9 }, { qty: 3, price: 64.9 }], deadline: '2 dias úteis',
     tag: 'Volta às aulas',
@@ -109,7 +108,7 @@ export const products: Product[] = [
     unitLabel: 'unidade', options: [{ qty: 1, price: 39.9 }, { qty: 10, price: 349 }], deadline: '5 dias úteis',
   },
   {
-    id: 'trofeu', name: 'Troféu em Acrílico', category: 'brindes', image: img.trofeu, icon: 'trophy-outline',
+    id: 'trofeu', name: 'Troféu em Acrílico', category: 'brindes', icon: 'trophy-outline',
     description: 'Troféus e placas de reconhecimento em acrílico, totalmente personalizados.',
     unitLabel: 'unidade', options: [{ qty: 1, price: 59.9 }, { qty: 10, price: 549 }], deadline: '5 dias úteis',
   },
